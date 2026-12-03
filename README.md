@@ -19,7 +19,7 @@
 
   <!-- Status Badges -->
   <p>
-    <img src="https://img.shields.io/badge/Branch-presentation--polish-emerald?style=flat-square" alt="Branch" />
+    <img src="https://img.shields.io/badge/Branch-main-emerald?style=flat-square" alt="Branch" />
     <img src="https://img.shields.io/badge/Tests-8%2F8%20Passed-brightgreen?style=flat-square" alt="Tests" />
     <img src="https://img.shields.io/badge/Build-Passing-brightgreen?style=flat-square" alt="Build" />
     <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License" />
@@ -89,7 +89,7 @@ KisanVision decouples **Perception** from **Reasoning**:
 │    • Pydantic Schema: GroundedClinicalAssessment      │
 │    • Prioritized Actions: Cultural > Bio > Chemical   │
 │    • Multi-Turn Case-Preserving Follow-Up Assistant   │
-│    • React 19 Enterprise Agritech Dashboard           │
+│    • React 19 Botanical Laboratory Dashboard           │
 └────────────────────────────────────────────────────────┘
 ```
 
@@ -111,15 +111,17 @@ KisanVision decouples **Perception** from **Reasoning**:
 
 1. **Focused Product Experience (Crop Doctor)**:
    - Unified diagnostic workflow replacing fragmented chatbots and duplicate pages.
-   - Clean navigation: **Home | Crop Doctor | How It Works | About**.
-2. **One-Click Demonstration Presets**:
-   - 4 preloaded test cases (`Tomato Early Blight`, `Potato Late Blight`, `Tomato Bacterial Spot`, `Healthy Control`) for zero-risk live presentations.
+   - Clean navigation: **Field Overview | Crop Doctor | RAG Architecture | Research & About**.
+2. **One-Click Demonstration Presets & Grad-CAM Overlays**:
+   - 4 preloaded test cases (`Tomato Early Blight`, `Potato Late Blight`, `Tomato Bacterial Spot`, `Healthy Tomato Foliage`) for zero-risk live presentations.
+   - Interactive Grad-CAM spatial lesion attention heatmap overlay toggle on analyzed leaf specimens.
 3. **Transparent "How This Was Generated" Panel**:
    - Live presentation drawer exposing model logits, top-5 distributions, retrieved text chunks, and Pydantic JSON.
-4. **Context-Aware Follow-Up Assistant**:
+4. **Context-Aware Follow-Up Assistant & Multilingual UI**:
    - Multi-turn conversation preserving diagnosed case history, allowing farmers to ask about chemical timing, weather impacts, or composting.
-5. **Presentation-Grade Agritech Aesthetics**:
-   - Deep forest green (`#0F2E22`), fresh accent green (`#16A34A`), and warm off-white background (`#F8FAF6`) styled for professional agricultural software.
+   - Built-in language switcher (`EN`, `HI`, `MR`) powered by `i18next`.
+5. **Botanical Laboratory Design System**:
+   - Editorial `Newsreader` serif display headings paired with `Plus Jakarta Sans` UI copy and `JetBrains Mono` clinical labels on warm botanical paper (`#FBF9F4`) and deep botanical greens (`#0B1710` / `#13281B`).
 
 ---
 
@@ -143,19 +145,27 @@ Kisan Vision/
 ├── disease_model/
 │   ├── models/                   # disease_model.pth & class_names.json
 │   └── data/PlantVillage/        # Evaluation & test leaf datasets
+├── crop_model/                   # Crop recommendation model artifacts
+├── yield_model/                  # Historical yield prediction model artifacts
 ├── frontend/
 │   ├── src/
 │   │   ├── components/           # Navbar, Footer, LanguageSwitcher
 │   │   ├── pages/                # Home, CropDoctor, HowItWorks, About
 │   │   ├── App.js                # Clean 4-page router
-│   │   └── index.css             # Enterprise agritech design system
-│   └── public/samples/           # Demonstration preset leaf images
+│   │   └── index.css             # Botanical laboratory design system & typography
+│   ├── tailwind.config.js        # Custom botanical, paper & rust color tokens
+│   └── public/
+│       ├── hero_botanical.jpg    # Botanical hero imagery
+│       └── samples/              # Demonstration preset leaf images
 ├── samples/                      # Root copies of verified sample images
 ├── tests/
 │   └── test_crop_doctor_rag.py   # 8-point automated test suite
 ├── docs/
 │   ├── DEMO.md                   # 5-7 minute presentation script & examiner Q&A
 │   └── PRESENTATION_OUTLINE.md   # Slide-by-slide defense deck outline
+├── directives/                   # SOPs for workspace automation
+├── execution/                    # Deterministic automation scripts
+├── start_servers.bat             # 1-click Windows launcher (Backend + Frontend)
 ├── requirements.txt              # Backend dependencies
 └── README.md                     # Project documentation
 ```
@@ -225,13 +235,22 @@ python -m unittest tests/test_crop_doctor_rag.py -v
 
 ## 💻 Running the Application
 
-### 1. Launch FastAPI Backend
+### Option 1: 1-Click Windows Launcher
+Double-click `start_servers.bat` or run it from the repository root:
+```bat
+start_servers.bat
+```
+This automatically verifies `.\venv\` and `frontend\node_modules`, then opens both the FastAPI backend (`http://127.0.0.1:8000`) and React frontend (`http://localhost:3000`) in separate terminal windows.
+
+### Option 2: Manual Launch
+
+#### 1. Launch FastAPI Backend
 ```bash
 python -m uvicorn ai_api.api:app --host 127.0.0.1 --port 8000 --reload
 ```
 API runs at: `http://localhost:8000` (Interactive docs at `http://localhost:8000/docs`).
 
-### 2. Launch React Frontend
+#### 2. Launch React Frontend
 ```bash
 cd frontend
 npm start
