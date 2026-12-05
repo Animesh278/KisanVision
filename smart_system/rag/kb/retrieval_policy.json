@@ -1,0 +1,16 @@
+{
+ "name": "min_score_e5",
+ "min_score_e5": 0.8194118738174438,
+ "method": "hybrid",
+ "use_gemini": false,
+ "metric": "balanced accuracy (answerable gets evidence / no-answer gets none), top e5 cosine",
+ "split": "qrels DEV (odd qid)",
+ "kb_version": "kb-20261206-69f95316",
+ "date": "2026-12-06",
+ "achieved": {
+  "dev_tpr": 0.9032258064516129,
+  "dev_tnr": 1.0,
+  "test_tpr": 0.896551724137931,
+  "test_tnr": 0.8
+ }
+}

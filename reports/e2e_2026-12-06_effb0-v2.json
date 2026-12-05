@@ -1,0 +1,396 @@
+{
+ "created": "2026-12-06",
+ "expected": {
+  "known_disease_lab": [
+   "DISEASE_DETECTED",
+   "tomato__early_blight",
+   null
+  ],
+  "healthy_leaf_lab": [
+   "HEALTHY",
+   "tomato__healthy",
+   null
+  ],
+  "known_disease_field": [
+   "DISEASE_DETECTED",
+   "tomato__early_blight",
+   null
+  ],
+  "known_disease_field_2": [
+   "DISEASE_DETECTED",
+   "potato__late_blight",
+   null
+  ],
+  "healthy_leaf_field": [
+   "HEALTHY",
+   "tomato__healthy",
+   null
+  ],
+  "unseen_disease": [
+   "OUT_OF_SCOPE",
+   null,
+   null
+  ],
+  "blurred_leaf": [
+   "POOR_QUALITY",
+   null,
+   null
+  ],
+  "person": [
+   "NOT_PLANT",
+   null,
+   null
+  ],
+  "animal": [
+   "NOT_PLANT",
+   null,
+   null
+  ],
+  "object": [
+   "NOT_PLANT",
+   null,
+   null
+  ],
+  "document": [
+   "NOT_PLANT",
+   null,
+   null
+  ]
+ },
+ "extra": {
+  "unsupported_crop": [
+   "healthy_leaf_lab",
+   "rice",
+   "OUT_OF_SCOPE"
+  ]
+ },
+ "results": {
+  "_health": {
+   "status": "ok",
+   "errors": [],
+   "model_versions": {
+    "classifier": "effb0-v2",
+    "gate": "plant_gate-v1",
+    "policy": "effb0-v2-policy-2026-12-05",
+    "preprocessing": "kv-eval-v1",
+    "index": "kb-20261206-69f95316"
+   },
+   "device": "cpu",
+   "genai_key_present": true,
+   "genai_model": null,
+   "genai_fallback_models": [],
+   "case_store": true,
+   "knowledge_base": true,
+   "uptime_s": 19.9
+  },
+  "animal": {
+   "stated_crop": null,
+   "expected_decision": "NOT_PLANT",
+   "expected_label": null,
+   "http": 200,
+   "decision": "POOR_QUALITY",
+   "reasons": [
+    "too_dark"
+   ],
+   "top1": null,
+   "top1_probability": null,
+   "retrieval": "not_run",
+   "evidence": [],
+   "genai": "skipped",
+   "model_versions": {
+    "classifier": "effb0-v2",
+    "gate": "plant_gate-v1",
+    "policy": "effb0-v2-policy-2026-12-05",
+    "preprocessing": "kv-eval-v1",
+    "index": "kb-20261206-69f95316"
+   },
+   "error": null,
+   "source": "000000253386.jpg"
+  },
+  "blurred_leaf": {
+   "stated_crop": "tomato",
+   "expected_decision": "POOR_QUALITY",
+   "expected_label": null,
+   "http": 200,
+   "decision": "POOR_QUALITY",
+   "reasons": [
+    "blurry"
+   ],
+   "top1": null,
+   "top1_probability": null,
+   "retrieval": "not_run",
+   "evidence": [],
+   "genai": "skipped",
+   "model_versions": {
+    "classifier": "effb0-v2",
+    "gate": "plant_gate-v1",
+    "policy": "effb0-v2-policy-2026-12-05",
+    "preprocessing": "kv-eval-v1",
+    "index": "kb-20261206-69f95316"
+   },
+   "error": null,
+   "source": "test/Tomato Early blight leaf/039b47d574bc4bb8a14259a1cd96a741.jpg"
+  },
+  "document": {
+   "stated_crop": null,
+   "expected_decision": "NOT_PLANT",
+   "expected_label": null,
+   "http": 200,
+   "decision": "POOR_QUALITY",
+   "reasons": [
+    "overexposed"
+   ],
+   "top1": null,
+   "top1_probability": null,
+   "retrieval": "not_run",
+   "evidence": [],
+   "genai": "skipped",
+   "model_versions": {
+    "classifier": "effb0-v2",
+    "gate": "plant_gate-v1",
+    "policy": "effb0-v2-policy-2026-12-05",
+    "preprocessing": "kv-eval-v1",
+    "index": "kb-20261206-69f95316"
+   },
+   "error": null,
+   "source": null
+  },
+  "healthy_leaf_field": {
+   "stated_crop": "tomato",
+   "expected_decision": "HEALTHY",
+   "expected_label": "tomato__healthy",
+   "http": 200,
+   "decision": "UNCERTAIN",
+   "reasons": [
+    "below_selective_threshold"
+   ],
+   "top1": "tomato__healthy",
+   "top1_probability": 0.634604,
+   "retrieval": "ok",
+   "evidence": [
+    "niphm-ipm-tomato-0027",
+    "niphm-ipm-tomato-0043",
+    "niphm-ipm-tomato-0136"
+   ],
+   "genai": "skipped",
+   "model_versions": {
+    "classifier": "effb0-v2",
+    "gate": "plant_gate-v1",
+    "policy": "effb0-v2-policy-2026-12-05",
+    "preprocessing": "kv-eval-v1",
+    "index": "kb-20261206-69f95316"
+   },
+   "error": null,
+   "source": "test/Tomato leaf/1684.jpg"
+  },
+  "healthy_leaf_lab": {
+   "stated_crop": "tomato",
+   "expected_decision": "HEALTHY",
+   "expected_label": "tomato__healthy",
+   "http": 200,
+   "decision": "HEALTHY",
+   "reasons": [],
+   "top1": "tomato__healthy",
+   "top1_probability": 0.919125,
+   "retrieval": "ok",
+   "evidence": [
+    "niphm-ipm-tomato-0027",
+    "niphm-ipm-tomato-0017",
+    "niphm-ipm-tomato-0136"
+   ],
+   "genai": "skipped",
+   "model_versions": {
+    "classifier": "effb0-v2",
+    "gate": "plant_gate-v1",
+    "policy": "effb0-v2-policy-2026-12-05",
+    "preprocessing": "kv-eval-v1",
+    "index": "kb-20261206-69f95316"
+   },
+   "error": null,
+   "source": "plantvillage/raw/color/Tomato___healthy/0184dc6b-bfc1-4515-ac59-bbadaf524e1a___GH_HL Leaf 422.1.JPG"
+  },
+  "known_disease_field": {
+   "stated_crop": "tomato",
+   "expected_decision": "DISEASE_DETECTED",
+   "expected_label": "tomato__early_blight",
+   "http": 200,
+   "decision": "OUT_OF_SCOPE",
+   "reasons": [
+    "ood_energy_below_threshold"
+   ],
+   "top1": "tomato__spider_mites",
+   "top1_probability": 0.171402,
+   "retrieval": "not_run",
+   "evidence": [],
+   "genai": "skipped",
+   "model_versions": {
+    "classifier": "effb0-v2",
+    "gate": "plant_gate-v1",
+    "policy": "effb0-v2-policy-2026-12-05",
+    "preprocessing": "kv-eval-v1",
+    "index": "kb-20261206-69f95316"
+   },
+   "error": null,
+   "source": "test/Tomato Early blight leaf/039b47d574bc4bb8a14259a1cd96a741.jpg"
+  },
+  "known_disease_field_2": {
+   "stated_crop": "potato",
+   "expected_decision": "DISEASE_DETECTED",
+   "expected_label": "potato__late_blight",
+   "http": 200,
+   "decision": "DISEASE_DETECTED",
+   "reasons": [],
+   "top1": "potato__early_blight",
+   "top1_probability": 0.89757,
+   "retrieval": "ok",
+   "evidence": [
+    "niphm-ipm-potato-0110",
+    "niphm-ipm-potato-0118",
+    "niphm-ipm-potato-0047"
+   ],
+   "genai": "skipped",
+   "model_versions": {
+    "classifier": "effb0-v2",
+    "gate": "plant_gate-v1",
+    "policy": "effb0-v2-policy-2026-12-05",
+    "preprocessing": "kv-eval-v1",
+    "index": "kb-20261206-69f95316"
+   },
+   "error": null,
+   "source": "test/Potato leaf late blight/1421_0.jpeg_itok=FMtmgePj.jpg"
+  },
+  "known_disease_lab": {
+   "stated_crop": "tomato",
+   "expected_decision": "DISEASE_DETECTED",
+   "expected_label": "tomato__early_blight",
+   "http": 200,
+   "decision": "DISEASE_DETECTED",
+   "reasons": [],
+   "top1": "tomato__early_blight",
+   "top1_probability": 0.970293,
+   "retrieval": "ok",
+   "evidence": [
+    "niphm-ipm-tomato-0109",
+    "niphm-ipm-tomato-0009",
+    "niphm-ipm-tomato-0048"
+   ],
+   "genai": "skipped",
+   "model_versions": {
+    "classifier": "effb0-v2",
+    "gate": "plant_gate-v1",
+    "policy": "effb0-v2-policy-2026-12-05",
+    "preprocessing": "kv-eval-v1",
+    "index": "kb-20261206-69f95316"
+   },
+   "error": null,
+   "source": "plantvillage/raw/color/Tomato___Early_blight/00c5c908-fc25-4710-a109-db143da23112___RS_Erly.B 7778.JPG"
+  },
+  "object": {
+   "stated_crop": null,
+   "expected_decision": "NOT_PLANT",
+   "expected_label": null,
+   "http": 200,
+   "decision": "NOT_PLANT",
+   "reasons": [
+    "plant_gate_below_threshold"
+   ],
+   "top1": null,
+   "top1_probability": null,
+   "retrieval": "not_run",
+   "evidence": [],
+   "genai": "skipped",
+   "model_versions": {
+    "classifier": "effb0-v2",
+    "gate": "plant_gate-v1",
+    "policy": "effb0-v2-policy-2026-12-05",
+    "preprocessing": "kv-eval-v1",
+    "index": "kb-20261206-69f95316"
+   },
+   "error": null,
+   "source": "000000080949.jpg"
+  },
+  "person": {
+   "stated_crop": null,
+   "expected_decision": "NOT_PLANT",
+   "expected_label": null,
+   "http": 200,
+   "decision": "NOT_PLANT",
+   "reasons": [
+    "plant_gate_below_threshold"
+   ],
+   "top1": null,
+   "top1_probability": null,
+   "retrieval": "not_run",
+   "evidence": [],
+   "genai": "skipped",
+   "model_versions": {
+    "classifier": "effb0-v2",
+    "gate": "plant_gate-v1",
+    "policy": "effb0-v2-policy-2026-12-05",
+    "preprocessing": "kv-eval-v1",
+    "index": "kb-20261206-69f95316"
+   },
+   "error": null,
+   "source": "000000001296.jpg"
+  },
+  "unseen_disease": {
+   "stated_crop": "pepper_bell",
+   "expected_decision": "OUT_OF_SCOPE",
+   "expected_label": null,
+   "http": 200,
+   "decision": "UNCERTAIN",
+   "reasons": [
+    "crop_conflict"
+   ],
+   "top1": "pepper_bell__healthy",
+   "top1_probability": 0.948435,
+   "retrieval": "ok",
+   "evidence": [
+    "niphm-ipm-chilli-capsicum-0110",
+    "niphm-ipm-chilli-capsicum-0060",
+    "niphm-ipm-chilli-capsicum-0114"
+   ],
+   "genai": "skipped",
+   "model_versions": {
+    "classifier": "effb0-v2",
+    "gate": "plant_gate-v1",
+    "policy": "effb0-v2-policy-2026-12-05",
+    "preprocessing": "kv-eval-v1",
+    "index": "kb-20261206-69f95316"
+   },
+   "error": null,
+   "source": "test/Bell_pepper leaf spot/00.jpg"
+  },
+  "unsupported_crop": {
+   "stated_crop": "rice",
+   "expected_decision": "OUT_OF_SCOPE",
+   "http": 200,
+   "decision": "OUT_OF_SCOPE",
+   "reasons": [
+    "stated_crop_not_supported:rice"
+   ],
+   "top1": "tomato__healthy",
+   "top1_probability": 0.919125,
+   "retrieval": "not_run",
+   "evidence": [],
+   "genai": "skipped",
+   "model_versions": {
+    "classifier": "effb0-v2",
+    "gate": "plant_gate-v1",
+    "policy": "effb0-v2-policy-2026-12-05",
+    "preprocessing": "kv-eval-v1",
+    "index": "kb-20261206-69f95316"
+   },
+   "error": null
+  },
+  "follow_up": {
+   "decision": "DISEASE_DETECTED",
+   "retrieval": "ok",
+   "evidence": [
+    "niphm-ipm-tomato-0109",
+    "niphm-ipm-tomato-0048"
+   ],
+   "genai": "skipped"
+  }
+ }
+}

@@ -34,10 +34,13 @@ except ImportError:
 REQUIRED_PACKAGES = [
     "fastapi",
     "uvicorn",
+    "pydantic_settings",
+    "multipart",
     "torch",
     "torchvision",
-    "xgboost",
+    "clip",
     "sklearn",
+    "joblib",
     "numpy",
     "pandas",
     "PIL",
@@ -45,36 +48,38 @@ REQUIRED_PACKAGES = [
     "dotenv"
 ]
 
-EXPECTED_MODELS = [
-    {
-        "name": "Disease Detection Model (PyTorch)",
-        "path": BASE_DIR / "disease_model" / "models" / "disease_model.pth"
-    },
-    {
-        "name": "Disease Class Names",
-        "path": BASE_DIR / "disease_model" / "models" / "class_names.json"
-    },
-    {
-        "name": "Crop Recommendation Model (Pickle)",
-        "path": BASE_DIR / "crop_model" / "models" / "improved_crop_model.pkl"
-    },
-    {
-        "name": "Crop Label Encoder",
-        "path": BASE_DIR / "crop_model" / "models" / "label_encoder.pkl"
-    },
-    {
-        "name": "Yield Prediction Model (XGBoost/Pickle)",
-        "path": BASE_DIR / "yield_model" / "models" / "yield_model.pkl"
-    },
-    {
-        "name": "Yield Area Encoder",
-        "path": BASE_DIR / "yield_model" / "models" / "area_encoder.pkl"
-    },
-    {
-        "name": "Yield Crop Encoder",
-        "path": BASE_DIR / "yield_model" / "models" / "crop_encoder.pkl"
-    }
-]
+# Serving artifacts of the Crop Doctor (rebuild Phase 5): registry/<KV_RUN_ID>/ and the plant gate named in policy.json.
+# Crop recommendation and yield models were archived (smart_system/legacy/) and are no longer checked.
+REGISTRY = BASE_DIR / "disease_model" / "models" / "registry"
+
+
+def expected_models() -> list:
+    run = os.environ.get("KV_RUN_ID", "effb0-v3")
+    run_dir = REGISTRY / run
+    items = [{"name": f"Model card ({run})", "path": run_dir / "model_card.json"},
+             {"name": f"Classifier weights ({run})", "path": run_dir / "model.pth"},
+             {"name": f"Decision policy ({run})", "path": run_dir / "policy.json"}]
+    gate_id = "plant_gate-v1"
+    try:
+        gate_id = json.loads((run_dir / "policy.json").read_text(encoding="utf-8"))["gate_id"]
+    except Exception:
+        pass
+    items += [{"name": f"Plant gate card ({gate_id})", "path": REGISTRY / gate_id / "gate_card.json"},
+              {"name": f"Plant gate weights ({gate_id})", "path": REGISTRY / gate_id / "gate.joblib"}]
+    return items
+
+
+def check_api(url: str) -> dict:
+    """GET <url>/api/v1/health of a running backend (200 = all artifacts loaded, 503 = see errors)."""
+    import urllib.error
+    import urllib.request
+    try:
+        with urllib.request.urlopen(url.rstrip("/") + "/api/v1/health", timeout=5) as r:
+            return {"http_status": r.status, **json.loads(r.read())}
+    except urllib.error.HTTPError as e:
+        return {"http_status": e.code, **json.loads(e.read() or b"{}")}
+    except Exception as e:
+        return {"http_status": None, "error": f"{type(e).__name__}: {e}"}
 
 def check_package(pkg_name: str) -> dict:
     try:
@@ -95,7 +100,7 @@ def is_port_in_use(port: int, host: str = "127.0.0.1") -> bool:
         s.settimeout(0.5)
         return s.connect_ex((host, port)) == 0
 
-def run_health_check() -> dict:
+def run_health_check(api_url: str | None = None) -> dict:
     results = {
         "status": "healthy",
         "python_version": sys.version.split()[0],
@@ -115,7 +120,7 @@ def run_health_check() -> dict:
 
     # 2. Models
     missing_models = []
-    for model in EXPECTED_MODELS:
+    for model in expected_models():
         m_name = model["name"]
         m_res = check_file(model["path"])
         results["models"][m_name] = {
@@ -141,8 +146,12 @@ def run_health_check() -> dict:
             "status": "in_use" if in_use else "available"
         }
 
+    # 5. Running backend (optional)
+    if api_url:
+        results["api"] = check_api(api_url)
+
     # Global status summary
-    if missing_packages or missing_models:
+    if missing_packages or missing_models or (api_url and results["api"].get("http_status") != 200):
         results["status"] = "degraded"
     
     return results
@@ -173,15 +182,23 @@ def print_text_summary(report: dict):
     for label, info in report["network"].items():
         print(f"  - {label:<35}: {info['status']}")
 
+    if "api" in report:
+        print("\n[RUNNING API]")
+        a = report["api"]
+        print(f"  - /api/v1/health                    : HTTP {a.get('http_status')} {a.get('status', a.get('error', ''))}")
+        for e in a.get("errors", []):
+            print(f"      error: {e}")
+
     print("=" * 60)
 
 def main():
     parser = argparse.ArgumentParser(description="Kisan Vision Health Check")
     parser.add_argument("--json", action="store_true", help="Output report in JSON format")
     parser.add_argument("--output", type=str, default=None, help="Save report to JSON file path")
+    parser.add_argument("--api-url", type=str, default=None, help="Also query a running backend, e.g. http://127.0.0.1:8000")
     args = parser.parse_args()
 
-    report = run_health_check()
+    report = run_health_check(args.api_url)
 
     # Save to .tmp if requested or default
     out_path = Path(args.output) if args.output else (BASE_DIR / ".tmp" / "health_report.json")

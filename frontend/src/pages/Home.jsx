@@ -1,11 +1,24 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { apiUrl, getSamples } from '../api/client';
 import { 
   Stethoscope, ArrowUpRight, ShieldCheck, Cpu, 
   CheckCircle2, AlertCircle, ArrowRight
 } from 'lucide-react';
 
+// Home page sample cards come from the API's /samples list (field photos with recorded sources), in this order
+const HOME_SAMPLES = ['field_tomato_potato_disease', 'field_uncertain', 'field_healthy', 'person'];
+
 const Home = () => {
+  const [samples, setSamples] = useState([]);
+  useEffect(() => {
+    getSamples()
+      .then((r) => {
+        const list = r?.samples || [];
+        setSamples(HOME_SAMPLES.map((id) => list.find((s) => s.id === id)).filter(Boolean));
+      })
+      .catch(() => setSamples([]));
+  }, []);
   return (
     <div className="space-y-24 pb-20">
       
@@ -25,7 +38,7 @@ const Home = () => {
               </span>
             </div>
             <div className="font-mono text-[11px] text-[#788A7C] hidden md:block">
-              52 FOLIAR PATHOGENS &bull; FAISS VECTOR RETRIEVAL &bull; GEMINI 3.8 REASONING
+              38 CROP&ndash;CONDITION CLASSES &bull; BM25 + E5 RETRIEVAL &bull; GEMINI 3.6 FLASH &bull; RESEARCH PROTOTYPE
             </div>
           </div>
 
@@ -39,7 +52,7 @@ const Home = () => {
                   Clinical intelligence for the living canopy.
                 </h1>
                 <p className="text-base sm:text-lg text-[#3E5244] leading-relaxed max-w-xl font-sans pt-1">
-                  Bridging deep convolutional vision with agricultural extension literature. KisanVision replaces speculative chatbot guesswork with verifiable, evidence-grounded plant pathology.
+                  A leaf-photo classifier that can say &ldquo;I am not sure&rdquo;, with explanations that may only cite extension documents (NIPHM integrated pest management packages and, for diseases they do not cover, university / CABI fact sheets). A research prototype, not a diagnostic service.
                 </p>
               </div>
 
@@ -66,16 +79,16 @@ const Home = () => {
               {/* Research Baseline Metrics */}
               <div className="pt-8 border-t border-[#E7E0D2] grid grid-cols-3 gap-6 text-left">
                 <div>
-                  <div className="font-editorial text-3xl font-medium text-botanical-950">52</div>
-                  <div className="font-mono text-[10px] tracking-wider uppercase text-[#67796C] mt-0.5">Pathogen Classes</div>
+                  <div className="font-editorial text-3xl font-medium text-botanical-950">38</div>
+                  <div className="font-mono text-[10px] tracking-wider uppercase text-[#67796C] mt-0.5">Crop&ndash;condition classes</div>
                 </div>
                 <div>
-                  <div className="font-editorial text-3xl font-medium text-botanical-700">3072-d</div>
-                  <div className="font-mono text-[10px] tracking-wider uppercase text-[#67796C] mt-0.5">Dense Vector RAG</div>
+                  <div className="font-editorial text-3xl font-medium text-botanical-700">1,694</div>
+                  <div className="font-mono text-[10px] tracking-wider uppercase text-[#67796C] mt-0.5">Passages, 22 extension documents</div>
                 </div>
                 <div>
-                  <div className="font-editorial text-3xl font-medium text-botanical-950">100%</div>
-                  <div className="font-mono text-[10px] tracking-wider uppercase text-[#67796C] mt-0.5">Cited Evidence</div>
+                  <div className="font-editorial text-3xl font-medium text-botanical-950">7</div>
+                  <div className="font-mono text-[10px] tracking-wider uppercase text-[#67796C] mt-0.5">Decision states, incl. uncertain</div>
                 </div>
               </div>
 
@@ -108,35 +121,35 @@ const Home = () => {
                   
                   {/* Scientific calibration overlays */}
                   <div className="absolute top-3 left-3 bg-[#0A1811]/85 backdrop-blur-xs text-[#E1EBE4] px-2.5 py-1 rounded border border-[#274834] font-mono text-[10px]">
-                    SPECTRAL VEIN MAPPING
+                    ILLUSTRATION
                   </div>
                   
                   <div className="absolute bottom-3 right-3 bg-[#0A1811]/85 backdrop-blur-xs text-[#E1EBE4] px-2.5 py-1 rounded border border-[#274834] font-mono text-[10px]">
-                    CONFIDENCE: 98.7%
+                    NOT A MODEL RESULT
                   </div>
                 </div>
 
                 {/* Specimen Field Notes */}
                 <div className="mt-4 pt-3 border-t border-[#E2D9C8] space-y-2 text-left">
                   <div className="flex items-center justify-between font-mono text-[11px]">
-                    <span className="text-[#647769]">TARGET HOST:</span>
-                    <span className="font-medium text-botanical-950 italic font-editorial text-sm">Solanum lycopersicum</span>
+                    <span className="text-[#647769]">SCOPE:</span>
+                    <span className="font-medium text-botanical-950 italic font-editorial text-sm">14 crops, 38 classes</span>
                   </div>
                   <div className="flex items-center justify-between font-mono text-[11px]">
                     <span className="text-[#647769]">DIAGNOSIS PIPELINE:</span>
-                    <span className="text-botanical-800">PyTorch CNN &rarr; FAISS Vector RAG</span>
+                    <span className="text-botanical-800">EfficientNet-B0 &rarr; BM25 + e5 &rarr; Gemini</span>
                   </div>
                   <div className="p-2.5 rounded bg-[#ECE5D6] border border-[#DDD3C0] text-[11px] text-[#445648] leading-relaxed">
-                    <strong>Field Observation:</strong> Grounded extension protocols require cultural canopy sanitation prior to fungicide application, limiting chemical resistance.
+                    <strong>Note:</strong> Results are model probabilities, not verified diagnoses. Confirm with your local KVK or agriculture officer before spraying.
                   </div>
                 </div>
 
                 <div className="mt-3">
                   <Link
-                    to="/crop-doctor?sample=tomato_early_blight"
+                    to="/crop-doctor?sample=field_tomato_potato_disease"
                     className="w-full py-2.5 px-3 rounded bg-botanical-950 hover:bg-botanical-900 text-paper-50 font-mono text-xs flex items-center justify-center gap-2 transition-colors"
                   >
-                    <span>Test Tomato Early Blight Sample</span>
+                    <span>Try a field photo sample</span>
                     <ArrowRight className="w-3.5 h-3.5 text-botanical-400" />
                   </Link>
                 </div>
@@ -181,11 +194,11 @@ const Home = () => {
               Canopy & Specimen Intake
             </h3>
             <p className="text-xs text-[#4A5D50] leading-relaxed">
-              Upload a photograph of the symptomatic crop leaf or select from verified demonstration plates. Dimensions are normalized and validated for RGB channel fidelity.
+              Upload a photo of one affected leaf or choose a sample. The photo is checked for size, blur and exposure, and a plant check turns away photos that are not leaves.
             </p>
             <div className="pt-2 border-t border-[#F0EBE0] font-mono text-[11px] text-[#5A6D5F] flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-botanical-600" />
-              <span>Supports Solanaceous, Cereals, and Fruits</span>
+              <span>14 crops; see the coverage list</span>
             </div>
           </div>
 
@@ -201,11 +214,11 @@ const Home = () => {
               Vision CNN &amp; Vector Matching
             </h3>
             <p className="text-xs text-[#4A5D50] leading-relaxed">
-              PyTorch backbone outputs 52-class softmax logits. Concurrently, dense query embeddings probe our FAISS vector index of verified extension literature for matching agronomic guidance.
+              An EfficientNet-B0 classifier gives model probabilities for 38 classes and abstains (uncertain or out of scope) below thresholds measured on held-out photos. Then 1,694 passages from 22 extension documents (13 NIPHM IPM packages, 9 university / CABI sheets) are searched (BM25 + multilingual-e5).
             </p>
             <div className="pt-2 border-t border-[#F0EBE0] font-mono text-[11px] text-[#5A6D5F] flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-botanical-600" />
-              <span>3072-Dimensional Dense Vectors</span>
+              <span>Abstains instead of guessing</span>
             </div>
           </div>
 
@@ -215,13 +228,13 @@ const Home = () => {
               <span className="font-mono text-xs font-semibold text-botanical-800 px-2 py-0.5 rounded bg-botanical-50 border border-botanical-200">
                 PHASE 03
               </span>
-              <span className="font-mono text-[10px] text-[#788A7C]">CLINICAL SYNTHESIS</span>
+              <span className="font-mono text-[10px] text-[#788A7C]">GROUNDED EXPLANATION</span>
             </div>
             <h3 className="font-editorial text-2xl text-botanical-950 font-normal">
               Grounded Gemini Reasoning
             </h3>
             <p className="text-xs text-[#4A5D50] leading-relaxed">
-              Gemini 3.8 Flash reasons over the vision prediction and retrieved extension excerpts. Structured Pydantic schemas enforce cultural, biological, and chemical safety boundaries.
+              Gemini (3.6 Flash by default) writes the explanation from the retrieved passages only. The server removes any statement without a valid citation and any chemical or dose that the cited text does not contain.
             </p>
             <div className="pt-2 border-t border-[#F0EBE0] font-mono text-[11px] text-[#5A6D5F] flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-botanical-600" />
@@ -285,7 +298,7 @@ const Home = () => {
               <ul className="space-y-2.5 text-xs text-[#D8EADB] leading-relaxed">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#68D391] flex-shrink-0 mt-0.5" />
-                  <span>Dual validation: PyTorch CNN probability + vector literature retrieval.</span>
+                  <span>The image model decides first; retrieval and AI text come only after a diagnosis or an uncertain result.</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#68D391] flex-shrink-0 mt-0.5" />
@@ -293,7 +306,7 @@ const Home = () => {
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#68D391] flex-shrink-0 mt-0.5" />
-                  <span>Every recommendation cites verified extension manuals (e.g. EXT-SOL-2024-TOM).</span>
+                  <span>Every AI statement shown cites a retrieved extension passage; uncited ones are removed by the server.</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#68D391] flex-shrink-0 mt-0.5" />
@@ -306,7 +319,7 @@ const Home = () => {
 
           <div className="mt-8 pt-6 border-t border-[#1C3E2B] flex flex-col sm:flex-row items-center justify-between gap-4">
             <span className="font-mono text-xs text-[#8BA594]">
-              INSPECTION: Softmax logits, retrieved chunks &amp; Pydantic schema
+              INSPECTION: model probabilities, retrieved passages &amp; validation report
             </span>
             <Link
               to="/how-it-works"
@@ -326,7 +339,7 @@ const Home = () => {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 text-left">
           <div>
             <span className="font-mono text-[11px] tracking-widest uppercase text-[#556B5B] font-medium">
-              VERIFIED FIELD SPECIMENS
+              SAMPLE FIELD PHOTOS (NOT FARMER UPLOADS)
             </span>
             <h2 className="font-editorial text-3xl sm:text-4xl text-botanical-950 font-normal">
               One-Click Demonstration Cases
@@ -343,133 +356,42 @@ const Home = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           
-          {/* Specimen 1 */}
-          <Link
-            to="/crop-doctor?sample=tomato_early_blight"
-            className="p-3.5 rounded-xl bg-white border border-[#E7E0D2] group hover:border-botanical-400 transition-all text-left flex flex-col"
-          >
-            <div className="h-40 rounded-lg overflow-hidden bg-[#F4EFE6] border border-[#E0D7C5] mb-3">
-              <img
-                src="/samples/tomato_early_blight.jpg"
-                alt="Tomato Early Blight"
-                className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
-              />
-            </div>
-            <div className="space-y-1 flex-1">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] tracking-wider uppercase text-botanical-800 bg-[#E8EFEA] px-1.5 py-0.5 rounded">
-                  TOMATO
-                </span>
-                <span className="font-mono text-[10px] text-[#758778]">EXT-SOL-TOM</span>
+          {samples.map((s) => (
+            <Link
+              key={s.id}
+              to={`/crop-doctor?sample=${s.id}`}
+              className="p-3.5 rounded-xl bg-white border border-[#E7E0D2] group hover:border-botanical-400 transition-all text-left flex flex-col"
+            >
+              <div className="h-40 rounded-lg overflow-hidden bg-[#F4EFE6] border border-[#E0D7C5] mb-3">
+                <img
+                  src={apiUrl(s.url)}
+                  alt={s.title}
+                  className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
+                />
               </div>
-              <h4 className="font-editorial text-lg text-botanical-950 font-medium pt-1">
-                Tomato Early Blight
-              </h4>
-              <p className="text-xs text-[#526557] line-clamp-2">
-                Concentric target-board necrotic lesions with chlorotic halos on lower foliage.
-              </p>
-            </div>
-            <div className="pt-3 mt-3 border-t border-[#F0EBE0] font-mono text-[11px] text-botanical-800 flex items-center justify-between">
-              <span>Run Diagnostic</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </div>
-          </Link>
-
-          {/* Specimen 2 */}
-          <Link
-            to="/crop-doctor?sample=potato_late_blight"
-            className="p-3.5 rounded-xl bg-white border border-[#E7E0D2] group hover:border-botanical-400 transition-all text-left flex flex-col"
-          >
-            <div className="h-40 rounded-lg overflow-hidden bg-[#F4EFE6] border border-[#E0D7C5] mb-3">
-              <img
-                src="/samples/potato_late_blight.jpg"
-                alt="Potato Late Blight"
-                className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
-              />
-            </div>
-            <div className="space-y-1 flex-1">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] tracking-wider uppercase text-[#8D4A1B] bg-[#FDF0E6] px-1.5 py-0.5 rounded">
-                  POTATO
-                </span>
-                <span className="font-mono text-[10px] text-[#758778]">EXT-TUB-POT</span>
+              <div className="space-y-1 flex-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10px] tracking-wider uppercase text-botanical-800 bg-[#E8EFEA] px-1.5 py-0.5 rounded">
+                    {(s.crop || 'no crop').replace(/_/g, ' ')}
+                  </span>
+                  <span className="font-mono text-[10px] text-[#758778]">{s.licence}</span>
+                </div>
+                <h4 className="font-editorial text-lg text-botanical-950 font-medium pt-1">
+                  {s.title}
+                </h4>
+                <p className="text-xs text-[#526557] line-clamp-2">
+                  {s.source}. Model result when added: {s.decision_at_build}.
+                </p>
               </div>
-              <h4 className="font-editorial text-lg text-botanical-950 font-medium pt-1">
-                Potato Late Blight
-              </h4>
-              <p className="text-xs text-[#526557] line-clamp-2">
-                Water-soaked purplish lesions with rapid necrotic canopy collapse.
-              </p>
-            </div>
-            <div className="pt-3 mt-3 border-t border-[#F0EBE0] font-mono text-[11px] text-botanical-800 flex items-center justify-between">
-              <span>Run Diagnostic</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </div>
-          </Link>
-
-          {/* Specimen 3 */}
-          <Link
-            to="/crop-doctor?sample=tomato_bacterial_spot"
-            className="p-3.5 rounded-xl bg-white border border-[#E7E0D2] group hover:border-botanical-400 transition-all text-left flex flex-col"
-          >
-            <div className="h-40 rounded-lg overflow-hidden bg-[#F4EFE6] border border-[#E0D7C5] mb-3">
-              <img
-                src="/samples/tomato_bacterial_spot.jpg"
-                alt="Tomato Bacterial Spot"
-                className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
-              />
-            </div>
-            <div className="space-y-1 flex-1">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] tracking-wider uppercase text-botanical-800 bg-[#E8EFEA] px-1.5 py-0.5 rounded">
-                  TOMATO
-                </span>
-                <span className="font-mono text-[10px] text-[#758778]">EXT-SOL-TOM</span>
+              <div className="pt-3 mt-3 border-t border-[#F0EBE0] font-mono text-[11px] text-botanical-800 flex items-center justify-between">
+                <span>Run it</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
               </div>
-              <h4 className="font-editorial text-lg text-botanical-950 font-medium pt-1">
-                Bacterial Spot
-              </h4>
-              <p className="text-xs text-[#526557] line-clamp-2">
-                Small angular greasy lesions with distinct yellow margins on leaflets.
-              </p>
-            </div>
-            <div className="pt-3 mt-3 border-t border-[#F0EBE0] font-mono text-[11px] text-botanical-800 flex items-center justify-between">
-              <span>Run Diagnostic</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </div>
-          </Link>
-
-          {/* Specimen 4 */}
-          <Link
-            to="/crop-doctor?sample=tomato_healthy"
-            className="p-3.5 rounded-xl bg-white border border-[#E7E0D2] group hover:border-botanical-400 transition-all text-left flex flex-col"
-          >
-            <div className="h-40 rounded-lg overflow-hidden bg-[#F4EFE6] border border-[#E0D7C5] mb-3">
-              <img
-                src="/samples/tomato_healthy.jpg"
-                alt="Healthy Control"
-                className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
-              />
-            </div>
-            <div className="space-y-1 flex-1">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] tracking-wider uppercase text-botanical-800 bg-[#E8EFEA] px-1.5 py-0.5 rounded">
-                  CONTROL
-                </span>
-                <span className="font-mono text-[10px] text-[#758778]">BASELINE</span>
-              </div>
-              <h4 className="font-editorial text-lg text-botanical-950 font-medium pt-1">
-                Healthy Foliage
-              </h4>
-              <p className="text-xs text-[#526557] line-clamp-2">
-                Uniform green canopy without fungal or bacterial necrosis.
-              </p>
-            </div>
-            <div className="pt-3 mt-3 border-t border-[#F0EBE0] font-mono text-[11px] text-botanical-800 flex items-center justify-between">
-              <span>Run Diagnostic</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </div>
-          </Link>
+            </Link>
+          ))}
+          {samples.length === 0 && (
+            <p className="text-xs text-[#526557]">Samples load from the backend (start it, and build them with execution/build_field_samples.py).</p>
+          )}
 
         </div>
       </section>

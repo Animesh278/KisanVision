@@ -17,7 +17,7 @@ const HowItWorks = () => {
           How KisanVision AI Works
         </h1>
         <p className="text-xs sm:text-sm text-[#4A5D50] max-w-2xl font-sans leading-relaxed">
-          A modular 3-layer architecture separating probabilistic language reasoning from deterministic computer vision inference and verified agricultural extension literature.
+          The image models decide; retrieval finds extension passages; the language model only explains, citing those passages. A research prototype.
         </p>
       </div>
 
@@ -44,10 +44,10 @@ const HowItWorks = () => {
               Vision Classification
             </h3>
             <p className="text-xs text-[#4A5D50] leading-relaxed">
-              Input photo preprocessed to 224x224 RGB. PyTorch model computes softmax logits across 52 foliar disease classes, returning top probabilities.
+              Photo checks (size, blur, exposure), a plant check, then an EfficientNet-B0 classifier over 38 crop&ndash;condition classes on a 224 &times; 224 centre crop. Below measured thresholds it answers uncertain or out of scope instead of guessing.
             </p>
             <div className="p-2 rounded bg-[#FAF7F0] border border-[#EAE3D5] font-mono text-[10px] text-botanical-900">
-              Output: Predicted class + verified confidence score (e.g. 98.66%)
+              Output: one of 7 decisions + model probabilities (not verified likelihoods)
             </div>
           </div>
 
@@ -61,10 +61,10 @@ const HowItWorks = () => {
               Lesion Localization
             </h3>
             <p className="text-xs text-[#4A5D50] leading-relaxed">
-              Grad-CAM extracts gradients from final convolutional features to compute spatial attention maps, confirming model focus on fungal spots.
+              Grad-CAM shows which parts of the image most influenced the top class. It shows where the model looked, not where the disease is confirmed.
             </p>
             <div className="p-2 rounded bg-[#FAF7F0] border border-[#EAE3D5] font-mono text-[10px] text-botanical-900">
-              Output: Spatial activation map + infection severity estimation
+              Output: heat-map overlay on the model's view (no severity estimate)
             </div>
           </div>
 
@@ -78,10 +78,10 @@ const HowItWorks = () => {
               Vector Retrieval
             </h3>
             <p className="text-xs text-[#4A5D50] leading-relaxed">
-              Dense query embedding probes our FAISS index of verified ICAR and USDA agricultural extension guides via cosine similarity ranking.
+              BM25 keyword search and multilingual-e5 embeddings (FAISS) over 1,694 passages from 22 extension documents, fused by rank, filtered to the case's crop and condition. Too weak a match gives &ldquo;insufficient evidence&rdquo;.
             </p>
             <div className="p-2 rounded bg-[#FAF7F0] border border-[#EAE3D5] font-mono text-[10px] text-botanical-900">
-              Output: Relevant passages + official document citations
+              Output: up to 3 passages with document, page and link
             </div>
           </div>
 
@@ -92,13 +92,13 @@ const HowItWorks = () => {
               <span className="px-1.5 py-0.5 rounded bg-botanical-900 text-paper-50 font-semibold">LLM</span>
             </div>
             <h3 className="font-editorial text-xl text-botanical-950 font-medium">
-              Clinical Synthesis
+              Grounded Explanation
             </h3>
             <p className="text-xs text-[#4A5D50] leading-relaxed">
-              Gemini 3.8 Flash synthesizes the CV prediction, farmer symptoms, and retrieved evidence into a strict Pydantic clinical schema.
+              Gemini (3.6 Flash by default) explains the decision from the passages only. The server drops uncited statements and any chemical or dose absent from the cited text; if Gemini fails, the page says so and still shows the decision and passages.
             </p>
             <div className="p-2 rounded bg-[#FAF7F0] border border-[#EAE3D5] font-mono text-[10px] text-botanical-900">
-              Output: GroundedClinicalAssessment JSON + multi-turn context
+              Output: validated assessment + validation report + follow-up answers
             </div>
           </div>
 
@@ -129,27 +129,27 @@ const HowItWorks = () => {
               <tr>
                 <td className="p-4 font-mono font-medium text-botanical-950">Visual Diagnosis</td>
                 <td className="p-4 text-[#667A6C]">Superficial multimodal captioning without trained agronomic priors</td>
-                <td className="p-4 font-medium text-botanical-950 bg-botanical-50/50">Dedicated PyTorch CNN calibrated on 52 foliar pathogen classes</td>
+                <td className="p-4 font-medium text-botanical-950 bg-botanical-50/50">EfficientNet-B0 trained on 38 classes, with measured abstention thresholds</td>
               </tr>
               <tr>
                 <td className="p-4 font-mono font-medium text-botanical-950">Evidence Grounding</td>
                 <td className="p-4 text-[#667A6C]">Probabilistic hallucinations from uncurated web training data</td>
-                <td className="p-4 font-medium text-botanical-950 bg-botanical-50/50">Vector retrieval strictly from ICAR &amp; USDA Extension documents</td>
+                <td className="p-4 font-medium text-botanical-950 bg-botanical-50/50">Retrieval only from 22 extension documents: 13 NIPHM (Government of India) IPM packages, 9 university / CABI sheets</td>
               </tr>
               <tr>
                 <td className="p-4 font-mono font-medium text-botanical-950">Traceability &amp; Citations</td>
                 <td className="p-4 text-[#667A6C]">Fabricated URLs, missing document codes, or vague generic claims</td>
-                <td className="p-4 font-medium text-botanical-950 bg-botanical-50/50">Explicit Document ID (e.g. EXT-SOL-2024-TOM), section, and authority</td>
+                <td className="p-4 font-medium text-botanical-950 bg-botanical-50/50">Document, publisher, page and link, built by the server from the retrieved passages</td>
               </tr>
               <tr>
                 <td className="p-4 font-mono font-medium text-botanical-950">Chemical Safety</td>
                 <td className="p-4 text-[#667A6C]">Risk of suggesting banned or excessive pesticide concentrations</td>
-                <td className="p-4 font-medium text-botanical-950 bg-botanical-50/50">Strict safety guardrails: cultural &amp; biological controls prioritized</td>
+                <td className="p-4 font-medium text-botanical-950 bg-botanical-50/50">A chemical or dose is shown only if the cited passage contains it; CIB&amp;RC registration noted</td>
               </tr>
               <tr>
                 <td className="p-4 font-mono font-medium text-botanical-950">Output Validation</td>
                 <td className="p-4 text-[#667A6C]">Unstructured natural text prone to unpredictable formatting</td>
-                <td className="p-4 font-medium text-botanical-950 bg-botanical-50/50">Pydantic schema validation guaranteed via response_schema JSON</td>
+                <td className="p-4 font-medium text-botanical-950 bg-botanical-50/50">JSON schema output, validated on the server; invalid output is not shown</td>
               </tr>
             </tbody>
           </table>
@@ -167,7 +167,7 @@ const HowItWorks = () => {
             The Agricultural Extension Corpus
           </h2>
           <p className="text-xs sm:text-sm text-[#4A5D50] leading-relaxed">
-            Compiled from university agricultural extension bulletins, state agricultural universities, and ICAR plant pathology manuals.
+            13 AESA-based IPM packages from NIPHM (National Institute of Plant Health Management, Hyderabad), plus 9 US university and CABI extension sheets for 7 diseases and blueberry that NIPHM does not cover, split into 1,694 passages with page numbers. Product names and doses in the non-Indian sheets are not Indian recommendations; every named chemical is checked against the CIB&amp;RC registration list.
           </p>
           <ul className="space-y-2 text-xs text-[#3E5244]">
             <li className="flex items-center gap-2">
@@ -176,11 +176,11 @@ const HowItWorks = () => {
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="w-3.5 h-3.5 text-botanical-700 flex-shrink-0" />
-              <span>3072-dimensional dense embeddings (`gemini-embedding-001`)</span>
+              <span>384-dimensional multilingual-e5-small embeddings (FAISS) + BM25</span>
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="w-3.5 h-3.5 text-botanical-700 flex-shrink-0" />
-              <span>Deterministic TF-IDF fallback index for offline demonstration resilience</span>
+              <span>Runs offline: retrieval needs no API key</span>
             </li>
           </ul>
 
@@ -197,28 +197,24 @@ const HowItWorks = () => {
 
         <div className="md:col-span-6 p-5 rounded-lg bg-[#0A1B12] text-[#F3EFE6] font-mono text-xs space-y-3 overflow-x-auto border border-[#1A3827]">
           <div className="flex items-center justify-between text-[#8BA594] pb-2 border-b border-[#1E4330] text-[10px]">
-            <span>rag_retriever.py (Query Logic)</span>
-            <span>FAISS Dense L2 Normalized</span>
+            <span>smart_system/rag (simplified)</span>
+            <span>BM25 + e5, rank fusion</span>
           </div>
           <pre className="text-[#7EE7A6] leading-relaxed text-[11px]">
-{`# 1. Dense query embedding
-vec = client.models.embed_content(
-    model="gemini-embedding-001",
-    contents=f"{crop} {disease} {symptoms}"
-)
+{`# 1. Hybrid search, filtered to the case's crop and label
+res = retriever.search(query, crop=crop, labels=[label], k=3)
+#    BM25 + multilingual-e5 (FAISS), reciprocal rank fusion;
+#    below the minimum score -> INSUFFICIENT_EVIDENCE
 
-# 2. Vector search in FAISS
-distances, indices = faiss_index.search(vec, top_k=3)
+# 2. Gemini writes JSON that must match the schema
+out, meta = gemini.generate(SYSTEM, prompt, schema=AssessmentLLM)
+#    gemini-3.6-flash, timeout 30 s; reply cache + fallback model
 
-# 3. Grounded Gemini Generation
-res = client.models.generate_content(
-    model="gemini-3.8-flash",
-    contents=grounded_prompt,
-    config={
-        "response_mime_type": "application/json",
-        "response_schema": GroundedClinicalAssessment
-    }
-)`}
+# 3. Server-side checks before anything is shown
+assessment = validate(out, evidence)
+#    uncited or wrongly cited statements dropped; chemicals and
+#    doses must appear in the cited passage; report returned
+`}
           </pre>
         </div>
 

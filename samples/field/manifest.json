@@ -1,0 +1,243 @@
+{
+ "built": "2026-12-06",
+ "policy": "effb0-v3-policy-2026-12-06",
+ "classifier": "effb0-v3",
+ "gate": "plant_gate-v1",
+ "profile": "samples",
+ "images": [
+  {
+   "id": "field_tomato_potato_disease",
+   "filename": "field_tomato_potato_disease.jpg",
+   "stated_crop": "potato",
+   "source": {
+    "name": "PlantDoc (official test split)",
+    "licence": "CC-BY-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "repo": "https://github.com/pratikkayal/PlantDoc-Dataset",
+    "citation": "Singh et al. 2020, PlantDoc: A Dataset for Visual Plant Disease Detection, arXiv:1911.10317",
+    "file": "test/Potato leaf early blight/early-blight-alternaria-alternata-leaf-spotting-on-potato-leaf-X91XJE.jpg",
+    "dataset_label": "Potato leaf early blight",
+    "canonical_label": "potato__early_blight",
+    "selection": "first PlantDoc test image (sorted by path, crops ['tomato', 'potato']) on which the pipeline returns DISEASE_DETECTED"
+   },
+   "decision_at_build": "DISEASE_DETECTED",
+   "reasons_at_build": [],
+   "top_k_at_build": [
+    {
+     "label": "potato__early_blight",
+     "probability": 0.978
+    },
+    {
+     "label": "tomato__early_blight",
+     "probability": 0.0037
+    },
+    {
+     "label": "potato__late_blight",
+     "probability": 0.0023
+    }
+   ]
+  },
+  {
+   "id": "field_other_crop_disease",
+   "filename": "field_other_crop_disease.jpg",
+   "stated_crop": "apple",
+   "source": {
+    "name": "PlantDoc (official test split)",
+    "licence": "CC-BY-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "repo": "https://github.com/pratikkayal/PlantDoc-Dataset",
+    "citation": "Singh et al. 2020, PlantDoc: A Dataset for Visual Plant Disease Detection, arXiv:1911.10317",
+    "file": "test/Apple Scab Leaf/052609%20Hartman%20Crabapple%20scab%20single%20leaf.JPG.jpg",
+    "dataset_label": "Apple Scab Leaf",
+    "canonical_label": "apple__apple_scab",
+    "selection": "first PlantDoc test image (sorted by path, crops ['maize', 'apple', 'grape', 'squash']) on which the pipeline returns DISEASE_DETECTED"
+   },
+   "decision_at_build": "DISEASE_DETECTED",
+   "reasons_at_build": [],
+   "top_k_at_build": [
+    {
+     "label": "apple__apple_scab",
+     "probability": 0.9232
+    },
+    {
+     "label": "tomato__leaf_mold",
+     "probability": 0.0056
+    },
+    {
+     "label": "potato__late_blight",
+     "probability": 0.0046
+    }
+   ]
+  },
+  {
+   "id": "field_healthy",
+   "filename": "field_healthy.jpg",
+   "stated_crop": "apple",
+   "source": {
+    "name": "PlantDoc (official test split)",
+    "licence": "CC-BY-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "repo": "https://github.com/pratikkayal/PlantDoc-Dataset",
+    "citation": "Singh et al. 2020, PlantDoc: A Dataset for Visual Plant Disease Detection, arXiv:1911.10317",
+    "file": "test/Apple leaf/20180511_091133-24l1vhg-e1526047988236.jpg",
+    "dataset_label": "Apple leaf",
+    "canonical_label": "apple__healthy",
+    "selection": "first PlantDoc test image (sorted by path, crops None) on which the pipeline returns HEALTHY"
+   },
+   "decision_at_build": "HEALTHY",
+   "reasons_at_build": [],
+   "top_k_at_build": [
+    {
+     "label": "apple__healthy",
+     "probability": 0.8856
+    },
+    {
+     "label": "raspberry__healthy",
+     "probability": 0.0144
+    },
+    {
+     "label": "apple__apple_scab",
+     "probability": 0.0141
+    }
+   ]
+  },
+  {
+   "id": "field_uncertain",
+   "filename": "field_uncertain.jpg",
+   "stated_crop": "potato",
+   "source": {
+    "name": "PlantDoc (official test split)",
+    "licence": "CC-BY-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "repo": "https://github.com/pratikkayal/PlantDoc-Dataset",
+    "citation": "Singh et al. 2020, PlantDoc: A Dataset for Visual Plant Disease Detection, arXiv:1911.10317",
+    "file": "test/Potato leaf early blight/3023.jpg",
+    "dataset_label": "Potato leaf early blight",
+    "canonical_label": "potato__early_blight",
+    "selection": "first PlantDoc test image (sorted by path, crops ['tomato', 'potato']) on which the pipeline returns UNCERTAIN"
+   },
+   "decision_at_build": "UNCERTAIN",
+   "reasons_at_build": [
+    "below_selective_threshold"
+   ],
+   "top_k_at_build": [
+    {
+     "label": "potato__late_blight",
+     "probability": 0.7375
+    },
+    {
+     "label": "potato__early_blight",
+     "probability": 0.0846
+    },
+    {
+     "label": "soybean__healthy",
+     "probability": 0.0318
+    }
+   ]
+  },
+  {
+   "id": "field_out_of_scope",
+   "filename": "field_out_of_scope.jpg",
+   "stated_crop": "apple",
+   "source": {
+    "name": "PlantDoc (official test split)",
+    "licence": "CC-BY-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "repo": "https://github.com/pratikkayal/PlantDoc-Dataset",
+    "citation": "Singh et al. 2020, PlantDoc: A Dataset for Visual Plant Disease Detection, arXiv:1911.10317",
+    "file": "test/Apple Scab Leaf/1b321015-6e33-4f18-aade-888f4383fe92.jpeg.jpg",
+    "dataset_label": "Apple Scab Leaf",
+    "canonical_label": "apple__apple_scab",
+    "selection": "first PlantDoc test image (sorted by path, crops None) on which the pipeline returns OUT_OF_SCOPE"
+   },
+   "decision_at_build": "OUT_OF_SCOPE",
+   "reasons_at_build": [
+    "ood_energy_below_threshold"
+   ],
+   "top_k_at_build": [
+    {
+     "label": "tomato__early_blight",
+     "probability": 0.185
+    },
+    {
+     "label": "apple__apple_scab",
+     "probability": 0.1702
+    },
+    {
+     "label": "strawberry__leaf_scorch",
+     "probability": 0.1157
+    }
+   ]
+  },
+  {
+   "id": "field_unseen_disease",
+   "filename": "field_unseen_disease.jpg",
+   "stated_crop": "pepper_bell",
+   "source": {
+    "name": "PlantDoc (official test split)",
+    "licence": "CC-BY-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "repo": "https://github.com/pratikkayal/PlantDoc-Dataset",
+    "citation": "Singh et al. 2020, PlantDoc: A Dataset for Visual Plant Disease Detection, arXiv:1911.10317",
+    "file": "test/Bell_pepper leaf spot/00.jpg",
+    "dataset_label": "Bell_pepper leaf spot",
+    "canonical_label": null,
+    "selection": "first PlantDoc test image labelled 'Bell_pepper leaf spot', a condition with no class in this model's taxonomy (docs/DATASET_CARD.md)"
+   },
+   "decision_at_build": "UNCERTAIN",
+   "reasons_at_build": [
+    "crop_conflict"
+   ],
+   "top_k_at_build": [
+    {
+     "label": "pepper_bell__healthy",
+     "probability": 0.7309
+    },
+    {
+     "label": "pepper_bell__bacterial_spot",
+     "probability": 0.2691
+    }
+   ]
+  },
+  {
+   "id": "blurred_leaf",
+   "filename": "blurred_leaf.jpg",
+   "stated_crop": "potato",
+   "source": {
+    "name": "PlantDoc (official test split)",
+    "licence": "CC-BY-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "repo": "https://github.com/pratikkayal/PlantDoc-Dataset",
+    "citation": "Singh et al. 2020, PlantDoc: A Dataset for Visual Plant Disease Detection, arXiv:1911.10317",
+    "file": "test/Potato leaf early blight/early-blight-alternaria-alternata-leaf-spotting-on-potato-leaf-X91XJE.jpg",
+    "dataset_label": "Potato leaf early blight",
+    "canonical_label": "potato__early_blight",
+    "selection": "field_tomato_potato_disease with a Gaussian blur of radius 8 px (generated by this script)"
+   },
+   "decision_at_build": "POOR_QUALITY",
+   "reasons_at_build": [
+    "blurry"
+   ],
+   "top_k_at_build": []
+  },
+  {
+   "id": "person",
+   "filename": "person.jpg",
+   "stated_crop": null,
+   "source": {
+    "source": "COCO val2017",
+    "file": "000000001296.jpg",
+    "flickr_url": "http://farm5.staticflickr.com/4010/4690487654_90536a4a16_z.jpg",
+    "coco_url": "http://images.cocodataset.org/val2017/000000001296.jpg",
+    "licence": "Attribution-ShareAlike License",
+    "licence_url": "http://creativecommons.org/licenses/by-sa/2.0/",
+    "selection": "first COCO val2017 image (by id) with a reusable licence whose largest 'person' instance covers >= 30 % of the image"
+   },
+   "decision_at_build": "NOT_PLANT",
+   "reasons_at_build": [
+    "plant_gate_below_threshold"
+   ],
+   "top_k_at_build": []
+  }
+ ]
+}

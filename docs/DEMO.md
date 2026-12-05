@@ -1,112 +1,97 @@
-# KisanVision AI — Final Year Presentation & Live Demo Script (5–7 Minutes)
+# Demo script
 
-**Project Title**: KisanVision AI: A Grounded GenAI Crop Doctor  
-**Repository Branch**: `presentation-polish`  
-**Presentation Audience**: Academic Evaluation Committee / External Examiners  
-**Target Time**: 5 to 7 Minutes  
+For a 5–7 minute live demonstration of the Crop Doctor to examiners or reviewers. The point of the demo is that
+the system **decides when not to answer**, and that Gemini only explains a decision it did not make. Show the
+refusals as well as the diagnoses.
 
----
+The pre-rebuild script is kept in `docs/legacy/DEMO_v3.md`; its claims were not re-measured.
 
-## 🎯 Presentation Objectives
-1. **Dispel the "Just a Chatbot" Critique**: Prove that GenAI plays a strict, evidence-grounded reasoning role rather than uncalibrated hallucination.
-2. **Demonstrate Technical Integration**: Show how deep learning vision classification (PyTorch CNN) couples seamlessly with vector retrieval (FAISS) and Gemini 3.8 Flash structured output.
-3. **Show Presentation Readiness**: Execute a smooth, zero-latency live walkthrough using verified demonstration presets with complete transparency.
+## Before the demo
 
----
+1. `start_servers.bat` (or the two commands in the README). Wait for the backend's `Application startup complete`.
+2. `python execution/health_check.py --api-url http://127.0.0.1:8000` must report the backend `ok`. The model,
+   policy and knowledge-base versions it prints are the ones every response will show.
+3. **Gemini quota.** The free tier allows only a small number of requests per model per day. Check that it is not
+   used up (the reply's `genai.status` / the banner in the UI says so). To spend no quota during the demo itself,
+   run the samples once beforehand while quota is available:
 
-## ⏱️ Step-by-Step Demo Script & Click Path
+   ```bat
+   python execution/probe_api_cases.py --out .tmp/demo_warmup.json --samples
+   ```
 
-### Minute 0:00 – 1:00 | The Problem & The Architectural Shift (Landing Page)
-- **Screen**: Start on `http://localhost:3000/` (Home Page).
-- **Click Action**: Scroll gently past the Hero section to the **"Why RAG is Mandatory for Agricultural AI"** comparison card.
-- **What to Say**:
-  > *"Good morning, respected professors and evaluation committee. Today, I am demonstrating KisanVision AI.*
-  >
-  > *In previous iterations, agricultural AI applications fell into one of two traps: either simple CNN classifiers that outputted a single label with no practical treatment advice, or generic LLM chatbots that hallucinate dangerous pesticide dosages and lack any clinical grounding.*
-  >
-  > *KisanVision AI solves this through a 3-layer architecture: a 52-class PyTorch Computer Vision backbone for visual pathogen probability, a FAISS vector database indexed over peer-reviewed ICAR and USDA extension manuals, and Google Gemini 3.8 Flash enforcing a strict Pydantic clinical schema.*
-  >
-  > *Let's see this in action live."*
+   Replies are cached by exact prompt for `KV_GENAI_CACHE_DAYS` (30) days. Clicking the same sample in the UI with
+   only the pre-filled crop sends the same fields as the probe, so it should be answered from the cache; the
+   banner then says the reply is cached. This was verified for repeated probe runs (Phase 7b: second run fully
+   cached), **not** by clicking in a browser. Adding growth stage, symptoms or location changes the prompt and
+   makes a new call.
+4. If the quota is used up anyway, run the demo without explanations: the decision, model probabilities, Grad-CAM
+   and retrieved passages still appear, and the banner says why there is no explanation. That is a fair thing to show.
 
----
+## Click path
 
-### Minute 1:00 – 3:00 | Live Diagnostic Execution (Crop Doctor Page)
-- **Screen**: Click **"Analyze Your Crop"** or **"Crop Doctor"** in the top navigation.
-- **Click Action 1**: Point out the **"Try a Demonstration Sample"** bar at the top. Click **"Tomato Early Blight"**.
-- **What to Say**:
-  > *"To ensure a reliable live demonstration, we have preloaded verified test cases directly from the PlantVillage evaluation set. Here, I select 'Tomato Early Blight'. Notice how the leaf photo previews instantly, and optional agronomic context—such as growth stage 'Fruit Set' and location 'Nashik, Maharashtra'—is populated.*
-  >
-  > *Now, I click 'Run Clinical Diagnosis'."*
-- **Click Action 2**: Click **"Run Clinical Diagnosis"**.
-- **What to Say (during the 2-second 3-stage loading animation)**:
-  > *"Notice the 3-stage pipeline executing in real-time:*
-  > *1. Stage 1 computes the 52-class softmax logits using our PyTorch CNN.*
-  > *2. Stage 2 embeds the query with 3072-dimensional vectors and retrieves matching extension literature via FAISS.*
-  > *3. Stage 3 calls Gemini 3.8 Flash using a strict Pydantic output schema."*
+All rows below were recorded against the live backend on 2026-12-06 (Phase 10) with
+`execution/probe_api_cases.py --samples --case ... --question "How do I manage this in my field?"`
+(`reports/demo_2026-12-06_effb0-v3.json`; versions `effb0-v3`, `plant_gate-v1`, `effb0-v3-policy-2026-12-06`,
+`kv-eval-v1`, `kb-20261206-69f95316`). Gemini was switched off for this recording (`KV_GENAI=false`, to spend no
+quota), so every case shows GenAI "skipped" with the reason. The Phase 9 recording with effb0-v2 is kept in
+`reports/demo_2026-12-06.json`. The samples were rebuilt for effb0-v3 with the same selection rule, so five of the
+eight images differ from Phase 9 (`samples/field/SOURCES.md`). Latency is the server's own measurement, on CPU, with
+Grad-CAM.
 
----
+| # | in the UI | recorded decision | top-1 (model probability) | evidence passages | server ms |
+|---|---|---|---|---|---|
+| 1 | sample "Field photo: disease (potato)" | DISEASE_DETECTED | potato__early_blight (0.978) | 3 | 124.1 |
+| 2 | sample "Field photo: healthy leaf (apple)" | HEALTHY | apple__healthy (0.886) | 3 | 119.5 |
+| 3 | sample "Field photo: uncertain (potato)" | UNCERTAIN, below_selective_threshold | potato__late_blight (0.738) | 3 | 117.9 |
+| 4 | sample "Field photo: uncertain (pepper bell)" (PlantDoc label: a pepper disease) | UNCERTAIN, crop_conflict | pepper_bell__healthy (0.731, restricted to pepper) | 3 | 97.3 |
+| 5 | sample "Field photo: out of scope (apple)" | OUT_OF_SCOPE, ood_energy_below_threshold | – | 0 | 104.2 |
+| 6 | sample "Blurred photo (potato)" | POOR_QUALITY, blurry | – | 0 | 7.8 |
+| 7 | sample "Not a plant" (person, COCO) | NOT_PLANT, plant_gate_below_threshold | – | 0 | 72.6 |
+| 8 | upload `tests/fixtures/images/healthy_leaf_lab.jpg`, crop **rice** | OUT_OF_SCOPE, stated_crop_not_supported:rice | – | 0 | 112.5 |
 
-### Minute 3:00 – 4:30 | Reviewing the Grounded Clinical Assessment
-- **Screen**: The results view renders.
-- **What to Point to**:
-  1. **Top Banner**: Point to the **98.7% Verified Confidence** badge.
-     > *"Notice that the confidence score is NOT an LLM estimate—it is the exact mathematical confidence calculated by our deep learning model."*
-  2. **Grad-CAM Toggle**: Click **"View Grad-CAM Attention Heatmap"**.
-     > *"By toggling the Grad-CAM visualization, we verify that the CNN focused on the actual necrotic concentric target-board lesions rather than background artifacts."*
-  3. **Immediate Action Steps**: Scroll through the 4 categorized action cards.
-     > *"Notice how recommendations are prioritized into Cultural Sanitation, Irrigation Management, Biological Control, and Chemical Protectants. Cultural sanitation comes first—pruning lower leaves during dry weather—to minimize unnecessary chemical use."*
-  4. **Source References**: Point to the **Traceable Extension Literature** card.
-     > *"Crucially, every single action is grounded in verified literature: specifically citing document ID `EXT-SOL-2024-TOM` from State Extension Services. No unverified chemical dosages are invented."*
+Not in the table: sample "Field photo: disease (apple)" (DISEASE_DETECTED, apple__apple_scab 0.923) and a lab photo of
+tomato early blight with symptoms typed in. That one is now UNCERTAIN (tomato__early_blight 0.769, below the 0.845
+threshold), where effb0-v2 answered DISEASE_DETECTED (0.970). Its passages are about Septoria leaf spot and target
+spot, the look-alikes to tell apart. Both are in the report file.
 
----
+**The samples were picked to show each decision** (`execution/build_field_samples.py` records the decision for
+each), so they are illustrations. They say nothing about how often the model is right; that is in EVALUATION.md.
 
-### Minute 4:30 – 5:30 | The Presentation Highlight: "How This Was Generated"
-- **Click Action**: Click the expandable accordion **"Examiner Presentation Panel: How This Output Was Generated (CV + RAG Proof)"**.
-- **Tab 1 (CV Logits)**:
-  > *"Here, the committee can inspect the actual top-5 probability distribution from the PyTorch model: 98.7% for Early Blight, with small residual mass on Late Blight and Septoria Leaf Spot."*
-- **Tab 2 (FAISS Chunks)**: Click the **"Retrieved Knowledge Passages"** tab.
-  > *"Here is the raw proof of RAG: these are the exact text chunks extracted from our FAISS vector database with their cosine similarity scores. This text was fed directly into Gemini's context window."*
-- **Tab 3 (Pydantic Schema)**: Click the **"Pydantic Structured Schema"** tab.
-  > *"And here is the validated JSON object, guaranteed by Pydantic's `GroundedClinicalAssessment` model. This eliminates parsing errors and ensures production-grade software reliability."*
+What to point at, case by case:
 
----
+1. **Disease (1).** Decision panel; "model probability" with the measured answer rate and accuracy for field photos
+   (from `/supported`); Grad-CAM; the three passages with document, page and link. With Gemini: every statement has
+   a citation marker; chemicals appear only if they are in the cited passage, with the CIB&RC note.
+2. **Healthy (2).** Same layout; no treatment, no chemicals.
+3. **Uncertain (3, 4).** The model's top guesses are shown as guesses, with passages that help tell the candidates
+   apart (and, with Gemini, questions for the farmer and no chemicals). In (4) the farmer said "pepper"; the model is restricted to pepper classes and
+   its best pepper class is "healthy" at 0.731, but the system still refuses to diagnose because the full model
+   preferred another crop. Point out that a high probability alone does not produce an answer.
+4. **Refusals (5–8).** No diagnosis, no evidence lookup, no Gemini call: the page says what to do instead (retake the
+   photo, photograph one leaf, the crop is not covered). For (8) the leaf is a real tomato leaf; the farmer's stated
+   crop decides, and rice is not covered.
+5. **Follow-up.** On case 1 ask "How do I manage this in my field?". The answer uses the case's stored decision,
+   never what the browser sends; a new retrieval is run within the case's crop and disease. Without quota the answer
+   is empty and the banner says so (recorded with Gemini off: GenAI skipped, 3 passages retrieved). Since Phase 10 the
+   server puts the stored diagnosis in front of the question when it searches, so a question that names no disease,
+   or one asked in Hindi, still finds the disease's passages (KNOWLEDGE_BASE.md, Retrieval).
+6. **Versions.** The health badge at the top shows classifier and knowledge-base version; open "How this result was
+   produced" → "3. Validation and versions" for all of them, the GenAI status and the validation report.
 
-### Minute 5:30 – 6:30 | Multi-Turn Follow-Up Consultation
-- **Screen**: Scroll to the **"Follow-Up Agronomic Consultation"** card below the assessment.
-- **Click Action**: Click the clickable suggestion chip: **"💬 Are chemical fungicides necessary at this stage?"** (or type a custom question like *"Can I spray copper fungicide tomorrow morning?"*).
-- **What to Say**:
-  > *"Farmers always have contextual follow-up questions. Our assistant retains the case context—the diagnosed disease, growth stage, and retrieved literature—so the farmer doesn't have to restart.*
-  >
-  > *As you can see, Gemini answers with specific reference to Early Blight at the fruit set stage: confirming that copper protectants are appropriate only if cultural pruning fails, and adding standard safety notes.*
-  >
-  > *This demonstrates true multimodal interaction: Computer Vision -> Vector Search -> Conversational Reasoning."*
+## Questions examiners are likely to ask
 
----
+| question | answer, with where it is measured |
+|---|---|
+| How accurate is it? | Lab and field are very different; give both from the README table. Field photos are answered 0.414 of the time by the served model (0.313 by effb0-v2). |
+| Why not just ask Gemini to look at the photo? | Gemini never sees a decision field it can change; the image model decides and Gemini explains from cited passages. Validation report: EVALUATION.md §8 (citation validity, dropped items, blocked chemicals). |
+| What if the disease is not in the training set? | Energy-score OOD check; open-set experiment in EVALUATION.md §5: some unseen diseases are flagged, one look-alike (maize gray leaf spot) is not. On real photos of unseen diseases and pests (EVALUATION.md §6b) the served model wrongly answers 0.200 of them, mostly whitefly and leaf-miner tomato leaves called healthy. |
+| Why does a photo of a person not get a disease? | Plant gate (CLIP embedding + logistic regression), rejection rates in EVALUATION.md. |
+| Why did the dog or the document come back as "poor quality"? | With effb0-v2 they did: the quality check runs first. Since Phase 10, a photo that fails only for darkness or brightness is also checked by the plant gate, and is NOT_PLANT if the gate scores it very low (EVALUATION.md §6). Other quality failures still stop at the quality check. |
+| Where do doses come from? | Only from the cited passage, verbatim, and only up to 50 g or ml per litre; otherwise "follow the product label and your local KVK / agriculture officer". |
+| Is it production-ready? | No. Research prototype: 14 crops, field accuracy as measured, Hindi text not reviewed by a native speaker. |
 
-### Minute 6:30 – 7:00 | Conclusion & Q&A Transition
-- **What to Say**:
-  > *"To summarize: KisanVision AI transforms a basic student demo into an enterprise-grade agricultural decision system. It combines deep learning precision with verifiable RAG grounding, honest uncertainty handling, and presentation-grade UI engineering.*
-  >
-  > *Thank you. I welcome your questions."*
+## If something goes wrong live
 
----
-
-## 🎓 Likely Examiner Questions & Honest Technical Answers
-
-### Q1: "Why did you need RAG? Couldn't Gemini just look at the image directly?"
-**Answer**:
-> *"That is a fundamental architectural question. While Gemini has general vision capabilities, standard multimodal LLMs are prone to uncalibrated hallucinations when dealing with microscopic or look-alike plant pathogens. More importantly, general LLMs have no guaranteed connection to official agricultural extension guidelines and frequently hallucinate hazardous pesticide dosages.*
->
-> *By decoupling perception to a dedicated PyTorch model trained specifically on foliar plant pathology, and feeding the diagnosis into a local FAISS vector store of extension documents, we guarantee two things: 1) deterministic, testable classification accuracy, and 2) traceable, verifiable citations from approved agricultural authorities."*
-
-### Q2: "How do you handle low-confidence or ambiguous leaf photos?"
-**Answer**:
-> *"Our pipeline has a strict uncertainty guard. If the Computer Vision model produces confidence below 60%, or if the ensemble detects high entropy/disagreement, the system does NOT force a diagnosis. Instead, the UI triggers a 'Low Confidence / Ambiguous' status and prompts the farmer with specific missing information requests—such as checking whether concentric rings appear on stems or whether lesions are greasy under high humidity."*
-
-### Q3: "What happens if the internet goes down or the Gemini API hits a rate limit during deployment?"
-**Answer**:
-> *"We implemented a deterministic offline fallback. In `smart_system/rag/advisor.py`, if the Gemini API is unreachable, the system automatically falls back to our local Scikit-Learn TF-IDF index and directly synthesizes the top retrieved extension passage into the Pydantic schema, tagging the response with `offline_mode: True`. The farmer still receives verified cultural and biological advice directly from the local knowledge base."*
-
-### Q4: "Where did the agricultural extension documents come from?"
-**Answer**:
-> *"The corpus in `smart_system/rag/documents/` is compiled from public and permitted state university extension manuals (e.g. UC Davis IPM, Cornell AgriTech, and ICAR pulse and vegetable pathology guides). Every chunk retains metadata including publishing authority, document ID (e.g., `EXT-SOL-2024-TOM`), and section title, which is surfaced directly in the frontend citations."*
+- `/health` 503: a model or the knowledge base did not load; the error is in the body. Restart after fixing.
+- Every case "degraded" with "daily quota": expected on the free tier; continue without explanations.
+- The frontend says it "Could not reach the Crop Doctor server": check `REACT_APP_API_BASE` and that port 8000 is up.

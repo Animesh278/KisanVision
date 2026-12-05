@@ -1,0 +1,84 @@
+canonical_label,term,match,note
+apple__apple_scab,apple scab,name,
+apple__apple_scab,scab,name,only applied to documents whose crop is apple
+apple__apple_scab,venturia inaequalis,name,
+apple__black_rot,black rot,name,"NIPHM apple: ""Black rot and canker: Botryosphaeria obtusa"""
+apple__black_rot,botryosphaeria,name,
+apple__black_rot,frogeye leaf spot,name,leaf phase of black rot
+apple__cedar_apple_rust,cedar apple rust,name,no NIPHM coverage (checked 2026-12-05)
+apple__cedar_apple_rust,gymnosporangium,name,
+apple__cedar_apple_rust,cedar-apple rust,name,hyphenated spelling used by the UKY fact sheet (Phase 10)
+cherry__powdery_mildew,powdery mildew,name,
+cherry__powdery_mildew,podosphaera,name,
+grape__black_rot,black rot,name,
+grape__black_rot,guignardia bidwellii,name,
+grape__esca,esca,name,no NIPHM coverage
+grape__esca,black measles,name,
+grape__esca,phaeomoniella,name,
+grape__leaf_blight,isariopsis,name,"no NIPHM coverage; the bare heading 'Leaf blight' in the grape package names no pathogen, so it is NOT mapped"
+grape__leaf_blight,pseudocercospora vitis,name,
+maize__common_rust,common rust,name,NOT bare 'rust': the maize package also describes polysora (southern) rust
+maize__common_rust,puccinia sorghi,name,
+maize__gray_leaf_spot,gray leaf spot,name,no NIPHM coverage
+maize__gray_leaf_spot,grey leaf spot,name,
+maize__gray_leaf_spot,cercospora zeae-maydis,name,
+maize__northern_leaf_blight,northern leaf blight,name,
+maize__northern_leaf_blight,turcicum leaf blight,name,NIPHM name; NOT bare 'leaf blight' (maydis leaf blight is southern leaf blight)
+maize__northern_leaf_blight,turcicum,name,
+maize__northern_leaf_blight,exserohilum turcicum,name,
+maize__northern_leaf_blight,tlb,name,
+orange__huanglongbing,huanglongbing,name,
+orange__huanglongbing,greening,name,
+orange__huanglongbing,candidatus liberibacter,name,
+peach__bacterial_spot,bacterial spot,name,"no NIPHM coverage: the peach package's 'shot hole' is Coryneum blight (fungal), NOT mapped"
+peach__bacterial_spot,xanthomonas arboricola,name,
+pepper_bell__bacterial_spot,bacterial leaf spot,name,
+pepper_bell__bacterial_spot,bacterial spot,name,
+pepper_bell__bacterial_spot,xanthomonas,name,
+potato__early_blight,early blight,name,
+potato__early_blight,alternaria solani,name,
+potato__early_blight,alternaria blight,name,NIPHM name for A. solani blight
+potato__late_blight,late blight,name,
+potato__late_blight,phytophthora infestans,name,
+potato__late_blight,phytopthora infestans,name,spelling used in some NIPHM packages
+squash__powdery_mildew,powdery mildew,name,
+squash__powdery_mildew,sphaerotheca,name,
+squash__powdery_mildew,erysiphe cichoracearum,name,
+strawberry__leaf_scorch,leaf scorch,name,"no NIPHM coverage: the strawberry package's 'scorched look' is a wilt symptom, NOT mapped"
+strawberry__leaf_scorch,diplocarpon earlianum,name,
+tomato__bacterial_spot,bacterial spot,name,
+tomato__bacterial_spot,bacterial leaf spot,name,
+tomato__bacterial_spot,bacterial fruits and leaf spots,name,NIPHM tomato heading
+tomato__bacterial_spot,xanthomonas,name,
+tomato__early_blight,early blight,name,
+tomato__early_blight,alternaria solani,name,
+tomato__early_blight,alternaria blight,name,NIPHM name for A. solani blight
+tomato__late_blight,late blight,name,
+tomato__late_blight,phytophthora infestans,name,
+tomato__late_blight,phytopthora infestans,name,
+tomato__leaf_mold,leaf mold,name,no NIPHM coverage
+tomato__leaf_mold,leaf mould,name,
+tomato__leaf_mold,fulvia fulva,name,
+tomato__leaf_mold,passalora fulva,name,
+tomato__mosaic_virus,mosaic,name,
+tomato__mosaic_virus,tomato mosaic virus,name,
+tomato__mosaic_virus,tomv,name,
+tomato__septoria_leaf_spot,septoria,name,
+tomato__spider_mites,spider mite,name,
+tomato__spider_mites,tetranychus,name,
+tomato__target_spot,target spot,name,no NIPHM coverage
+tomato__target_spot,corynespora cassiicola,name,
+tomato__yellow_leaf_curl_virus,leaf curl,name,NIPHM: Tomato leaf curl virus (ToLCV)
+tomato__yellow_leaf_curl_virus,tolcv,name,
+tomato__yellow_leaf_curl_virus,tylcv,name,
+tomato__yellow_leaf_curl_virus,yellow leaf curl,name,
+*__healthy,aesa,l1,II. AESA based IPM: agro-ecosystem analysis and field monitoring
+*__healthy,agro-ecosystem,l1,monitoring and prevention sections serve HEALTHY decisions
+*__healthy,field scouting,l1,monitoring and prevention sections serve HEALTHY decisions
+*__healthy,surveillance,l1,monitoring and prevention sections serve HEALTHY decisions
+*__healthy,trap,l1,pheromone / sticky / light traps
+*__healthy,ecological engineering,l1,monitoring and prevention sections serve HEALTHY decisions
+*__healthy,resistant,l1,resistant / tolerant varieties
+*__healthy,do's and don'ts,l1,monitoring and prevention sections serve HEALTHY decisions
+*__healthy,dos and don'ts,l1,monitoring and prevention sections serve HEALTHY decisions
+*__healthy,do’s and don’ts,l1,curly apostrophes as printed

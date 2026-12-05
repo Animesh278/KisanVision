@@ -1,0 +1,83 @@
+{
+ "http": 200,
+ "body": {
+  "case_id": "5030ec1b2d7944058913c8bbe569e84d",
+  "created_at": "2026-12-06T03:08:32+0530",
+  "decision": "OUT_OF_SCOPE",
+  "reasons": [
+   "ood_energy_below_threshold"
+  ],
+  "messages": [
+   "The leaf does not match the crops and diseases this model was trained on closely enough, so no diagnosis was made.",
+   "The image is unlike the training images."
+  ],
+  "top_k": [
+   {
+    "label": "tomato__early_blight",
+    "crop": "tomato",
+    "condition": "early_blight",
+    "display_name": "Tomato: Early blight",
+    "probability": 0.185032
+   },
+   {
+    "label": "apple__apple_scab",
+    "crop": "apple",
+    "condition": "apple_scab",
+    "display_name": "Apple: Apple scab",
+    "probability": 0.17024
+   },
+   {
+    "label": "strawberry__leaf_scorch",
+    "crop": "strawberry",
+    "condition": "leaf_scorch",
+    "display_name": "Strawberry: Leaf scorch",
+    "probability": 0.115686
+   }
+  ],
+  "crop_restricted": false,
+  "gate_score": 0.9996403790299205,
+  "in_dist_score": 2.8981154186217646,
+  "quality": {
+   "passed": true,
+   "reasons": [],
+   "messages": [],
+   "metrics": {
+    "min_side": 514.0,
+    "sharpness": 1403.2359396973557,
+    "brightness": 189.75230047376093,
+    "frac_dark": 0.00014235604956268222,
+    "frac_bright": 0.0022150601311953354
+   }
+  },
+  "context": {
+   "stated_crop": "apple",
+   "growth_stage": null,
+   "symptoms": null,
+   "location": null,
+   "sample_id": "field_out_of_scope"
+  },
+  "gradcam": null,
+  "evidence": [],
+  "retrieval": {
+   "status": "not_run",
+   "reason": "No evidence is looked up because no diagnosis was made."
+  },
+  "assessment": null,
+  "genai": {
+   "status": "skipped",
+   "model": null,
+   "latency_ms": null,
+   "reason": "No GenAI assessment for this decision (no diagnosis was made).",
+   "cached": false
+  },
+  "model_versions": {
+   "classifier": "effb0-v3",
+   "gate": "plant_gate-v1",
+   "policy": "effb0-v3-policy-2026-12-06",
+   "preprocessing": "kv-eval-v1",
+   "index": "kb-20261206-69f95316"
+  },
+  "latency_ms": 107.7,
+  "notice": "Research prototype. The result comes from an image model with measured error rates and is not a verified diagnosis. Confirm with a local agricultural extension officer before acting."
+ }
+}

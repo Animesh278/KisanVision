@@ -52,7 +52,7 @@ def main():
         check_status()
     elif args.action == "run-api":
         print(f"Starting FastAPI backend on http://127.0.0.1:8000 ...")
-        cmd = [sys.executable, "-m", "uvicorn", "ai_api.api:app", "--host", "127.0.0.1", "--port", "8000", "--reload"]
+        cmd = [sys.executable, "-m", "uvicorn", "ai_api.main:app", "--host", "127.0.0.1", "--port", "8000"]
         subprocess.run(cmd, cwd=BASE_DIR)
     elif args.action == "run-frontend":
         print("Starting Frontend dev server ...")

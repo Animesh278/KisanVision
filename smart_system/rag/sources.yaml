@@ -1,0 +1,411 @@
+# Knowledge-base sources (rebuild Phase 6). One entry per downloaded document.
+# fetch_sources.py downloads each url into $KV_DATA_ROOT/knowledge_base/raw/<id>.<ext> and fills in
+# sha256, bytes and date_accessed. ingest.py reads only entries with role: corpus.
+# role: corpus        -> chunked, embedded and cited
+# role: cibrc_registry -> parsed into cibrc_uses.csv (registered crop / disease / active ingredient), not cited as text
+#
+# Licence: the NIPHM / CIB&RC entries are Government of India publications made public on official websites.
+# Phase 10 added nine non-Indian extension documents (US university extension, CABI Plantwise) for diseases no
+# Indian source describes; each entry's licence_note says so. For the Government of India documents: No explicit
+# licence is stated in them; they are used here for non-commercial research with attribution and a link to
+# the original, and the raw files are not redistributed (not committed to git).
+sources:
+- id: niphm-ipm-tomato
+  title: 'AESA based IPM Package: Tomato'
+  publisher: National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage
+    (DPPQS), Ministry of Agriculture, Government of India
+  year: '2014'
+  year_note: PDF creation date
+  url: https://niphm.gov.in/IPMPackages/Tomato.pdf
+  crops:
+  - tomato
+  role: corpus
+  sha256: 4eef1237a3b6a50cb4bdf86e644d7c2cebe35dd46a1566b6063c4a1dd018ad2a
+  bytes: 7002024
+  content_type: application/pdf
+  date_accessed: '2026-12-05'
+  licence_note: Government of India publication on an official website; no explicit licence stated. Cited with attribution
+    and link; raw file not redistributed.
+- id: niphm-ipm-potato
+  title: 'AESA based IPM Package: Potato'
+  publisher: National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage
+    (DPPQS), Ministry of Agriculture, Government of India
+  year: '2014'
+  year_note: PDF creation date
+  url: https://niphm.gov.in/IPMPackages/Potato.pdf
+  crops:
+  - potato
+  role: corpus
+  sha256: 945e25ae810528373388cd9c85273caac0a4af8e8896a247dff283115e84c074
+  bytes: 18615643
+  content_type: application/pdf
+  date_accessed: '2026-12-05'
+  licence_note: Government of India publication on an official website; no explicit licence stated. Cited with attribution
+    and link; raw file not redistributed.
+- id: niphm-ipm-maize
+  title: 'AESA based IPM Package: Maize'
+  publisher: National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage
+    (DPPQS), Ministry of Agriculture, Government of India
+  year: '2014'
+  year_note: PDF creation date
+  url: https://niphm.gov.in/IPMPackages/Maize.pdf
+  crops:
+  - maize
+  role: corpus
+  sha256: 14544b23523136d21f5338a92f539a69415ba20e07ffd8e5224405510d40f454
+  bytes: 1716026
+  content_type: application/pdf
+  date_accessed: '2026-12-05'
+  licence_note: Government of India publication on an official website; no explicit licence stated. Cited with attribution
+    and link; raw file not redistributed.
+- id: niphm-ipm-grapes
+  title: 'AESA based IPM Package: Grapes'
+  publisher: National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage
+    (DPPQS), Ministry of Agriculture, Government of India
+  year: '2014'
+  year_note: PDF creation date
+  url: https://niphm.gov.in/IPMPackages/Grapes.pdf
+  crops:
+  - grape
+  role: corpus
+  sha256: a11d8f6f5d90f1a878897694d823de8c44320ed1d9bca94a572d6d3fba8be4d0
+  bytes: 6278016
+  content_type: application/pdf
+  date_accessed: '2026-12-05'
+  licence_note: Government of India publication on an official website; no explicit licence stated. Cited with attribution
+    and link; raw file not redistributed.
+- id: niphm-ipm-apple
+  title: 'AESA based IPM Package: Apple'
+  publisher: National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage
+    (DPPQS), Ministry of Agriculture, Government of India
+  year: '2014'
+  year_note: PDF creation date
+  url: https://niphm.gov.in/IPMPackages/Apple.pdf
+  crops:
+  - apple
+  role: corpus
+  sha256: 2acf7a6e9b3a4b72117d9e42dfdb6044b43c21d0ac042176d05419e055eb2fbc
+  bytes: 1967676
+  content_type: application/pdf
+  date_accessed: '2026-12-05'
+  licence_note: Government of India publication on an official website; no explicit licence stated. Cited with attribution
+    and link; raw file not redistributed.
+- id: niphm-ipm-chilli-capsicum
+  title: 'AESA based IPM Package: Chillies/Capsicum'
+  publisher: National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage
+    (DPPQS), Ministry of Agriculture, Government of India
+  year: '2014'
+  year_note: PDF creation date
+  url: https://niphm.gov.in/IPMPackages/Chilli.pdf
+  crops:
+  - pepper_bell
+  role: corpus
+  sha256: 3191a2a994cf27f9ab87e7f67178d63925deb128bb6cb0a42f77ba145904c257
+  bytes: 6500115
+  content_type: application/pdf
+  date_accessed: '2026-12-05'
+  licence_note: Government of India publication on an official website; no explicit licence stated. Cited with attribution
+    and link; raw file not redistributed.
+- id: niphm-ipm-citrus
+  title: 'AESA based IPM Package: Citrus'
+  publisher: National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage
+    (DPPQS), Ministry of Agriculture, Government of India
+  year: '2014'
+  year_note: PDF creation date
+  url: https://niphm.gov.in/IPMPackages/Citrus.pdf
+  crops:
+  - orange
+  role: corpus
+  sha256: 878bdf45e9ae50a8846ab664853c545246dcf0aaf3d9bc2beeeff5a793c1f1dd
+  bytes: 7425532
+  content_type: application/pdf
+  date_accessed: '2026-12-05'
+  licence_note: Government of India publication on an official website; no explicit licence stated. Cited with attribution
+    and link; raw file not redistributed.
+- id: niphm-ipm-cherry
+  title: 'AESA based IPM Package: Cherry'
+  publisher: National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage
+    (DPPQS), Ministry of Agriculture, Government of India
+  year: '2016'
+  year_note: PDF creation date
+  url: https://niphm.gov.in/IPMPackages/Cherry.pdf
+  crops:
+  - cherry
+  role: corpus
+  sha256: 3c0ffd80909801d82fa9418304f51a54e1a76e7b0d4ba6af2776248fc6f54597
+  bytes: 5174335
+  content_type: application/pdf
+  date_accessed: '2026-12-05'
+  licence_note: Government of India publication on an official website; no explicit licence stated. Cited with attribution
+    and link; raw file not redistributed.
+- id: niphm-ipm-peach
+  title: 'AESA based IPM Package: Peach'
+  publisher: National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage
+    (DPPQS), Ministry of Agriculture, Government of India
+  year: '2015'
+  year_note: PDF creation date
+  url: https://niphm.gov.in/IPMPackages/Peach.pdf
+  crops:
+  - peach
+  role: corpus
+  sha256: 68a32ae91f9aa743752e355c8a087dfd40bed26835d37c3b82fd3b1980ae0ca4
+  bytes: 5743244
+  content_type: application/pdf
+  date_accessed: '2026-12-05'
+  licence_note: Government of India publication on an official website; no explicit licence stated. Cited with attribution
+    and link; raw file not redistributed.
+- id: niphm-ipm-strawberry
+  title: 'AESA based IPM Package: Strawberry'
+  publisher: National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage
+    (DPPQS), Ministry of Agriculture, Government of India
+  year: '2016'
+  year_note: PDF creation date
+  url: https://niphm.gov.in/IPMPackages/Strawberry.pdf
+  crops:
+  - strawberry
+  role: corpus
+  sha256: 2f94ad2848fc047ee8c3b770d1654c52d2b1c543473ba5e74d5227ba36cccbc1
+  bytes: 1706454
+  content_type: application/pdf
+  date_accessed: '2026-12-05'
+  licence_note: Government of India publication on an official website; no explicit licence stated. Cited with attribution
+    and link; raw file not redistributed.
+- id: niphm-ipm-raspberry
+  title: 'AESA based IPM Package: Raspberry'
+  publisher: National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage
+    (DPPQS), Ministry of Agriculture, Government of India
+  year: '2016'
+  year_note: PDF creation date
+  url: https://niphm.gov.in/IPMPackages/Raspberry.pdf
+  crops:
+  - raspberry
+  role: corpus
+  sha256: ef247c2ddc091187c7a794397cc64b6bb7e5141c8ffa9a9d771a0a414989e197
+  bytes: 1823827
+  content_type: application/pdf
+  date_accessed: '2026-12-05'
+  licence_note: Government of India publication on an official website; no explicit licence stated. Cited with attribution
+    and link; raw file not redistributed.
+- id: niphm-ipm-soybean
+  title: 'AESA based IPM Package: Soybean'
+  publisher: National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage
+    (DPPQS), Ministry of Agriculture, Government of India
+  year: '2014'
+  year_note: PDF creation date
+  url: https://niphm.gov.in/IPMPackages/Soyabean.pdf
+  crops:
+  - soybean
+  role: corpus
+  sha256: e9b86ca26849de28e8c56bed905129b181482f19c44f4c77341410bc96638c97
+  bytes: 1995214
+  content_type: application/pdf
+  date_accessed: '2026-12-05'
+  licence_note: Government of India publication on an official website; no explicit licence stated. Cited with attribution
+    and link; raw file not redistributed.
+- id: niphm-ipm-cucurbits
+  title: 'AESA based IPM Package: Cucurbitaceous Vegetable Crops (incl. squash)'
+  publisher: National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage
+    (DPPQS), Ministry of Agriculture, Government of India
+  year: '2014'
+  year_note: PDF creation date
+  url: https://niphm.gov.in/IPMPackages/CucurbitaceousVegetable.pdf
+  crops:
+  - squash
+  role: corpus
+  sha256: f14caed826dde3b836233fa91f21b82cb9ad2eaf2de497fea27895eb19e9a791
+  bytes: 5037136
+  content_type: application/pdf
+  date_accessed: '2026-12-05'
+  licence_note: Government of India publication on an official website; no explicit licence stated. Cited with attribution
+    and link; raw file not redistributed.
+- id: uky-ppfs-fr-t-05-cedar-apple-rust
+  title: Cedar-Apple Rust (Plant Pathology Fact Sheet PPFS-FR-T-05)
+  publisher: University of Kentucky Cooperative Extension Service, Plant Pathology
+  year: '2015'
+  year_note: PDF creation date
+  url: https://publications.ca.uky.edu/sites/publications.ca.uky.edu/files/ppfs-fr-t-05.pdf
+  crops:
+  - apple
+  role: corpus
+  licence_note: 'US land-grant university extension publication on an official website; no licence checked beyond the text
+    read here. Cited with attribution and link; raw file not redistributed. Not an Indian source: added in Phase 10 because
+    no Indian extension document describing this disease was found (searches recorded in CHANGELOG_REBUILD).'
+  sha256: 98e0895c175a618ddd0f819a2674facdebe0c6e4e0fc084ece6e45d623fd8e9b
+  bytes: 1262032
+  content_type: application/pdf
+  date_accessed: '2026-12-06'
+- id: tamu-eplp-034-grapevine-trunk-diseases
+  title: Grapevine Trunk Diseases (EPLP-034)
+  publisher: Texas A&M AgriLife Extension Service, The Texas A&M University System
+  year: '2017'
+  year_note: '''5/17'' on the first page'
+  url: https://aggie-horticulture.tamu.edu/wp-content/uploads/sites/13/2020/05/Grapevine-Trunk-Diseases-EPLP-034.pdf
+  crops:
+  - grape
+  role: corpus
+  licence_note: 'US land-grant university extension publication on an official website; no licence checked beyond the text
+    read here. Cited with attribution and link; raw file not redistributed. Not an Indian source: added in Phase 10 because
+    no Indian extension document describing this disease was found (searches recorded in CHANGELOG_REBUILD).'
+  sha256: e1c32c6bf6065586bfaa27aa951a20601965a8991cd9d9105651944dffa2b8c0
+  bytes: 2573881
+  content_type: application/pdf
+  date_accessed: '2026-12-06'
+- id: plantwise-grey-leaf-spot-maize-zambia
+  title: Grey leaf spot disease management in maize (Factsheet for farmers, Zambia)
+  publisher: CAB International, Plantwise
+  year: '2013'
+  year_note: '''Created in Zambia, August 2013'''
+  url: https://factsheetadmin.plantwise.org/Uploads/PDFs/20147801404.pdf
+  crops:
+  - maize
+  role: corpus
+  licence_note: 'CC-BY-SA 4.0 (stated on the factsheet: ''©CAB International. Published under a CC-BY-SA 4.0 licence''). Written
+    for smallholder farmers in Zambia; not an Indian source.'
+  sha256: 0fcadf39541e20bb00b335ff038785e655b387dbb4b31fe96193372806f4000e
+  bytes: 659849
+  content_type: application/pdf
+  date_accessed: '2026-12-06'
+- id: udel-gray-leaf-spot-quick
+  title: Gray Leaf Spot (quick version fact sheet)
+  publisher: University of Delaware Cooperative Extension
+  year: '2025'
+  year_note: '''October 2025'' on the first page'
+  url: https://www.udel.edu/content/dam/udelImages/canr/pdfs/extension/factsheets/Gray-Leaf-Spot-Quick-Version.pdf
+  crops:
+  - maize
+  role: corpus
+  licence_note: 'US land-grant university extension publication on an official website; no licence checked beyond the text
+    read here. Cited with attribution and link; raw file not redistributed. Not an Indian source: added in Phase 10 because
+    no Indian extension document describing this disease was found (searches recorded in CHANGELOG_REBUILD).'
+  sha256: e4080472e9eb0bf946646e40a152e8ad7f7798b07af6eff5b79ff8e32d80529e
+  bytes: 1443294
+  content_type: application/pdf
+  date_accessed: '2026-12-06'
+- id: aces-anr-2962-peach-bacterial-spot
+  title: Bacterial Spot Treatment in Peaches (ANR-2962)
+  publisher: Alabama Cooperative Extension System
+  year: '2025'
+  year_note: '''Revised March 2025'''
+  url: https://www.aces.edu/wp-content/uploads/2025/03/ANR-2962_BacterialSpotTreatmentinPeaches_081925L.pdf
+  crops:
+  - peach
+  role: corpus
+  licence_note: '''© 2025 by the Alabama Cooperative Extension System. All rights reserved.'' Quoted in short passages with
+    attribution and link for non-commercial research; raw file not redistributed. Not an Indian source (no Indian document
+    on peach bacterial spot found).'
+  sha256: b35c2f8b126d35bc5bfcaf464b6b896dc0200dee03f8d69985c1c57cb927fbbb
+  bytes: 1754513
+  content_type: application/pdf
+  date_accessed: '2026-12-06'
+- id: ufifas-pp359-strawberry-leaf-spots
+  title: Leaf Spot Diseases of Strawberry (PP359)
+  publisher: University of Florida, IFAS Extension (EDIS)
+  year: '2020'
+  year_note: PDF creation date
+  url: https://edis.ifas.ufl.edu/publication/PP359/pdf
+  format: pdf
+  crops:
+  - strawberry
+  role: corpus
+  licence_note: 'US land-grant university extension publication on an official website; no licence checked beyond the text
+    read here. Cited with attribution and link; raw file not redistributed. Not an Indian source: added in Phase 10 because
+    no Indian extension document describing this disease was found (searches recorded in CHANGELOG_REBUILD).'
+  sha256: 82ad57a26cf6bf21359e2cc5e26c37349ccb278a741e5d7f2481c57914570a56
+  bytes: 9251626
+  content_type: application/pdf
+  date_accessed: '2026-12-06'
+- id: uky-ppfs-vg-52-tomato-leaf-mold
+  title: Leaf Mold of Tomato (Plant Pathology Fact Sheet PPFS-VG-52)
+  publisher: University of Kentucky Cooperative Extension Service, Plant Pathology
+  year: '2025'
+  year_note: '''August 2025'' on the last page'
+  url: https://plantpathology.ca.uky.edu/sites/plantpathology.ca.uky.edu/files/PPFS-VG-52.pdf
+  crops:
+  - tomato
+  role: corpus
+  licence_note: 'US land-grant university extension publication on an official website; no licence checked beyond the text
+    read here. Cited with attribution and link; raw file not redistributed. Not an Indian source: added in Phase 10 because
+    no Indian extension document describing this disease was found (searches recorded in CHANGELOG_REBUILD).'
+  sha256: 15fdd1eb8f6a1c81c2cc79e67a25ac96251158a097777d45efe0ad03cb0a1ca2
+  bytes: 769539
+  content_type: application/pdf
+  date_accessed: '2026-12-06'
+- id: ufifas-pp351-tomato-target-spot
+  title: Target Spot of Tomato in Florida (PP351)
+  publisher: University of Florida, IFAS Extension (EDIS)
+  year: '2019'
+  year_note: first published November 2019 (reviewed 2024)
+  url: https://edis.ifas.ufl.edu/publication/PP351/pdf
+  format: pdf
+  crops:
+  - tomato
+  role: corpus
+  licence_note: 'US land-grant university extension publication on an official website; no licence checked beyond the text
+    read here. Cited with attribution and link; raw file not redistributed. Not an Indian source: added in Phase 10 because
+    no Indian extension document describing this disease was found (searches recorded in CHANGELOG_REBUILD).'
+  sha256: 14f8644962a654b3f39227079ea6f8a5a51492dfc64e35c51569d2f1b4c68284
+  bytes: 3405947
+  content_type: application/pdf
+  date_accessed: '2026-12-06'
+- id: ufifas-pp348-blueberry-leaf-diseases
+  title: Florida Blueberry Leaf Disease Guide (PP348)
+  publisher: University of Florida, IFAS Extension (EDIS)
+  year: '2019'
+  year_note: DOI year (edis-pp348-2019); PDF regenerated 2026
+  url: https://edis.ifas.ufl.edu/publication/PP348/pdf
+  format: pdf
+  crops:
+  - blueberry
+  role: corpus
+  licence_note: 'US land-grant university extension publication on an official website; no licence checked beyond the text
+    read here. Cited with attribution and link; raw file not redistributed. Not an Indian source: added in Phase 10 because
+    no Indian extension document describing this disease was found (searches recorded in CHANGELOG_REBUILD).'
+  sha256: b1cba6175416e5907ee63c4315dfaecbc4890d251604a6af4778626546663c46
+  bytes: 2479297
+  content_type: application/pdf
+  date_accessed: '2026-12-06'
+- id: cibrc-mup-fungicides
+  title: 'Major uses of pesticides: Fungicides (as on 30.09.2026)'
+  publisher: Central Insecticides Board & Registration Committee (CIB&RC), Directorate of Plant Protection, Quarantine & Storage,
+    Ministry of Agriculture & Farmers Welfare, Government of India
+  year: '2026'
+  year_note: list date in the title
+  url: https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf
+  crops: []
+  role: cibrc_registry
+  sha256: e6a539cfd2657c8dec752827d4da777e16ab3f4915bbbc88abed9248018136f4
+  bytes: 1488481
+  content_type: application/pdf
+  date_accessed: '2026-12-05'
+  licence_note: Government of India publication on an official website; no explicit licence stated. Cited with attribution
+    and link; raw file not redistributed.
+- id: cibrc-mup-biofungicides
+  title: 'Major uses of pesticides: Bio-fungicides (as on 30.09.2026)'
+  publisher: Central Insecticides Board & Registration Committee (CIB&RC), Directorate of Plant Protection, Quarantine & Storage,
+    Ministry of Agriculture & Farmers Welfare, Government of India
+  year: '2026'
+  year_note: list date in the title
+  url: https://ppqs.gov.in/sites/default/files/3.%20bio%20fungicides%20MUP%20as%20on%2030.09.2026.pdf
+  crops: []
+  role: cibrc_registry
+  sha256: d684bb54569bcfeb66842f5fb0d1870fa488e473f1c08d9aca4f9e8b01c5939a
+  bytes: 341443
+  content_type: application/pdf
+  date_accessed: '2026-12-05'
+  licence_note: Government of India publication on an official website; no explicit licence stated. Cited with attribution
+    and link; raw file not redistributed.
+- id: cibrc-mup-insecticides
+  title: 'Major uses of pesticides: Insecticides (as on 30.09.2026)'
+  publisher: Central Insecticides Board & Registration Committee (CIB&RC), Directorate of Plant Protection, Quarantine & Storage,
+    Ministry of Agriculture & Farmers Welfare, Government of India
+  year: '2026'
+  year_note: list date in the title
+  url: https://ppqs.gov.in/sites/default/files/MUP%20%28insecticide%29%20%2030.09.2026.pdf
+  crops: []
+  role: cibrc_registry
+  sha256: e0aaa0826d1134361ccba09ae649dbbda442ef8773c35af70e14282fe4d6ced1
+  bytes: 1776721
+  content_type: application/pdf
+  date_accessed: '2026-12-05'
+  licence_note: Government of India publication on an official website; no explicit licence stated. Cited with attribution
+    and link; raw file not redistributed.

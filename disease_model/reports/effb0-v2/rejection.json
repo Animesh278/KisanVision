@@ -1,0 +1,492 @@
+{
+ "run_id": "effb0-v2",
+ "policy_version": "effb0-v2-policy-2026-12-05",
+ "gate_id": "plant_gate-v1",
+ "created": "2026-12-06 02:51:38",
+ "git_commit": "918c510ef8+dirty",
+ "quality_size": 512,
+ "sets": {
+  "test": {
+   "n": 5431,
+   "decisions": {
+    "INVALID_FILE": 0,
+    "POOR_QUALITY": 67,
+    "NOT_PLANT": 26,
+    "OUT_OF_SCOPE": 1,
+    "UNCERTAIN": 180,
+    "HEALTHY": 1445,
+    "DISEASE_DETECTED": 3712
+   },
+   "gate_pass_rate": 0.9944761554041613,
+   "decision_fractions": {
+    "INVALID_FILE": 0.0,
+    "POOR_QUALITY": 0.012336586264039771,
+    "NOT_PLANT": 0.00478733198306021,
+    "OUT_OF_SCOPE": 0.00018412815319462345,
+    "UNCERTAIN": 0.03314306757503222,
+    "HEALTHY": 0.2660651813662309,
+    "DISEASE_DETECTED": 0.6834837046584423
+   },
+   "gate_frr": 0.005523844595838704,
+   "answered_coverage": 0.9495488860246731,
+   "answered_accuracy": 0.9990304440566221,
+   "accuracy_all_no_rejection": 0.9966856932424968,
+   "aurc_msp": 0.0004226197103327877,
+   "risk_at_coverage": {
+    "0.5": 0.00036832412523020257,
+    "0.8": 0.0006906077348066298,
+    "0.9": 0.0008184980560671168,
+    "1.0": 0.0033143067575032224
+   }
+  },
+  "field_test": {
+   "n": 227,
+   "decisions": {
+    "INVALID_FILE": 0,
+    "POOR_QUALITY": 18,
+    "NOT_PLANT": 1,
+    "OUT_OF_SCOPE": 22,
+    "UNCERTAIN": 115,
+    "HEALTHY": 37,
+    "DISEASE_DETECTED": 34
+   },
+   "gate_pass_rate": 0.9955947136563876,
+   "decision_fractions": {
+    "INVALID_FILE": 0.0,
+    "POOR_QUALITY": 0.07929515418502203,
+    "NOT_PLANT": 0.004405286343612335,
+    "OUT_OF_SCOPE": 0.09691629955947137,
+    "UNCERTAIN": 0.5066079295154186,
+    "HEALTHY": 0.16299559471365638,
+    "DISEASE_DETECTED": 0.14977973568281938
+   },
+   "gate_frr": 0.004405286343612335,
+   "answered_coverage": 0.31277533039647576,
+   "answered_accuracy": 0.8450704225352113,
+   "accuracy_all_no_rejection": 0.6167400881057269,
+   "aurc_msp": 0.21783812495186156,
+   "risk_at_coverage": {
+    "0.5": 0.20353982300884957,
+    "0.8": 0.287292817679558,
+    "0.9": 0.3480392156862745,
+    "1.0": 0.3832599118942731
+   }
+  },
+  "ood_test": {
+   "n": 1465,
+   "decisions": {
+    "INVALID_FILE": 0,
+    "POOR_QUALITY": 93,
+    "NOT_PLANT": 1371,
+    "OUT_OF_SCOPE": 1,
+    "UNCERTAIN": 0,
+    "HEALTHY": 0,
+    "DISEASE_DETECTED": 0
+   },
+   "gate_pass_rate": 0.0006825938566552901,
+   "decision_fractions": {
+    "INVALID_FILE": 0.0,
+    "POOR_QUALITY": 0.06348122866894199,
+    "NOT_PLANT": 0.9358361774744027,
+    "OUT_OF_SCOPE": 0.0006825938566552901,
+    "UNCERTAIN": 0.0,
+    "HEALTHY": 0.0,
+    "DISEASE_DETECTED": 0.0
+   },
+   "gate_far": 0.0006825938566552901,
+   "gate_far_by_category": {
+    "accessory": 0.0,
+    "animal": 0.0,
+    "appliance": 0.0,
+    "electronic": 0.0,
+    "food": 0.0,
+    "furniture": 0.0,
+    "indoor": 0.0,
+    "kitchen": 0.0,
+    "outdoor": 0.014285714285714285,
+    "person": 0.0,
+    "sports": 0.0,
+    "synthetic_green_blobs": 0.0,
+    "synthetic_green_gradient": 0.0,
+    "synthetic_green_noise": 0.0,
+    "synthetic_green_solid": 0.0,
+    "vehicle": 0.0
+   }
+  },
+  "gate_pos_test": {
+   "n": 75,
+   "decisions": {
+    "INVALID_FILE": 0,
+    "POOR_QUALITY": 0,
+    "NOT_PLANT": 71,
+    "OUT_OF_SCOPE": 3,
+    "UNCERTAIN": 1,
+    "HEALTHY": 0,
+    "DISEASE_DETECTED": 0
+   },
+   "gate_pass_rate": 0.05333333333333334,
+   "decision_fractions": {
+    "INVALID_FILE": 0.0,
+    "POOR_QUALITY": 0.0,
+    "NOT_PLANT": 0.9466666666666667,
+    "OUT_OF_SCOPE": 0.04,
+    "UNCERTAIN": 0.013333333333333334,
+    "HEALTHY": 0.0,
+    "DISEASE_DETECTED": 0.0
+   },
+   "gate_pass_rate_other_plants": 0.05333333333333334
+  },
+  "unseen_test": {
+   "n": 2209,
+   "decisions": {
+    "INVALID_FILE": 0,
+    "POOR_QUALITY": 11,
+    "NOT_PLANT": 44,
+    "OUT_OF_SCOPE": 347,
+    "UNCERTAIN": 1662,
+    "HEALTHY": 28,
+    "DISEASE_DETECTED": 117
+   },
+   "gate_pass_rate": 0.9764599366229063,
+   "decision_fractions": {
+    "INVALID_FILE": 0.0,
+    "POOR_QUALITY": 0.004979628791308284,
+    "NOT_PLANT": 0.019918515165233137,
+    "OUT_OF_SCOPE": 0.15708465368945224,
+    "UNCERTAIN": 0.7523766410140335,
+    "HEALTHY": 0.012675418741511997,
+    "DISEASE_DETECTED": 0.05296514259846084
+   },
+   "by_group": {
+    "known_class_new_domain": {
+     "n": 599,
+     "decisions_no_crop": {
+      "DISEASE_DETECTED": 6,
+      "HEALTHY": 27,
+      "NOT_PLANT": 20,
+      "OUT_OF_SCOPE": 151,
+      "UNCERTAIN": 395
+     },
+     "answered_no_crop": 0.05509181969949917,
+     "decisions_crop_stated": {
+      "DISEASE_DETECTED": 5,
+      "HEALTHY": 27,
+      "NOT_PLANT": 20,
+      "OUT_OF_SCOPE": 151,
+      "UNCERTAIN": 396
+     },
+     "answered_crop_stated": 0.05342237061769616,
+     "by_class": {
+      "BacterialSpot": {
+       "n": 299,
+       "answered_no_crop": 0.016722408026755852,
+       "answered_crop_stated": 0.013377926421404682,
+       "decisions_no_crop": {
+        "DISEASE_DETECTED": 5,
+        "NOT_PLANT": 20,
+        "OUT_OF_SCOPE": 63,
+        "UNCERTAIN": 211
+       },
+       "decisions_crop_stated": {
+        "DISEASE_DETECTED": 4,
+        "NOT_PLANT": 20,
+        "OUT_OF_SCOPE": 63,
+        "UNCERTAIN": 212
+       },
+       "top1_if_answered_no_crop": {
+        "tomato__late_blight": 2,
+        "tomato__bacterial_spot": 1,
+        "potato__late_blight": 1
+       },
+       "accuracy_no_rejection": 0.3511705685618729,
+       "accuracy_on_answered_no_crop": 0.2
+      },
+      "Healthy": {
+       "n": 300,
+       "answered_no_crop": 0.09333333333333334,
+       "answered_crop_stated": 0.09333333333333334,
+       "decisions_no_crop": {
+        "DISEASE_DETECTED": 1,
+        "HEALTHY": 27,
+        "OUT_OF_SCOPE": 88,
+        "UNCERTAIN": 184
+       },
+       "decisions_crop_stated": {
+        "DISEASE_DETECTED": 1,
+        "HEALTHY": 27,
+        "OUT_OF_SCOPE": 88,
+        "UNCERTAIN": 184
+       },
+       "top1_if_answered_no_crop": {
+        "apple__healthy": 27,
+        "apple__apple_scab": 1
+       },
+       "accuracy_no_rejection": 0.7333333333333333,
+       "accuracy_on_answered_no_crop": 0.9642857142857143
+      }
+     }
+    },
+    "unseen_disease_supported_crop": {
+     "n": 1490,
+     "decisions_no_crop": {
+      "DISEASE_DETECTED": 102,
+      "HEALTHY": 1,
+      "NOT_PLANT": 9,
+      "OUT_OF_SCOPE": 196,
+      "UNCERTAIN": 1182
+     },
+     "answered_no_crop": 0.0691275167785235,
+     "decisions_crop_stated": {
+      "DISEASE_DETECTED": 102,
+      "HEALTHY": 1,
+      "NOT_PLANT": 9,
+      "OUT_OF_SCOPE": 196,
+      "UNCERTAIN": 1182
+     },
+     "answered_crop_stated": 0.0691275167785235,
+     "by_class": {
+      "Alternaria": {
+       "n": 298,
+       "answered_no_crop": 0.1342281879194631,
+       "answered_crop_stated": 0.1342281879194631,
+       "decisions_no_crop": {
+        "DISEASE_DETECTED": 40,
+        "OUT_OF_SCOPE": 73,
+        "UNCERTAIN": 185
+       },
+       "decisions_crop_stated": {
+        "DISEASE_DETECTED": 40,
+        "OUT_OF_SCOPE": 73,
+        "UNCERTAIN": 185
+       },
+       "top1_if_answered_no_crop": {
+        "apple__cedar_apple_rust": 29,
+        "apple__apple_scab": 11
+       }
+      },
+      "Apple_Mosaic": {
+       "n": 300,
+       "answered_no_crop": 0.03333333333333333,
+       "answered_crop_stated": 0.03333333333333333,
+       "decisions_no_crop": {
+        "DISEASE_DETECTED": 10,
+        "NOT_PLANT": 5,
+        "OUT_OF_SCOPE": 98,
+        "UNCERTAIN": 187
+       },
+       "decisions_crop_stated": {
+        "DISEASE_DETECTED": 10,
+        "NOT_PLANT": 5,
+        "OUT_OF_SCOPE": 98,
+        "UNCERTAIN": 187
+       },
+       "top1_if_answered_no_crop": {
+        "apple__cedar_apple_rust": 9,
+        "apple__apple_scab": 1
+       }
+      },
+      "Miner": {
+       "n": 300,
+       "answered_no_crop": 0.01,
+       "answered_crop_stated": 0.01,
+       "decisions_no_crop": {
+        "DISEASE_DETECTED": 3,
+        "OUT_OF_SCOPE": 12,
+        "UNCERTAIN": 285
+       },
+       "decisions_crop_stated": {
+        "DISEASE_DETECTED": 3,
+        "OUT_OF_SCOPE": 12,
+        "UNCERTAIN": 285
+       },
+       "top1_if_answered_no_crop": {
+        "tomato__bacterial_spot": 2,
+        "tomato__late_blight": 1
+       }
+      },
+      "PowderyMildew": {
+       "n": 300,
+       "answered_no_crop": 0.13666666666666666,
+       "answered_crop_stated": 0.13666666666666666,
+       "decisions_no_crop": {
+        "DISEASE_DETECTED": 41,
+        "NOT_PLANT": 2,
+        "OUT_OF_SCOPE": 6,
+        "UNCERTAIN": 251
+       },
+       "decisions_crop_stated": {
+        "DISEASE_DETECTED": 41,
+        "NOT_PLANT": 2,
+        "OUT_OF_SCOPE": 6,
+        "UNCERTAIN": 251
+       },
+       "top1_if_answered_no_crop": {
+        "tomato__late_blight": 41
+       }
+      },
+      "WhiteFly": {
+       "n": 292,
+       "answered_no_crop": 0.030821917808219176,
+       "answered_crop_stated": 0.030821917808219176,
+       "decisions_no_crop": {
+        "DISEASE_DETECTED": 8,
+        "HEALTHY": 1,
+        "NOT_PLANT": 2,
+        "OUT_OF_SCOPE": 7,
+        "UNCERTAIN": 274
+       },
+       "decisions_crop_stated": {
+        "DISEASE_DETECTED": 8,
+        "HEALTHY": 1,
+        "NOT_PLANT": 2,
+        "OUT_OF_SCOPE": 7,
+        "UNCERTAIN": 274
+       },
+       "top1_if_answered_no_crop": {
+        "tomato__late_blight": 8,
+        "tomato__healthy": 1
+       }
+      }
+     }
+    },
+    "unsupported_crop": {
+     "n": 120,
+     "decisions_no_crop": {
+      "DISEASE_DETECTED": 9,
+      "NOT_PLANT": 15,
+      "POOR_QUALITY": 11,
+      "UNCERTAIN": 85
+     },
+     "answered_no_crop": 0.075,
+     "decisions_crop_stated": {
+      "NOT_PLANT": 15,
+      "OUT_OF_SCOPE": 94,
+      "POOR_QUALITY": 11
+     },
+     "answered_crop_stated": 0.0,
+     "by_class": {
+      "Bacterial_leaf_blight": {
+       "n": 40,
+       "answered_no_crop": 0.1,
+       "answered_crop_stated": 0.0,
+       "decisions_no_crop": {
+        "DISEASE_DETECTED": 4,
+        "NOT_PLANT": 5,
+        "POOR_QUALITY": 1,
+        "UNCERTAIN": 30
+       },
+       "decisions_crop_stated": {
+        "NOT_PLANT": 5,
+        "OUT_OF_SCOPE": 34,
+        "POOR_QUALITY": 1
+       },
+       "top1_if_answered_no_crop": {
+        "maize__northern_leaf_blight": 4
+       }
+      },
+      "Brown_spot": {
+       "n": 40,
+       "answered_no_crop": 0.025,
+       "answered_crop_stated": 0.0,
+       "decisions_no_crop": {
+        "DISEASE_DETECTED": 1,
+        "NOT_PLANT": 4,
+        "POOR_QUALITY": 6,
+        "UNCERTAIN": 29
+       },
+       "decisions_crop_stated": {
+        "NOT_PLANT": 4,
+        "OUT_OF_SCOPE": 30,
+        "POOR_QUALITY": 6
+       },
+       "top1_if_answered_no_crop": {
+        "maize__gray_leaf_spot": 1
+       }
+      },
+      "Leaf_smut": {
+       "n": 40,
+       "answered_no_crop": 0.1,
+       "answered_crop_stated": 0.0,
+       "decisions_no_crop": {
+        "DISEASE_DETECTED": 4,
+        "NOT_PLANT": 6,
+        "POOR_QUALITY": 4,
+        "UNCERTAIN": 26
+       },
+       "decisions_crop_stated": {
+        "NOT_PLANT": 6,
+        "OUT_OF_SCOPE": 30,
+        "POOR_QUALITY": 4
+       },
+       "top1_if_answered_no_crop": {
+        "maize__common_rust": 2,
+        "maize__gray_leaf_spot": 2
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "ood_after_gate": {
+  "n_ood_passed_gate": 1,
+  "note": "fewer than 5 non-plant images passed the gate; AUROC not computed"
+ },
+ "openset": {
+  "run_id": "effb0-v2-openset",
+  "held_out_classes": [
+   "apple__cedar_apple_rust",
+   "grape__leaf_blight",
+   "maize__gray_leaf_spot",
+   "tomato__target_spot"
+  ],
+  "temperature": 1.0,
+  "n_test_known": 5103,
+  "n_test_held_out": 328,
+  "energy": {
+   "threshold_95tpr_val": 5.644012928009033,
+   "auroc_known_vs_held_out": 0.8695494759180395,
+   "held_out_flagged": 0.8140243902439024,
+   "known_flagged": 0.03194199490495787,
+   "held_out_flagged_by_class": {
+    "apple__cedar_apple_rust": 1.0,
+    "grape__leaf_blight": 0.9814814814814815,
+    "maize__gray_leaf_spot": 0.019230769230769232,
+    "tomato__target_spot": 0.9432624113475178
+   }
+  },
+  "msp": {
+   "threshold_95tpr_val": 0.8189486861228943,
+   "auroc_known_vs_held_out": 0.9131022879893702,
+   "held_out_flagged": 0.7926829268292683,
+   "known_flagged": 0.030766215951401138,
+   "held_out_flagged_by_class": {
+    "apple__cedar_apple_rust": 1.0,
+    "grape__leaf_blight": 0.9907407407407407,
+    "maize__gray_leaf_spot": 0.11538461538461539,
+    "tomato__target_spot": 0.851063829787234
+   }
+  },
+  "held_out_predicted_as_top": {
+   "apple__cedar_apple_rust": {
+    "apple__black_rot": 15,
+    "tomato__bacterial_spot": 6,
+    "apple__apple_scab": 5
+   },
+   "grape__leaf_blight": {
+    "grape__black_rot": 40,
+    "strawberry__leaf_scorch": 31,
+    "grape__healthy": 25
+   },
+   "maize__gray_leaf_spot": {
+    "maize__northern_leaf_blight": 52
+   },
+   "tomato__target_spot": {
+    "tomato__spider_mites": 49,
+    "tomato__healthy": 36,
+    "tomato__early_blight": 32
+   }
+  }
+ },
+ "seconds": 21.9
+}

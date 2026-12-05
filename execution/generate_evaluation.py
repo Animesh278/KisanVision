@@ -1,0 +1,513 @@
+"""
+Generate docs/EVALUATION.md from the report files (rebuild Phase 9; Phase 10: served run, v2 comparison, unseen set).
+No number in the output is typed by hand.
+
+  python execution/generate_evaluation.py           # writes docs/EVALUATION.md, docs/MODEL_CARD.md, README results
+  python execution/generate_evaluation.py --check   # exit 1 if any of them is out of date
+
+Inputs (all tracked in git):
+- disease_model/reports/<run>/metrics.json, per_class_*.csv, confusion_*.csv   classifier evaluation (eval_classifier)
+- disease_model/models/registry/<served>/{model_card,policy,calibration}.json    served model, thresholds, calibration
+- disease_model/reports/<run>/rejection.json                                    decision policy on the locked sets
+                                                                                 (incl. unseen_test, Phase 10)
+- disease_model/reports/retrieval-<kb>/retrieval_eval.json                        retrieval
+- disease_model/reports/genai-validation/genai_validation.json                   GenAI citation / safety checks
+- disease_model/reports/compare-<prev>-<served>/field_test_bootstrap.json        paired bootstrap (compare_runs.py)
+- reports/e2e_<date>_<run>.json (latest per run)                                 end-to-end run
+The served run is the default `kv_run_id` in ai_api/settings.py (not the KV_RUN_ID environment variable, so the
+output does not depend on the shell).
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+REP = REPO / "disease_model" / "reports"
+sys.path.insert(0, str(REPO))
+from ai_api.settings import Settings  # noqa: E402
+
+BASE, PREV = "baseline-v1", "effb0-v2"
+NEW = Settings.model_fields["kv_run_id"].default          # the served run (effb0-v3 since Phase 10)
+RUNS = [BASE] + [r for r in (PREV, NEW) if r != BASE]
+RUNS = list(dict.fromkeys(RUNS))
+OUT = REPO / "docs" / "EVALUATION.md"
+
+
+def load(p: Path):
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def f(x, nd=3):
+    return "–" if x is None else (f"{x:.{nd}f}" if isinstance(x, float) else str(x))
+
+
+def rel(p: Path) -> str:
+    return p.relative_to(REPO).as_posix()
+
+
+def per_class(run: str, split: str) -> dict:
+    p = REP / run / f"per_class_{split}.csv"
+    with open(p, encoding="utf-8") as fh:
+        return {r["class"]: r for r in csv.DictReader(fh)}
+
+
+def e2e_file(run: str):
+    files = sorted((REPO / "reports").glob(f"e2e_*_{run}.json"))
+    return files[-1] if files else None
+
+
+def e2e_summary(run: str):
+    p = e2e_file(run)
+    if not p:
+        return None, None, None
+    e = load(p)
+    res = {k: v for k, v in e["results"].items() if not k.startswith("_") and "expected_decision" in v}
+    ok = {k: v["decision"] == v["expected_decision"] and (not v.get("expected_label") or v["top1"] == v["expected_label"])
+          for k, v in res.items()}
+    return p, res, ok
+
+
+def best_val_field() -> dict:
+    """Validation field macro F1 at each effb0 run's chosen epoch (model_card.training.best_epoch)."""
+    out = {}
+    for r in (PREV, NEW):
+        reg = REPO / "disease_model" / "models" / "registry" / r
+        ep = load(reg / "model_card.json")["training"]["best_epoch"]
+        with open(reg / "history.csv", encoding="utf-8") as fh:
+            row = next(x for x in csv.DictReader(fh) if int(x["epoch"]) == ep)
+        out[r] = {"epoch": ep, "f1": float(row["val_field_macro_f1"])}
+    return out
+
+
+def rej_of(run: str):
+    p = REP / run / "rejection.json"
+    return load(p) if p.is_file() else None
+
+
+def wrong_answer_rate(rej, group: str):
+    u = rej["sets"].get("unseen_test") if rej else None
+    return u["by_group"][group]["answered_no_crop"] if u and group in u["by_group"] else None
+
+
+def top_confusions(run: str, split: str, n: int = 10) -> list[tuple[str, str, int]]:
+    with open(REP / run / f"confusion_{split}.csv", encoding="utf-8") as fh:
+        rows = list(csv.reader(fh))
+    cols = rows[0][1:]
+    pairs = [(r[0], cols[j], int(float(v))) for r in rows[1:] for j, v in enumerate(r[1:]) if r[0] != cols[j] and
+             float(v) > 0]
+    return sorted(pairs, key=lambda t: -t[2])[:n]
+
+
+def build() -> str:
+    m = {r: load(REP / r / "metrics.json") for r in RUNS}
+    cal = load(REPO / "disease_model" / "models" / "registry" / NEW / "calibration.json")
+    rej = load(REP / NEW / "rejection.json")
+    rej_prev = rej_of(PREV) if PREV != NEW else None
+    card = load(REPO / "disease_model" / "models" / "registry" / NEW / "model_card.json")
+    rdir = sorted(REP.glob("retrieval-*"))[-1]
+    ret = load(rdir / "retrieval_eval.json")
+    gen_p = REP / "genai-validation" / "genai_validation.json"
+    gen = load(gen_p) if gen_p.is_file() else None
+    e2e_p, e2e_res, e2e_ok = e2e_summary(NEW)
+
+    L = ["# Evaluation (generated)", "",
+         "Generated by `python execution/generate_evaluation.py` from the report files listed in each section; do not "
+         "edit by hand. Research prototype: these numbers describe the locked test sets named here, not field "
+         f"performance in general. Served classifier: **{NEW}** (default in `ai_api/settings.py`); "
+         f"{PREV} is the previous model, kept in the registry for comparison.", ""]
+
+    # ------------------------------------------------------------ classifier
+    L += [f"## 1. Classifier: {', '.join(RUNS)}", "",
+          "Sources: " + ", ".join(f"`{rel(REP / r / 'metrics.json')}`" for r in RUNS) + ". "
+          "`test` = locked PlantVillage lab photos; `field_test` = locked PlantDoc field photos (official test split). "
+          "No rejection applied (closed-set accuracy).", "",
+          "baseline-v1 was trained on a random 80 % of a folder that included PlantVillage, so its `test` figures are "
+          "optimistic (overlap of unknown size; CHANGELOG_REBUILD Phase 0). For effb0-v2 and effb0-v3 the splits are "
+          "de-duplicated by hash, but photos of the same leaf from different angles can remain across train and `test` "
+          "(DATASET_CARD §4). `field_test` (PlantDoc) was not used to train any of them. effb0-v3 uses the same splits as "
+          f"effb0-v2 with augmentation `{card.get('augment_variant')}`, field rows drawn as "
+          f"{card.get('sampler_field_fraction')} of each batch, and the checkpoint chosen by `{card.get('selection_metric')}` "
+          "on validation (CHANGELOG_REBUILD Phase 10).", "",
+          "| split | model | n | accuracy | balanced acc. | macro F1 | top-3 acc. | ECE (15 bins) | NLL | Brier |",
+          "|---|---|---|---|---|---|---|---|---|---|"]
+    for split in ("test", "field_test"):
+        for r in RUNS:
+            s = m[r]["splits"][split]
+            L.append(f"| {split} | {r} | {s['n']} | {f(s['accuracy'])} | {f(s['balanced_accuracy'])} | "
+                     f"{f(s['macro_f1'])} | {f(s['top3_accuracy'])} | {f(s['ece_15'])} | {f(s['nll'])} | {f(s['brier'])} |")
+    L += ["", "CPU latency (load + transform + forward, batch 1): "
+              + "; ".join(f"{r} p50 {f(m[r]['latency_cpu']['p50_ms'], 1)} ms, p95 {f(m[r]['latency_cpu'].get('p95_ms'), 1)} ms"
+                          for r in RUNS) + f" (n = {m[NEW]['latency_cpu']['n']} each; one machine, not repeated).", ""]
+    bs_p = REP / f"compare-{PREV}-{NEW}" / "field_test_bootstrap.json"
+    if bs_p.is_file():
+        bs = load(bs_p)
+        L += [f"Paired bootstrap on field_test (`{rel(bs_p)}`, {bs['n_boot']} resamples of the {bs['n']} photos): "
+              f"accuracy {bs['b']} minus {bs['a']} = {f(bs['diff'])}, 95 % interval [{f(bs['ci95'][0])}, "
+              f"{f(bs['ci95'][1])}]; {bs['b_right_a_wrong']} photos right only with {bs['b']}, "
+              f"{bs['a_right_b_wrong']} right only with {bs['a']}. On the validation field rows the two chosen "
+              "checkpoints were closer (macro F1 " + ", ".join(
+                  f"{f(v['f1'])} for {r} at epoch {v['epoch']}" for r, v in best_val_field().items())
+              + "; `registry/<run>/history.csv`).", ""]
+
+    # ------------------------------------------------------------ calibration
+    L += [f"## 2. Calibration of {NEW} (temperature scaling, chosen on the calib split)", "",
+          f"Source: `{rel(REPO / 'disease_model/models/registry' / NEW / 'calibration.json')}`. Selection rule: "
+          f"{cal.get('selection_rule')}. Chosen: **{cal.get('weighting')}, T = {cal['temperature']}**.", "",
+          "| candidate | T | ECE calib, field | ECE calib, lab | worst domain |", "|---|---|---|---|---|"]
+    for name, c in cal.get("candidates", {}).items():
+        d = c["calib_by_domain"]
+        L.append(f"| {name} | {f(c['temperature'], 3)} | {f(d['field']['ece_15'])} | {f(d['lab']['ece_15'])} | "
+                 f"{f(c['worst_domain_ece'])} |")
+    L += ["", f"On the locked sets with the chosen T: ECE test {f(m[NEW]['splits']['test']['ece_15'])}, field_test "
+              f"{f(m[NEW]['splits']['field_test']['ece_15'])}. A single temperature lowers ECE on one domain and raises it "
+              "on the other.", ""]
+
+    # ------------------------------------------------------------ per class
+    for split in ("test", "field_test"):
+        pcs = {r: per_class(r, split) for r in RUNS}
+        n = pcs[NEW]
+        L += [f"## 3{'a' if split == 'test' else 'b'}. Per-class F1, {split}", "",
+              f"Sources: `disease_model/reports/{{{','.join(RUNS)}}}/per_class_{split}.csv`. Sorted by {NEW} F1; "
+              f"classes below 0.80 are marked.", "", "| class | support | " + " | ".join(f"F1 {r}" for r in RUNS) + " |",
+              "|---|---|" + "---|" * len(RUNS)]
+        for c in sorted(n, key=lambda c: float(n[c]["f1"])):
+            mark = " ⚠" if float(n[c]["f1"]) < 0.80 else ""
+            L.append(f"| {c}{mark} | {n[c]['support']} | "
+                     + " | ".join(f(float(pcs[r][c]['f1'])) if c in pcs[r] else '–' for r in RUNS) + " |")
+        L.append("")
+    L += [f"## 4. Most frequent confusions, {NEW} on field_test", "",
+          f"Source: `disease_model/reports/{NEW}/confusion_field_test.csv` (full matrix; plot "
+          f"`confusion_field_test.png`).", "", "| true | predicted | count |", "|---|---|---|"]
+    L += [f"| {t} | {p} | {c} |" for t, p, c in top_confusions(NEW, "field_test")]
+    L.append("")
+
+    # ------------------------------------------------------------ OOD
+    L += ["## 5. Out-of-distribution separability (no gate)", "",
+          "Sources: `metrics.json` → `ood_separability`: locked lab test photos against `ood_test` (non-plant images).",
+          "", "| model | score | AUROC | FPR at 95 % TPR |", "|---|---|---|---|"]
+    for r in RUNS:
+        for k, v in m[r]["ood_separability"].items():
+            L.append(f"| {r} | {k} | {f(v['auroc_test_vs_ood'], 4)} | {f(v['fpr_at_95tpr'], 4)} |")
+    o_src = next((x for x in (rej, rej_prev) if x and x.get("openset")), None)
+    o = o_src["openset"]
+    L += ["", f"Open-set experiment (`disease_model/reports/{o_src['run_id']}/rejection.json` → `openset`, run "
+              f"`{o['run_id']}` trained with the effb0-v2 recipe, held-out classes "
+              f"{', '.join(o['held_out_classes'])}): AUROC known vs held-out: energy "
+              f"{f(o['energy']['auroc_known_vs_held_out'])}, MSP {f(o['msp']['auroc_known_vs_held_out'])}; held-out "
+              f"images flagged by energy {f(o['energy']['held_out_flagged'])} (per class: "
+              + ", ".join(f"{k} {f(v, 2)}" for k, v in o['energy']['held_out_flagged_by_class'].items()) + ").", ""]
+
+    # ------------------------------------------------------------ rejection policy
+    L += [f"## 6. Decision policy on the locked sets ({NEW})", "",
+          f"Source: `{rel(REP / NEW / 'rejection.json')}`, policy `{rej['policy_version']}`, gate `{rej['gate_id']}`. "
+          "Fractions of each set; no stated crop.", "",
+          "| set | n | " + " | ".join(rej["sets"]["test"]["decision_fractions"]) + " |",
+          "|---|---|" + "---|" * len(rej["sets"]["test"]["decision_fractions"])]
+    for name, s in rej["sets"].items():
+        L.append(f"| {name} | {s['n']} | " + " | ".join(f(v) for v in s["decision_fractions"].values()) + " |")
+    t, ft, ood = rej["sets"]["test"], rej["sets"]["field_test"], rej["sets"]["ood_test"]
+    L += ["", "| measure | value |", "|---|---|",
+          f"| plant gate FRR, lab test leaves | {f(t.get('gate_frr'), 4)} |",
+          f"| plant gate FRR, field test leaves | {f(ft.get('gate_frr'), 4)} |",
+          f"| plant gate FAR, ood_test (non-plant) | {f(ood.get('gate_far'), 4)} |",
+          f"| other plants passing the gate (gate_pos_test) | "
+          f"{f(rej['sets']['gate_pos_test'].get('gate_pass_rate_other_plants', rej['sets']['gate_pos_test'].get('gate_pass_rate')), 4)} |"]
+    for name, s in (("test", t), ("field_test", ft)):
+        L.append(f"| {name}: answered coverage / accuracy on answered / accuracy with no rejection | "
+                 f"{f(s['answered_coverage'])} / {f(s['answered_accuracy'])} / {f(s['accuracy_all_no_rejection'])} |")
+        L.append(f"| {name}: AURC (MSP) / risk at coverage 0.5, 0.8, 0.9, 1.0 | {f(s['aurc_msp'], 4)} / "
+                 + ", ".join(f(s["risk_at_coverage"][k], 4) for k in ("0.5", "0.8", "0.9", "1.0")) + " |")
+    pol = load(REPO / "disease_model" / "models" / "registry" / NEW / "policy.json")
+    exp = next((x for x in pol["thresholds"] if x["name"] == "tau_gate_exposure"), None)
+    if exp:
+        a = exp["achieved"]
+        L += ["", f"Exposure rule (Phase 10): a photo that fails the quality check only for darkness or over-exposure is "
+                  f"answered NOT_PLANT instead of POOR_QUALITY when the plant gate gives it P(plant) < "
+                  f"{f(exp['value'], 4)}. Chosen on synthetic dark / over-exposed validation leaves (at most "
+                  f"{f(exp['target'], 2)} of them below it, per variant: "
+                  + ", ".join(f"{k} {f(v, 3)}" for k, v in a.items() if k.startswith('leaves_below')) + "). On the "
+                  f"validation gate set it moves {a['val_negatives_exposure_only_below']} of "
+                  f"{a['n_exposure_only_val_negatives']} exposure-only non-plant photos to NOT_PLANT and "
+                  f"{a['val_leaves_exposure_only_below']} of {a['n_exposure_only_val_leaves']} exposure-only leaves.",
+              ]
+    L += ["", f"Risk–coverage plot: `disease_model/reports/{NEW}/risk_coverage.png`.", ""]
+
+    if rej_prev:
+        L += [f"### 6a. {PREV} against {NEW} on the same locked sets", "",
+              f"Sources: `{rel(REP / PREV / 'rejection.json')}` (policy `{rej_prev['policy_version']}`), "
+              f"`{rel(REP / NEW / 'rejection.json')}` (policy `{rej['policy_version']}`). No stated crop.", "",
+              f"| measure | {PREV} | {NEW} |", "|---|---|---|"]
+        rows = [("lab test: answered", lambda r: r["sets"]["test"]["answered_coverage"]),
+                ("lab test: accuracy on answered", lambda r: r["sets"]["test"]["answered_accuracy"]),
+                ("field test: answered", lambda r: r["sets"]["field_test"]["answered_coverage"]),
+                ("field test: accuracy on answered", lambda r: r["sets"]["field_test"]["answered_accuracy"]),
+                ("field test: AURC (MSP)", lambda r: r["sets"]["field_test"]["aurc_msp"]),
+                ("ood_test: NOT_PLANT", lambda r: r["sets"]["ood_test"]["decision_fractions"]["NOT_PLANT"]),
+                ("ood_test: POOR_QUALITY", lambda r: r["sets"]["ood_test"]["decision_fractions"]["POOR_QUALITY"])]
+        for g in ("unseen_disease_supported_crop", "unsupported_crop", "known_class_new_domain"):
+            rows.append((f"unseen_test, {g}: answered (no crop stated)", lambda r, g=g: wrong_answer_rate(r, g)))
+        for name, fn in rows:
+            L.append(f"| {name} | {f(fn(rej_prev))} | {f(fn(rej))} |")
+        L.append("")
+
+    u = rej["sets"].get("unseen_test")
+    if u:
+        L += ["### 6b. Unseen problems and new domains (`unseen_test`, Phase 10)", "",
+              "Source: `disease_model/data_reports/unseen_report.md` (sources, licences, sampling) and the `unseen_test` "
+              "entries of the rejection reports. Real photos from three openly licensed datasets (CC BY 4.0): apple orchards "
+              "in Jammu and Kashmir (Alternaria leaf spot and apple mosaic, not in the taxonomy; healthy apple, a known "
+              "class), greenhouse tomato (powdery mildew, leaf miner and whitefly, not in the taxonomy; bacterial spot, a "
+              "known class) and rice (a crop the model does not cover). Locked: never used for training or thresholds. "
+              "For an unseen problem any HEALTHY or DISEASE_DETECTED answer is wrong; for a known class it should be "
+              "the right class.", "",
+              "| run | group | class | n | answered, no crop | answered, crop stated | most frequent answers (no crop) | "
+              "accuracy on answered |", "|---|---|---|---|---|---|---|---|"]
+        for run, r in ((PREV, rej_prev), (NEW, rej)):
+            if not r or "unseen_test" not in r["sets"]:
+                continue
+            for g, e in r["sets"]["unseen_test"]["by_group"].items():
+                for c, ce in e["by_class"].items():
+                    top = ", ".join(f"{k} {v}" for k, v in ce["top1_if_answered_no_crop"].items()) or "–"
+                    acc = f(ce.get("accuracy_on_answered_no_crop")) if "accuracy_no_rejection" in ce else "–"
+                    L.append(f"| {run} | {g} | {c} | {ce['n']} | {f(ce['answered_no_crop'])} | "
+                             f"{f(ce['answered_crop_stated'])} | {top} | {acc} |")
+        L += ["", "Most of the unseen photos end as UNCERTAIN or OUT_OF_SCOPE for both models. The rate of wrong answers "
+                  "is what matters for a farmer: see the per-class rows above.", ""]
+
+    # ------------------------------------------------------------ retrieval
+    L += [f"## 7. Retrieval ({ret['kb_version']}, {ret['n_chunks']} passages)", "",
+          f"Source: `{rel(rdir / 'retrieval_eval.json')}`. {ret['qrels']['n']} queries ({ret['qrels']['answerable']} "
+          f"answerable, {ret['qrels']['no_answer']} with no answer in the corpus); TEST half shown. Serving method: "
+          f"**{ret['serving_method']}**.", "", "| filter / method | n | Recall@3 | Hit@3 | MRR@10 |", "|---|---|---|---|---|"]
+    for k, v in ret["methods"].items():
+        s = v["test"]
+        L.append(f"| {k} | {s['n']} | {f(s['recall@3'])} | {f(s['hit@3'])} | {f(s['mrr@10'])} |")
+    sp = ret["serving_pipeline_test"]
+    L += ["", f"Serving pipeline on TEST: answerable Hit@3 {f(sp['answerable_hit@3'])}, answerable queries that keep "
+              f"evidence {f(sp['answerable_got_evidence'])}, no-answer queries rejected {f(sp['no_answer_rejected'])} "
+              f"(n = {sp['no_answer_n']}).", ""]
+
+    # ------------------------------------------------------------ genai
+    L += ["## 8. GenAI citation and safety checks (live runs)", ""]
+    if gen:
+        L += [f"Source: `{rel(gen_p)}` (inputs: {', '.join(gen['inputs'])}; cached replies skipped).", "",
+              "| measure | value |", "|---|---|",
+              f"| validated Gemini responses | {sum(gen['validated_responses_by_model'].values())} "
+              f"({', '.join(f'{k}: {v}' for k, v in gen['validated_responses_by_model'].items())}) |",
+              f"| items returned / with valid citations / kept | {gen['items_returned']} / "
+              f"{gen['items_with_valid_citations']} / {gen['items_kept']} |",
+              f"| citation validity | {f(gen['citation_validity'])} |",
+              f"| dropped by reason | {gen['dropped_by_reason'] or '–'} |",
+              f"| blocked chemicals | {gen['blocked_chemicals'] or '–'} |",
+              f"| doses withheld (not verbatim / implausible) | {len(gen['blocked_doses'])} / "
+              f"{len(gen['implausible_doses_withheld'])} {gen['implausible_doses_withheld'] or ''} |",
+              f"| responses by status | {gen['responses_by_status']} |", "",
+              "Small sample, limited by the Gemini free-tier quota; not a measurement of answer quality.", ""]
+    else:
+        L += ["not run: `disease_model/reports/genai-validation/genai_validation.json` missing.", ""]
+
+    # ------------------------------------------------------------ e2e
+    L += [f"## 9. End-to-end run (real models, real API, GenAI off; {NEW})", ""]
+    if e2e_res:
+        res, ok = e2e_res, sum(e2e_ok.values())
+        pp, _, pok = e2e_summary(PREV) if PREV != NEW else (None, None, None)
+        prev_txt = (f" The same cases with {PREV} (`{rel(pp)}`): {sum(pok.values())} of {len(pok)}." if pp else "")
+        L += [f"Source: `{rel(e2e_p)}` (`pytest -m slow tests/e2e`; images and licences in "
+              f"`tests/fixtures/images/SOURCES.md`). Expected decisions are the blueprint's; **{ok} of {len(res)} "
+              f"cases match**.{prev_txt}", "", "| case | stated crop | expected | got | top-1 (model probability) | reasons | match |",
+              "|---|---|---|---|---|---|---|"]
+        for k, v in sorted(res.items()):
+            match = e2e_ok[k]
+            exp = v["expected_decision"] + (f" ({v['expected_label']})" if v.get("expected_label") else "")
+            top = f"{v['top1']} ({f(v['top1_probability'])})" if v.get("top1") else "–"
+            L.append(f"| {k} | {v.get('stated_crop') or '–'} | {exp} | {v['decision']} | {top} | "
+                     f"{', '.join(v.get('reasons') or []) or '–'} | {'yes' if match else '**no**'} |")
+        L.append("")
+    else:
+        L += [f"not run: no `reports/e2e_*_{NEW}.json`.", ""]
+    return "\n".join(L)
+
+
+MODEL_CARD = REPO / "docs" / "MODEL_CARD.md"
+README = REPO / "README.md"
+README_START, README_END = "<!-- results:start (generated by execution/generate_evaluation.py) -->", "<!-- results:end -->"
+
+
+def build_model_card() -> str:
+    reg = REPO / "disease_model" / "models" / "registry" / NEW
+    card, pol = load(reg / "model_card.json"), load(reg / "policy.json")
+    m = load(REP / NEW / "metrics.json")
+    rej = load(REP / NEW / "rejection.json")
+    crops = sorted({c.split("__")[0] for c in card["classes"]})
+    tr, env = card["training"], card["environment"]
+    sel = (f"selection score `{card.get('selection_metric')}` {f(tr.get('best_selection_score'))}, validation macro F1 "
+           f"{f(tr['best_val_macro_f1'])}" if card.get("selection_metric") else f"validation macro F1 {f(tr['best_val_macro_f1'])}")
+    L = [f"# Model card: {NEW} (generated)", "",
+         f"Generated by `python execution/generate_evaluation.py` from `disease_model/models/registry/{NEW}/"
+         f"{{model_card,policy,calibration}}.json` and `disease_model/reports/{NEW}/{{metrics,rejection}}.json`. "
+         f"Research prototype, not a diagnostic device. Served by default since Phase 10; the previous model {PREV} is "
+         "kept in the registry (`KV_RUN_ID=effb0-v2` serves it).", "",
+         "## Model", "",
+         f"- Architecture: {card['arch']} (torchvision), head {card['head']['type']} (dropout {card['head']['dropout']}, "
+         f"{card['head']['in_features']} features), {len(card['classes'])} classes over {len(crops)} crops: "
+         f"{', '.join(crops)}.",
+         f"- Weights: `{card['weights']['path']}`, sha256 `{card['weights']['sha256'][:16]}…`. Not committed.",
+         f"- Preprocessing `{card['preprocessing']['name']}`: "
+         + ", ".join(f"{st['op']}" + (f" {st['size']}" if 'size' in st else "") for st in card['preprocessing']['steps'])
+         + f"; input: {card['preprocessing']['input']}. The same transform is used in evaluation and serving.",
+         f"- Training: {tr['epochs_run']} epochs, best epoch {tr['best_epoch']} ({sel}), "
+         f"{f(tr['wall_seconds'] / 60, 0)} min on {env.get('gpu')} (torch {env.get('torch')}). Augmentation "
+         f"`{card.get('augment_variant', 'v2')}`; field rows {card.get('sampler_field_fraction') or 'not oversampled'} "
+         f"of each batch. Train rows {card['data']['train_rows']}, validation rows {card['data']['val_rows']}; data "
+         "sources, licences and splits in `docs/DATASET_CARD.md`.", "",
+         "## Intended use", "",
+         "- A research prototype that shows how an image classifier with abstention, retrieval from extension "
+         "documents and a constrained language model can be combined honestly.",
+         "- Input: a photo of one leaf of a supported crop. Output: one of seven decisions, model probabilities and, "
+         "for HEALTHY / DISEASE_DETECTED / UNCERTAIN, cited passages from extension documents (`docs/KNOWLEDGE_BASE.md`).",
+         "- A farmer-facing answer must always be confirmed by a local KVK or agriculture officer.", "",
+         "## Out-of-scope use", "",
+         "- Diagnosis without expert confirmation; deciding pesticide use or doses.",
+         "- Crops and conditions outside the class list (insect pests, nutrient problems, other crops). These should be "
+         "answered OUT_OF_SCOPE or UNCERTAIN, but see the limitations: that is not guaranteed.",
+         "- Whole-plant, field or drone images; fruit, stem or root symptoms.", "",
+         "## Metrics (no rejection)", "",
+         "| split | n | accuracy | macro F1 | top-3 | ECE |", "|---|---|---|---|---|---|"]
+    for sp in ("test", "field_test"):
+        x = m["splits"][sp]
+        L.append(f"| {sp} | {x['n']} | {f(x['accuracy'])} | {f(x['macro_f1'])} | {f(x['top3_accuracy'])} | "
+                 f"{f(x['ece_15'])} |")
+    weak = m["splits"]["field_test"]["weak_classes_f1_below_0.80"]
+    L += ["", f"Weak classes on field_test (F1 below 0.80, {len(weak)} of {m['splits']['field_test']['n_classes_present']} "
+              f"present): {', '.join(weak)}. On lab test: "
+              f"{', '.join(m['splits']['test']['weak_classes_f1_below_0.80']) or 'none'}. Per-class tables: "
+              "`docs/EVALUATION.md`.", "",
+          "## Calibration and decision thresholds", "",
+          "All thresholds were chosen on validation / calibration splits by `disease_model/scripts/select_thresholds.py` "
+          f"and are stored in `policy.json` (`{pol['policy_version']}`).", "",
+          "| threshold | value | target | split | achieved |", "|---|---|---|---|---|"]
+    for t in pol["thresholds"]:
+        ach = t.get("achieved")
+        if t["name"] == "tau_select" and ach:
+            ach = {k: {"coverage": round(v["at_chosen_threshold"]["coverage"], 3),
+                       "selective_error": round(v["at_chosen_threshold"]["selective_error"], 3)} for k, v in ach.items()}
+        elif isinstance(ach, dict):
+            ach = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in ach.items()
+                   if not isinstance(v, dict)}
+        L.append(f"| {t['name']} | {f(t['value'], 4)} | {t['target']} | {t['split']} | {ach if ach else '–'} |")
+    ft, te = rej["sets"]["field_test"], rej["sets"]["test"]
+    L += ["", "## Operating point on the locked test sets", "",
+          f"- Lab test (n {te['n']}): answered {f(te['answered_coverage'])}, accuracy on answered "
+          f"{f(te['answered_accuracy'])}.",
+          f"- Field test (n {ft['n']}): answered {f(ft['answered_coverage'])}, accuracy on answered "
+          f"{f(ft['answered_accuracy'])}; UNCERTAIN {f(ft['decision_fractions']['UNCERTAIN'])}, OUT_OF_SCOPE "
+          f"{f(ft['decision_fractions']['OUT_OF_SCOPE'])}.",
+          f"- Non-plant images (n {rej['sets']['ood_test']['n']}): NOT_PLANT "
+          f"{f(rej['sets']['ood_test']['decision_fractions']['NOT_PLANT'])}, POOR_QUALITY "
+          f"{f(rej['sets']['ood_test']['decision_fractions']['POOR_QUALITY'])}."]
+    u = rej["sets"].get("unseen_test")
+    if u:
+        g = u["by_group"]
+        L.append(f"- Unseen problems on supported crops (n {g['unseen_disease_supported_crop']['n']}): wrongly answered "
+                 f"{f(g['unseen_disease_supported_crop']['answered_no_crop'])} with no crop stated. Rice photos with no "
+                 f"crop stated (n {g['unsupported_crop']['n']}): wrongly answered {f(g['unsupported_crop']['answered_no_crop'])}"
+                 f"; with the crop stated {f(g['unsupported_crop']['answered_crop_stated'])}.")
+    L += ["", "## Limitations", "",
+          f"- Field photos are much harder than lab photos: closed-set accuracy {f(m['splits']['field_test']['accuracy'])} "
+          f"on field_test against {f(m['splits']['test']['accuracy'])} on lab test. The field training data is small "
+          "(PlantDoc).",
+          "- Calibration: one temperature cannot fit both domains (`docs/EVALUATION.md` §2); probabilities are model "
+          "probabilities, not verified likelihoods."]
+    if u:
+        worst = sorted(((c, ce) for e in u["by_group"].values() for c, ce in e["by_class"].items()
+                        if "accuracy_no_rejection" not in ce), key=lambda x: -x[1]["answered_no_crop"])[:3]
+        L.append("- Unseen problems are not reliably refused. Highest wrong-answer rates on `unseen_test` (no crop stated): "
+                 + "; ".join(f"{c} {f(ce['answered_no_crop'])} (mostly "
+                             f"{next(iter(ce['top1_if_answered_no_crop']), '–')})" for c, ce in worst)
+                 + ". Pest damage such as whitefly or leaf miner on tomato is often called healthy; it is not in the "
+                   "taxonomy (spider mites is the only pest class).")
+    _, res, ok = e2e_summary(NEW)
+    if res:
+        bad = [f"{k} → {res[k]['decision']}" for k in sorted(res) if not ok[k]]
+        L.append(f"- End-to-end photos that do not get the expected decision ({len(bad)} of {len(res)}): "
+                 + "; ".join(bad) + " (`docs/EVALUATION.md` §9).")
+    L += ["- The exposure rule only helps dark or over-exposed non-plant photos that the plant gate scores very low; "
+          "other quality failures are still reported as POOR_QUALITY before the plant check.",
+          "- Grad-CAM shows where the model looked, not where the disease is.", ""]
+    return "\n".join(L)
+
+
+def readme_block() -> str:
+    m = {r: load(REP / r / "metrics.json") for r in RUNS}
+    rj = {r: rej_of(r) for r in RUNS}
+    ret = load(sorted(REP.glob("retrieval-*"))[-1] / "retrieval_eval.json")
+    gp = REP / "genai-validation" / "genai_validation.json"
+    gen = load(gp) if gp.is_file() else None
+    hdr = [r + (" (served)" if r == NEW else "") for r in RUNS]
+    rows = ["| measure | " + " | ".join(hdr) + " |", "|---|" + "---|" * len(RUNS)]
+
+    def row(name, fn):
+        vals = []
+        for r in RUNS:
+            try:
+                vals.append(f(fn(r)))
+            except (KeyError, TypeError):
+                vals.append("–")
+        rows.append(f"| {name} | " + " | ".join(vals) + " |")
+    for sp, name in (("test", "lab test"), ("field_test", "field test")):
+        row(f"accuracy, {name} (n {m[NEW]['splits'][sp]['n']})", lambda r, sp=sp: m[r]["splits"][sp]["accuracy"])
+        row(f"macro F1, {name}", lambda r, sp=sp: m[r]["splits"][sp]["macro_f1"])
+    for sp, name in (("test", "lab test"), ("field_test", "field test")):
+        rows.append(f"| {name}: answered / accuracy on answered (with abstention) | " + " | ".join(
+            (f"{f(rj[r]['sets'][sp]['answered_coverage'])} / {f(rj[r]['sets'][sp]['answered_accuracy'])}"
+             if rj[r] and sp in rj[r]["sets"] else "–") for r in RUNS) + " |")
+    row("non-plant photos rejected as NOT_PLANT", lambda r: rj[r]["sets"]["ood_test"]["decision_fractions"]["NOT_PLANT"])
+    row("unseen diseases / pests on supported crops wrongly answered (unseen_test)",
+        lambda r: wrong_answer_rate(rj[r], "unseen_disease_supported_crop"))
+    h = ret["methods"]["label/hybrid"]["test"]
+    rows.append(f"| retrieval Recall@3 / Hit@3 (TEST queries, served method, {ret['kb_version']}) | "
+                + " | ".join(f"{f(h['recall@3'])} / {f(h['hit@3'])}" if r == NEW else "–" for r in RUNS) + " |")
+    if gen:
+        rows.append(f"| GenAI citation validity (live runs, {gen['items_returned']} items) | "
+                    + " | ".join(f(gen['citation_validity']) if r == NEW else "–" for r in RUNS) + " |")
+    e2e_cells = []
+    for r in RUNS:
+        _, res, ok = e2e_summary(r)
+        e2e_cells.append(f"{sum(ok.values())} / {len(res)}" if res else "–")
+    rows.append("| end-to-end cases matching the expected decision | " + " | ".join(e2e_cells) + " |")
+    return "\n".join([README_START, "", *rows, "",
+                      "baseline-v1 is the pre-rebuild model. Its training data included PlantVillage, so its lab-test "
+                      "figures are optimistic (overlap of unknown size). The effb0 splits are de-duplicated, but the "
+                      "same leaf photographed twice can still be in train and lab test (DATASET_CARD §4); the field "
+                      f"test is clean for all. {NEW} is served; {PREV} is kept for comparison. All values from "
+                      "`docs/EVALUATION.md` (generated from `disease_model/reports/` and `reports/`).", "", README_END])
+
+
+def with_readme_block(text: str) -> str:
+    a, b = text.index(README_START), text.index(README_END) + len(README_END)
+    return text[:a] + readme_block() + text[b:]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    args = ap.parse_args()
+    outputs = {OUT: build(), MODEL_CARD: build_model_card()}
+    if README.is_file() and README_START in README.read_text(encoding="utf-8"):
+        outputs[README] = with_readme_block(README.read_text(encoding="utf-8"))
+    stale = [p for p, t in outputs.items() if not p.is_file() or p.read_text(encoding="utf-8") != t]
+    if args.check:
+        print("out of date: " + ", ".join(rel(p) for p in stale) if stale else "generated docs are up to date")
+        return 1 if stale else 0
+    for p, t in outputs.items():
+        p.write_text(t, encoding="utf-8")
+        print(f"wrote {rel(p)} ({len(t.splitlines())} lines)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

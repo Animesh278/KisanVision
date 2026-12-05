@@ -1,0 +1,90 @@
+# Dataset sources for the KisanVision rebuild (Phase 1).
+# Paths are relative to `base` (data_root = $KV_DATA_ROOT, repo = repository root).
+#
+# role:
+#   primary      -> may be used for train/val/calib/test (group-split)
+#   field_train  -> field-domain images that may be used for train/val/calib (never test)
+#   field_test   -> LOCKED field-domain test set (official PlantDoc test split)
+#   derived      -> copies/derivatives of another source; used only for duplicate matching
+#   ood          -> non-plant images for the plant gate and the locked OOD test (see build_ood_sets.py)
+# layout:
+#   class_folders -> <root>/<original_label>/<image>   (only files directly inside a label folder)
+#   flat          -> <root>/<image>                    (label assigned later, e.g. from COCO annotations)
+# keywords: strings grepped in repo scripts to answer "which script references this source?"
+
+version: 1
+sources:
+  plantvillage:
+    base: data_root
+    root: plantvillage/raw/color
+    layout: class_folders
+    domain: lab
+    role: primary
+    url: https://github.com/spMohanty/PlantVillage-Dataset  # raw/color via sparse checkout
+    licence: "Not stated in the repository (GitHub API licence field: null). Cite Hughes & Salathe 2015. Verify before redistributing images."
+    citation: "D. P. Hughes, M. Salathe. An open access repository of images on plant health to enable the development of mobile disease diagnostics. arXiv:1511.08060, 2015."
+    keywords: [plantvillage, PlantVillage]
+
+  plantdoc_train:
+    base: data_root
+    root: plantdoc_files/train   # extracted from the git clone by data_prep/extract_plantdoc.py (Windows-safe names)
+    layout: class_folders
+    domain: field
+    role: field_train
+    url: https://github.com/pratikkayal/PlantDoc-Dataset
+    licence: "CC-BY-4.0 (repository LICENSE)"
+    citation: "D. Singh et al. PlantDoc: A Dataset for Visual Plant Disease Detection. CoDS-COMAD 2020. arXiv:1911.10317."
+    keywords: [plantdoc, PlantDoc]
+
+  plantdoc_test:
+    base: data_root
+    root: plantdoc_files/test
+    layout: class_folders
+    domain: field
+    role: field_test
+    url: https://github.com/pratikkayal/PlantDoc-Dataset
+    licence: "CC-BY-4.0 (repository LICENSE)"
+    citation: "D. Singh et al. PlantDoc. arXiv:1911.10317."
+    keywords: [plantdoc, PlantDoc]
+
+  # The 15-class PlantVillage subset that was already in the repo folder (Kaggle-style names,
+  # e.g. Tomato__Target_Spot). It contains a nested second copy. Used ONLY to match duplicates.
+  pv_local_subset:
+    base: repo
+    root: disease_model/data/PlantVillage
+    layout: class_folders
+    domain: lab
+    role: derived
+    url: "unknown (local copy; same layout as C:\\Users\\user\\Downloads\\archive (4)\\PlantVillage)"
+    licence: "unknown"
+    citation: "derivative of PlantVillage"
+    keywords: [PlantVillage]
+
+  pv_local_subset_nested:
+    base: repo
+    root: disease_model/data/PlantVillage/PlantVillage
+    layout: class_folders
+    domain: lab
+    role: derived
+    url: "unknown (nested copy inside pv_local_subset)"
+    licence: "unknown"
+    citation: "derivative of PlantVillage"
+    keywords: [PlantVillage]
+
+  coco_val2017:
+    base: data_root
+    root: coco/val2017
+    layout: flat
+    domain: non_plant
+    role: ood
+    url: http://images.cocodataset.org/zips/val2017.zip
+    licence: "Annotations CC-BY-4.0; each image carries its own Flickr licence (recorded per file from instances_val2017.json)."
+    citation: "T.-Y. Lin et al. Microsoft COCO: Common Objects in Context. ECCV 2014."
+    keywords: [coco, COCO]
+
+# Datasets referenced by the legacy merge scripts but NOT available on this machine
+# (Kaggle-only, no credentials). Dropped from scope by user decision on 2026-12-04.
+unavailable:
+  - {name: "New Plant Diseases Dataset (Augmented)", referenced_by: merge_datasets.py, reason: "Kaggle-only; derived (offline-augmented PlantVillage) anyway"}
+  - {name: "Rice Leaf Bacterial and Fungal Disease Dataset", referenced_by: merge_datasets.py, reason: "Kaggle-only; rice dropped from scope for now"}
+  - {name: "Cassava Leaf Disease Classification", referenced_by: "merge_datasets.py, merge_cassava.py", reason: "Kaggle-only; cassava dropped from scope for now"}

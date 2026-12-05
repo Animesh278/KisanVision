@@ -3,13 +3,13 @@ import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowUpRight } from 'lucide-react';
 
 const TECH_STACK = [
-  { module: 'Computer Vision Backbone', tech: 'PyTorch 2.13.0', details: 'ResNet-50 / EfficientNet trained across 52 foliar disease classes' },
-  { module: 'Vector Database (RAG)', tech: 'FAISS-CPU 1.7.4', details: 'Dense index using IndexFlatIP with L2 cosine normalization' },
-  { module: 'Dense Embeddings', tech: 'gemini-embedding-001', details: '3072-dimensional semantic vectors of agricultural extension literature' },
-  { module: 'Reasoning Engine', tech: 'Gemini 3.8 Flash', details: 'Strict Pydantic schema validation (`GroundedClinicalAssessment`)' },
-  { module: 'Backend API Framework', tech: 'FastAPI 0.115.0 & Uvicorn', details: 'Async Python 3.11 with structured Pydantic input/output validation' },
+  { module: 'Leaf classifier', tech: 'PyTorch 2.13.0 / torchvision 0.28.0', details: 'EfficientNet-B0 (run effb0-v3), 38 crop-condition classes, with abstention thresholds measured on lab and field photos (temperature scaling tested, T = 1 kept)' },
+  { module: 'Retrieval', tech: 'FAISS 1.15.0 + rank-bm25', details: 'BM25 and dense search fused by reciprocal rank, filtered by crop and condition' },
+  { module: 'Embeddings', tech: 'intfloat/multilingual-e5-small', details: '384-dimensional vectors of 1,694 passages from 13 NIPHM IPM packages and 9 university / CABI extension sheets' },
+  { module: 'Explanation', tech: 'Gemini 3.6 Flash (google-genai 3.7.0)', details: 'JSON schema output; citations, chemicals and doses checked on the server' },
+  { module: 'Backend API', tech: 'FastAPI 0.141.1 & Uvicorn 0.52.4', details: 'Python 3.11 with typed request and response schemas' },
   { module: 'Web Application Frontend', tech: 'React 19 & Tailwind CSS', details: 'Responsive editorial botanical UI with Lucide icons' },
-  { module: 'Offline Fallback Search', tech: 'Scikit-Learn TF-IDF', details: 'Deterministic keyword retrieval ensuring zero downtime if network drops' },
+  { module: 'Offline operation', tech: 'local models', details: 'Classification and retrieval run without an API key; only the explanation needs Gemini' },
 ];
 
 const About = () => {
@@ -50,21 +50,21 @@ const About = () => {
             KisanVision addresses this gap by decoupling perception from reasoning:
           </p>
           <ul className="space-y-1.5 pl-3 text-xs text-[#4A5D50] font-sans">
-            <li>&bull; 1. A deterministic Computer Vision model evaluates physical leaf symptoms to produce verifiable softmax probabilities.</li>
-            <li>&bull; 2. A FAISS vector database retrieves peer-reviewed extension literature matching the detected pathogen.</li>
-            <li>&bull; 3. Gemini 3.8 Flash acts strictly as a clinical synthesis layer, constrained by Pydantic schemas to cite retrieved literature.</li>
+            <li>&bull; 1. Image models check the photo and the leaf and give model probabilities, or abstain (uncertain / out of scope) when they are below thresholds measured on held-out photos.</li>
+            <li>&bull; 2. A hybrid search retrieves passages from NIPHM integrated pest management packages (and, for diseases they do not cover, university / CABI extension sheets) for the crop and condition.</li>
+            <li>&bull; 3. Gemini only explains, citing those passages; the server removes what it cannot verify. It is a research prototype, not a diagnostic service.</li>
           </ul>
         </div>
       </div>
 
-      {/* ── 3. VERIFIED TECH STACK TABLE ──────────────────────────── */}
+      {/* ── 3. TECH STACK TABLE ──────────────────────────── */}
       <div className="space-y-4">
         <div>
           <span className="font-mono text-[10px] tracking-wider uppercase text-[#556B5B]">
             SYSTEM ARCHITECTURES
           </span>
           <h2 className="font-editorial text-2xl sm:text-3xl text-botanical-950 font-normal mt-0.5">
-            Verified Technology Stack &amp; Libraries
+            Technology Stack &amp; Libraries (versions installed in the project)
           </h2>
         </div>
 

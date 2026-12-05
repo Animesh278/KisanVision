@@ -1,0 +1,283 @@
+{
+ "kb_version": "kb-20261206-69f95316",
+ "created": "2026-12-06 02:00:59",
+ "git_commit": "918c510",
+ "sources": [
+  {
+   "id": "niphm-ipm-tomato",
+   "sha256": "4eef1237a3b6a50cb4bdf86e644d7c2cebe35dd46a1566b6063c4a1dd018ad2a",
+   "url": "https://niphm.gov.in/IPMPackages/Tomato.pdf"
+  },
+  {
+   "id": "niphm-ipm-potato",
+   "sha256": "945e25ae810528373388cd9c85273caac0a4af8e8896a247dff283115e84c074",
+   "url": "https://niphm.gov.in/IPMPackages/Potato.pdf"
+  },
+  {
+   "id": "niphm-ipm-maize",
+   "sha256": "14544b23523136d21f5338a92f539a69415ba20e07ffd8e5224405510d40f454",
+   "url": "https://niphm.gov.in/IPMPackages/Maize.pdf"
+  },
+  {
+   "id": "niphm-ipm-grapes",
+   "sha256": "a11d8f6f5d90f1a878897694d823de8c44320ed1d9bca94a572d6d3fba8be4d0",
+   "url": "https://niphm.gov.in/IPMPackages/Grapes.pdf"
+  },
+  {
+   "id": "niphm-ipm-apple",
+   "sha256": "2acf7a6e9b3a4b72117d9e42dfdb6044b43c21d0ac042176d05419e055eb2fbc",
+   "url": "https://niphm.gov.in/IPMPackages/Apple.pdf"
+  },
+  {
+   "id": "niphm-ipm-chilli-capsicum",
+   "sha256": "3191a2a994cf27f9ab87e7f67178d63925deb128bb6cb0a42f77ba145904c257",
+   "url": "https://niphm.gov.in/IPMPackages/Chilli.pdf"
+  },
+  {
+   "id": "niphm-ipm-citrus",
+   "sha256": "878bdf45e9ae50a8846ab664853c545246dcf0aaf3d9bc2beeeff5a793c1f1dd",
+   "url": "https://niphm.gov.in/IPMPackages/Citrus.pdf"
+  },
+  {
+   "id": "niphm-ipm-cherry",
+   "sha256": "3c0ffd80909801d82fa9418304f51a54e1a76e7b0d4ba6af2776248fc6f54597",
+   "url": "https://niphm.gov.in/IPMPackages/Cherry.pdf"
+  },
+  {
+   "id": "niphm-ipm-peach",
+   "sha256": "68a32ae91f9aa743752e355c8a087dfd40bed26835d37c3b82fd3b1980ae0ca4",
+   "url": "https://niphm.gov.in/IPMPackages/Peach.pdf"
+  },
+  {
+   "id": "niphm-ipm-strawberry",
+   "sha256": "2f94ad2848fc047ee8c3b770d1654c52d2b1c543473ba5e74d5227ba36cccbc1",
+   "url": "https://niphm.gov.in/IPMPackages/Strawberry.pdf"
+  },
+  {
+   "id": "niphm-ipm-raspberry",
+   "sha256": "ef247c2ddc091187c7a794397cc64b6bb7e5141c8ffa9a9d771a0a414989e197",
+   "url": "https://niphm.gov.in/IPMPackages/Raspberry.pdf"
+  },
+  {
+   "id": "niphm-ipm-soybean",
+   "sha256": "e9b86ca26849de28e8c56bed905129b181482f19c44f4c77341410bc96638c97",
+   "url": "https://niphm.gov.in/IPMPackages/Soyabean.pdf"
+  },
+  {
+   "id": "niphm-ipm-cucurbits",
+   "sha256": "f14caed826dde3b836233fa91f21b82cb9ad2eaf2de497fea27895eb19e9a791",
+   "url": "https://niphm.gov.in/IPMPackages/CucurbitaceousVegetable.pdf"
+  },
+  {
+   "id": "uky-ppfs-fr-t-05-cedar-apple-rust",
+   "sha256": "98e0895c175a618ddd0f819a2674facdebe0c6e4e0fc084ece6e45d623fd8e9b",
+   "url": "https://publications.ca.uky.edu/sites/publications.ca.uky.edu/files/ppfs-fr-t-05.pdf"
+  },
+  {
+   "id": "tamu-eplp-034-grapevine-trunk-diseases",
+   "sha256": "e1c32c6bf6065586bfaa27aa951a20601965a8991cd9d9105651944dffa2b8c0",
+   "url": "https://aggie-horticulture.tamu.edu/wp-content/uploads/sites/13/2020/05/Grapevine-Trunk-Diseases-EPLP-034.pdf"
+  },
+  {
+   "id": "plantwise-grey-leaf-spot-maize-zambia",
+   "sha256": "0fcadf39541e20bb00b335ff038785e655b387dbb4b31fe96193372806f4000e",
+   "url": "https://factsheetadmin.plantwise.org/Uploads/PDFs/20147801404.pdf"
+  },
+  {
+   "id": "udel-gray-leaf-spot-quick",
+   "sha256": "e4080472e9eb0bf946646e40a152e8ad7f7798b07af6eff5b79ff8e32d80529e",
+   "url": "https://www.udel.edu/content/dam/udelImages/canr/pdfs/extension/factsheets/Gray-Leaf-Spot-Quick-Version.pdf"
+  },
+  {
+   "id": "aces-anr-2962-peach-bacterial-spot",
+   "sha256": "b35c2f8b126d35bc5bfcaf464b6b896dc0200dee03f8d69985c1c57cb927fbbb",
+   "url": "https://www.aces.edu/wp-content/uploads/2025/03/ANR-2962_BacterialSpotTreatmentinPeaches_081925L.pdf"
+  },
+  {
+   "id": "ufifas-pp359-strawberry-leaf-spots",
+   "sha256": "82ad57a26cf6bf21359e2cc5e26c37349ccb278a741e5d7f2481c57914570a56",
+   "url": "https://edis.ifas.ufl.edu/publication/PP359/pdf"
+  },
+  {
+   "id": "uky-ppfs-vg-52-tomato-leaf-mold",
+   "sha256": "15fdd1eb8f6a1c81c2cc79e67a25ac96251158a097777d45efe0ad03cb0a1ca2",
+   "url": "https://plantpathology.ca.uky.edu/sites/plantpathology.ca.uky.edu/files/PPFS-VG-52.pdf"
+  },
+  {
+   "id": "ufifas-pp351-tomato-target-spot",
+   "sha256": "14f8644962a654b3f39227079ea6f8a5a51492dfc64e35c51569d2f1b4c68284",
+   "url": "https://edis.ifas.ufl.edu/publication/PP351/pdf"
+  },
+  {
+   "id": "ufifas-pp348-blueberry-leaf-diseases",
+   "sha256": "b1cba6175416e5907ee63c4315dfaecbc4890d251604a6af4778626546663c46",
+   "url": "https://edis.ifas.ufl.edu/publication/PP348/pdf"
+  }
+ ],
+ "documents": {
+  "niphm-ipm-tomato": {
+   "pages": 94,
+   "chunks": 150
+  },
+  "niphm-ipm-potato": {
+   "pages": 76,
+   "chunks": 152
+  },
+  "niphm-ipm-maize": {
+   "pages": 56,
+   "chunks": 87
+  },
+  "niphm-ipm-grapes": {
+   "pages": 81,
+   "chunks": 154
+  },
+  "niphm-ipm-apple": {
+   "pages": 60,
+   "chunks": 160
+  },
+  "niphm-ipm-chilli-capsicum": {
+   "pages": 93,
+   "chunks": 133
+  },
+  "niphm-ipm-citrus": {
+   "pages": 63,
+   "chunks": 150
+  },
+  "niphm-ipm-cherry": {
+   "pages": 54,
+   "chunks": 95
+  },
+  "niphm-ipm-peach": {
+   "pages": 71,
+   "chunks": 121
+  },
+  "niphm-ipm-strawberry": {
+   "pages": 50,
+   "chunks": 88
+  },
+  "niphm-ipm-raspberry": {
+   "pages": 51,
+   "chunks": 96
+  },
+  "niphm-ipm-soybean": {
+   "pages": 56,
+   "chunks": 83
+  },
+  "niphm-ipm-cucurbits": {
+   "pages": 68,
+   "chunks": 105
+  },
+  "uky-ppfs-fr-t-05-cedar-apple-rust": {
+   "pages": 5,
+   "chunks": 14
+  },
+  "tamu-eplp-034-grapevine-trunk-diseases": {
+   "pages": 5,
+   "chunks": 15
+  },
+  "plantwise-grey-leaf-spot-maize-zambia": {
+   "pages": 1,
+   "chunks": 3
+  },
+  "udel-gray-leaf-spot-quick": {
+   "pages": 2,
+   "chunks": 2
+  },
+  "aces-anr-2962-peach-bacterial-spot": {
+   "pages": 4,
+   "chunks": 9
+  },
+  "ufifas-pp359-strawberry-leaf-spots": {
+   "pages": 6,
+   "chunks": 20
+  },
+  "uky-ppfs-vg-52-tomato-leaf-mold": {
+   "pages": 2,
+   "chunks": 6
+  },
+  "ufifas-pp351-tomato-target-spot": {
+   "pages": 5,
+   "chunks": 11
+  },
+  "ufifas-pp348-blueberry-leaf-diseases": {
+   "pages": 14,
+   "chunks": 40
+  }
+ },
+ "n_chunks": 1694,
+ "chunks_sha256": "69f95316528094527baaa24c9d71d4e9b8496379f86fa62b586f3c77408e444f",
+ "tokens": {
+  "min": 25,
+  "median": 207.0,
+  "max": 450,
+  "tokenizer": "intfloat/multilingual-e5-small"
+ },
+ "chunking": {
+  "min_tokens": 120,
+  "max_tokens": 450,
+  "overlap": 0.15
+ },
+ "label_counts": {
+  "apple__apple_scab": 14,
+  "apple__black_rot": 4,
+  "apple__cedar_apple_rust": 12,
+  "apple__healthy": 39,
+  "blueberry__healthy": 7,
+  "cherry__healthy": 27,
+  "cherry__powdery_mildew": 6,
+  "grape__black_rot": 4,
+  "grape__esca": 8,
+  "grape__healthy": 29,
+  "maize__common_rust": 5,
+  "maize__gray_leaf_spot": 3,
+  "maize__northern_leaf_blight": 3,
+  "orange__healthy": 35,
+  "orange__huanglongbing": 4,
+  "peach__bacterial_spot": 7,
+  "peach__healthy": 23,
+  "pepper_bell__bacterial_spot": 4,
+  "pepper_bell__healthy": 32,
+  "potato__early_blight": 6,
+  "potato__healthy": 26,
+  "potato__late_blight": 6,
+  "raspberry__healthy": 29,
+  "squash__healthy": 27,
+  "squash__powdery_mildew": 5,
+  "strawberry__healthy": 30,
+  "strawberry__leaf_scorch": 3,
+  "tomato__bacterial_spot": 4,
+  "tomato__early_blight": 4,
+  "tomato__healthy": 31,
+  "tomato__late_blight": 3,
+  "tomato__leaf_mold": 5,
+  "tomato__mosaic_virus": 3,
+  "tomato__septoria_leaf_spot": 2,
+  "tomato__spider_mites": 4,
+  "tomato__target_spot": 9,
+  "tomato__yellow_leaf_curl_virus": 7
+ },
+ "label_overrides_applied": 30,
+ "section_types": {
+  "general": 526,
+  "pest_list": 67,
+  "monitoring": 239,
+  "prevention": 67,
+  "management": 238,
+  "description": 79,
+  "pest_description": 213,
+  "disease_description": 129,
+  "nutrition": 40,
+  "safety": 96
+ },
+ "indexes": {
+  "e5": {
+   "model": "intfloat/multilingual-e5-small",
+   "dim": 384,
+   "file": "e5.faiss",
+   "sha256": "f3cbfc4d0888d9b63bb0ca5be11ac4fd61a7fb8d61d67eebf9b69c2c8f47048b",
+   "prefix": "passage: / query: "
+  }
+ },
+ "bm25": "rank_bm25.BM25Okapi, rebuilt at load from chunks.jsonl",
+ "seconds": 282.1
+}

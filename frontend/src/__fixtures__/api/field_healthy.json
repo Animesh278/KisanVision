@@ -1,0 +1,112 @@
+{
+ "http": 200,
+ "body": {
+  "case_id": "7ffdf20e8c6045c1ad6cdc46210ef668",
+  "created_at": "2026-12-06T03:08:32+0530",
+  "decision": "HEALTHY",
+  "reasons": [],
+  "messages": [
+   "The model's most likely class is a healthy leaf."
+  ],
+  "top_k": [
+   {
+    "label": "apple__healthy",
+    "crop": "apple",
+    "condition": "healthy",
+    "display_name": "Apple: Healthy",
+    "probability": 0.885631
+   },
+   {
+    "label": "raspberry__healthy",
+    "crop": "raspberry",
+    "condition": "healthy",
+    "display_name": "Raspberry: Healthy",
+    "probability": 0.01438
+   },
+   {
+    "label": "apple__apple_scab",
+    "crop": "apple",
+    "condition": "apple_scab",
+    "display_name": "Apple: Apple scab",
+    "probability": 0.014069
+   }
+  ],
+  "crop_restricted": false,
+  "gate_score": 0.9998619698676106,
+  "in_dist_score": 6.061565406401422,
+  "quality": {
+   "passed": true,
+   "reasons": [],
+   "messages": [],
+   "metrics": {
+    "min_side": 576.0,
+    "sharpness": 124.56647720969755,
+    "brightness": 121.26236979166667,
+    "frac_dark": 0.001376681857638889,
+    "frac_bright": 0.0
+   }
+  },
+  "context": {
+   "stated_crop": "apple",
+   "growth_stage": null,
+   "symptoms": null,
+   "location": null,
+   "sample_id": "field_healthy"
+  },
+  "gradcam": {
+   "label": "apple__healthy",
+   "image_png_base64": "",
+   "note": "Grad-CAM for the top class, drawn on the 224 x 224 centre crop the model saw. It shows where the model looked, not where the disease is confirmed."
+  },
+  "evidence": [
+   {
+    "chunk_id": "niphm-ipm-apple-0037",
+    "title": "AESA based IPM Package: Apple",
+    "publisher": "National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage (DPPQS), Ministry of Agriculture, Government of India",
+    "url": "https://niphm.gov.in/IPMPackages/Apple.pdf",
+    "page": 15,
+    "section": "II. AGRO-ECOSYSTEM ANALYSIS (AESA) BASED INTEGRATED PEST MANAGEMENT (IPM) > Some questions that can be used during the discussion",
+    "text": "Some questions that can be used during the discussion\n•\nSummarize the present situation of the orchard?\n•\nWhat crop management aspect is most important at this moment?\n•\nIs there a big change in orchard situation compared to last visit? What kind of change?\n•\nIs there any serious pest or disease outbreak?\n•\nWhat is the situation of the benefi cial insects?\n•\nIs there a balance in the orchard between pests and defenders?\n•\nWere you able to identify all pests and diseases?\n•\nDo you think the orchard is healthy?\n•\nWhat management practices are needed at this moment?\n•\nWhen will it be done? Who will do it? Make sure that responsibilities for all activities are being discussed.\n•\nAre you expecting any problems to emerge during the coming week such as congenial weather\nconditions for pest buildup?\n•\nWhat problems? How can we avoid it? How can we be prepared?\n•\nSummarize the actions to be taken."
+   },
+   {
+    "chunk_id": "niphm-ipm-apple-0048",
+    "title": "AESA based IPM Package: Apple",
+    "publisher": "National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage (DPPQS), Ministry of Agriculture, Government of India",
+    "url": "https://niphm.gov.in/IPMPackages/Apple.pdf",
+    "page": 18,
+    "section": "II. AGRO-ECOSYSTEM ANALYSIS (AESA) BASED INTEGRATED PEST MANAGEMENT (IPM) > D. Yellow/blue water pan and sticky traps / E. Light traps",
+    "text": "D. Yellow/blue water pan and sticky traps\nSet up yellow water pan/sticky traps for monitoring woolly apple aphids and blue water pan/sticky traps for\nblossom thrips at the height of mid canopy @ 4-5 traps/acre. Locally available empty tins can be painted yellow/\nblue and coated with grease/Vaseline/castor oil on outer surface may also be used.\nE. Light traps\nSet up light traps @ 1 trap/acre at the height of mid canopy for monitoring and mass trapping insects. Light traps\nwith exit option for natural enemies of smaller size should be installed and operate around the dusk time (6 pm\nto 10 pm)."
+   },
+   {
+    "chunk_id": "niphm-ipm-apple-0139",
+    "title": "AESA based IPM Package: Apple",
+    "publisher": "National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage (DPPQS), Ministry of Agriculture, Government of India",
+    "url": "https://niphm.gov.in/IPMPackages/Apple.pdf",
+    "page": 48,
+    "section": "XI. DO’S AND DON’TS IN IPM > S. No. Do’s Don’ts",
+    "text": "S.\nNo.\nDo’s\nDon’ts\n1.\nDeep ploughing is to be done on\nbright sunny days during the months\nof May and June. The fi eld should be\nkept exposed to sun light at least for 2-3\nweeks\nDo not plant or irrigate the fi eld after\nploughing, at least for 2-3 weeks, to allow\ndesiccation of weed’s bulbs and/or rhizomes\nof perennial weeds.\n2\nAdopt inter-cropping of recommended crops.\nDo not disturb the plant roots by adopting\nploughing away from the pits.\n3.\nGrow only recommended varieties.\nDo not grow susceptible varieties.\n4\nAlways treat the seedlings with approved\nchemicals/bio products for the control of\nseed borne diseases/pests\nDo not use seedlings without seed treatment\nwith biocides/chemicals.\n5.\nPlant in rows at optimum depths under proper moisture conditions\nfor better establishment.\nDo not plant seedlings beyond 5-7 cm depth.\n6.\nApply only recommended herbicides at recommended dose,\nproper time, as appropriate spray solution with standard\nequipment along with fl at fan or fl at jet nozzles.\nPre-emergent as well as soil incorporated\nherbicides should not be applied in dry soils.\nDo not apply herbicides along with irrigation\nwater or by mixing with soil, sand or urea.\n7.\nMaintain optimum and healthy crop stand which would be\ncapable of competing with weeds at a critical stage of crop weed\ncompetition.\nCrops should not be exposed to moisture\ndefi cit stress at their critical growth stages.\n8\nUse NPK fertilizers as per the soil test recommendation.\nAvoid imbalanced use of fertilizers.\n9\nUse micronutrient mixture after planting based test recommen-\ndations.\nDo not apply any micronutrient mixture after\nplanting without test recommendations.\n10\nConduct AESA weekly in the morning\npreferably before 9 a.m. Take decision on"
+   }
+  ],
+  "retrieval": {
+   "status": "ok",
+   "reason": null
+  },
+  "assessment": null,
+  "genai": {
+   "status": "skipped",
+   "model": null,
+   "latency_ms": null,
+   "reason": "GenAI is not enabled on this server (no GEMINI_API_KEY set, or switched off with KV_GENAI=false), so no GenAI text is produced. The decision and the retrieved passages are shown as they are.",
+   "cached": false
+  },
+  "model_versions": {
+   "classifier": "effb0-v3",
+   "gate": "plant_gate-v1",
+   "policy": "effb0-v3-policy-2026-12-06",
+   "preprocessing": "kv-eval-v1",
+   "index": "kb-20261206-69f95316"
+  },
+  "latency_ms": 117.8,
+  "notice": "Research prototype. The result comes from an image model with measured error rates and is not a verified diagnosis. Confirm with a local agricultural extension officer before acting."
+ }
+}

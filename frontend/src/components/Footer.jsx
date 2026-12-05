@@ -28,13 +28,13 @@ const Footer = () => {
 
             <div className="flex flex-wrap gap-1.5 pt-2">
               <span className="specimen-tag">
-                <Cpu className="w-3 h-3 text-botanical-700" /> 52-Class CNN Backbone
+                <Cpu className="w-3 h-3 text-botanical-700" /> 38-Class EfficientNet-B0
               </span>
               <span className="specimen-tag">
-                <BookOpen className="w-3 h-3 text-botanical-700" /> FAISS 3072-Dim Vector Index
+                <BookOpen className="w-3 h-3 text-botanical-700" /> BM25 + e5 Retrieval, 1,694 Passages
               </span>
               <span className="specimen-tag">
-                <CheckCircle className="w-3 h-3 text-botanical-700" /> Gemini 3.8 Flash Reasoning
+                <CheckCircle className="w-3 h-3 text-botanical-700" /> Gemini 3.6 Flash Explanation
               </span>
             </div>
           </div>
@@ -74,20 +74,20 @@ const Footer = () => {
               Extension Literature Base
             </div>
             <p className="text-xs text-[#4A5D50] leading-relaxed">
-              Curated from university agricultural extension bulletins, ICAR-IIPR pathology manuals, and USDA Integrated Pest Management (IPM) literature.
+              13 AESA-based IPM packages from NIPHM (National Institute of Plant Health Management) plus 9 university and CABI extension sheets for diseases NIPHM does not cover, with page-level citations.
             </p>
             <div className="p-3 rounded-md bg-[#F3ECE0] border border-[#E2D8C6] space-y-1 font-mono text-[11px] text-[#334639]">
               <div className="flex justify-between">
                 <span className="text-[#788A7C]">INDEX ACCESSION:</span>
-                <span className="font-medium text-botanical-900">FAISS-DENSE-2024</span>
+                <span className="font-medium text-botanical-900">kb-20261206-69f95316</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[#788A7C]">VECTOR CHUNKS:</span>
-                <span className="font-medium text-botanical-900">28 Verified Sections</span>
+                <span className="font-medium text-botanical-900">1,694 passages</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[#788A7C]">RUNTIME SCHEMA:</span>
-                <span className="font-medium text-botanical-900">Pydantic Grounded Clinical</span>
+                <span className="font-medium text-botanical-900">advisor-v1-2026-12-05</span>
               </div>
             </div>
           </div>

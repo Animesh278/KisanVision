@@ -1,0 +1,108 @@
+{
+ "http": 200,
+ "body": {
+  "case_id": "434dc9bb89fd486a93ef81d898b9e692",
+  "created_at": "2026-12-06T03:08:32+0530",
+  "decision": "UNCERTAIN",
+  "reasons": [
+   "crop_conflict"
+  ],
+  "messages": [
+   "The model is not confident enough to name one condition. The most likely candidates are listed; compare them with what you see on the plant.",
+   "The crop you entered differs from the crop the model saw, so only classes of your crop are listed."
+  ],
+  "top_k": [
+   {
+    "label": "pepper_bell__healthy",
+    "crop": "pepper_bell",
+    "condition": "healthy",
+    "display_name": "Pepper bell: Healthy",
+    "probability": 0.730868
+   },
+   {
+    "label": "pepper_bell__bacterial_spot",
+    "crop": "pepper_bell",
+    "condition": "bacterial_spot",
+    "display_name": "Pepper bell: Bacterial spot",
+    "probability": 0.269132
+   }
+  ],
+  "crop_restricted": true,
+  "gate_score": 0.9997576839330373,
+  "in_dist_score": 6.028466441817328,
+  "quality": {
+   "passed": true,
+   "reasons": [],
+   "messages": [],
+   "metrics": {
+    "min_side": 360.0,
+    "sharpness": 440.2939067550986,
+    "brightness": 94.69811503092448,
+    "frac_dark": 0.019236246744791668,
+    "frac_bright": 1.52587890625e-05
+   }
+  },
+  "context": {
+   "stated_crop": "pepper_bell",
+   "growth_stage": null,
+   "symptoms": null,
+   "location": null,
+   "sample_id": "field_unseen_disease"
+  },
+  "gradcam": {
+   "label": "pepper_bell__healthy",
+   "image_png_base64": "",
+   "note": "Grad-CAM for the top class, drawn on the 224 x 224 centre crop the model saw. It shows where the model looked, not where the disease is confirmed."
+  },
+  "evidence": [
+   {
+    "chunk_id": "niphm-ipm-chilli-capsicum-0110",
+    "title": "AESA based IPM Package: Chillies/Capsicum",
+    "publisher": "National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage (DPPQS), Ministry of Agriculture, Government of India",
+    "url": "https://niphm.gov.in/IPMPackages/Chilli.pdf",
+    "page": 69,
+    "section": "IX. Description of plant Diseases: > 7. Bacterial leaf spot: Xanthomonas campestris pv. vesicatoria (Pammel) Dowson",
+    "text": "7. Bacterial leaf spot: Xanthomonas campestris pv. vesicatoria (Pammel) Dowson\nDamage symptoms:\n• Leaves, fruits and stems are affected\n• Lesions on leaf begin as circular, water soaked spots\n• Spots become necrotic with brown center with chlorotic borders\n• Enlarged spots may develop straw coloured centres\n• Lesions are slightly raised on lower leaf surface\n• Severely spotted leaves turn yellow and drop\n• Raised brown lesions appear on fruits\n• Narrow elongated lesions or streaks may develop on stems\nhttp://www.chileplanet.eu/diseases.html#\nSurvival and spread:\nPrimary: Seed borne bacterial cells\nSecondary: Bacterial cells spread by rain splash\nFavourable conditions:\n• Moderate temperature\n• High relative humidity\n• Intermittent rains\n•\n*For management refer to page number------------------------"
+   },
+   {
+    "chunk_id": "niphm-ipm-chilli-capsicum-0060",
+    "title": "AESA based IPM Package: Chillies/Capsicum",
+    "publisher": "National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage (DPPQS), Ministry of Agriculture, Government of India",
+    "url": "https://niphm.gov.in/IPMPackages/Chilli.pdf",
+    "page": 35,
+    "section": "IV. Crop stage-wise IPM > Cercospora leaf spot / Bacterial leaf spot",
+    "text": "Cercospora leaf spot\nChemical control:\n• Spray mancozeb 75% WP @ 600-800 g in\n300 l of water or zineb 75% WP @ 600-800\ng in 300-400 l of water/acre or copper oxy\nchloride 50% WP @ 1000 g in 300-400 l of\nwater/acre or benomyl 50% WP @ 80 g in\n240 l of water/acre or copper hydroxide\n77% WP @ 500 ml in 200 l of water/acre\nBacterial leaf spot\nCultural control:\n• Field sanitation is important. Also seeds\nmust be obtained from disease free plants.\n• Seeds should be collected from healthy\nfruits\nChemical control:\n• Spray streptomycin sulfate 9% +\ntetracycline hydrochloride 1% SP solution\n(streptocycline) 40-100 ppm in fields after\nthe appearance of first true leaves. Two\nsprays of streptocycline, one before\ntransplanting (nursery) and another after\ntransplanting (main field)"
+   },
+   {
+    "chunk_id": "niphm-ipm-chilli-capsicum-0114",
+    "title": "AESA based IPM Package: Chillies/Capsicum",
+    "publisher": "National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage (DPPQS), Ministry of Agriculture, Government of India",
+    "url": "https://niphm.gov.in/IPMPackages/Chilli.pdf",
+    "page": 74,
+    "section": "IX. Description of plant Diseases: > 4. Powdery mildew: Leveillula taurica (Lév.) G. Arnaud / 5. Cercospora leaf spot: Cercospora capsici Heald & F.A. Wolf 6. Bacterial leaf spot: Xanthomonas campestris pv. vesicatoria(Pammel) Dowson / 7. Alternaria leaf spot: Alternaria solani Ell. Mart 8. Fusarium",
+    "text": "4. Powdery mildew: Leveillula taurica (Lév.) G. Arnaud\nhttp://www.chileplanet.eu/img/Leveillula%20taurica.jpg\n5. Cercospora leaf spot: Cercospora capsici Heald & F.A. Wolf\n6. Bacterial leaf spot: Xanthomonas campestris pv. vesicatoria(Pammel) Dowson\nhttp://www.chileplanet.eu/diseases.html#\n7. Alternaria leaf spot: Alternaria solani Ell. Mart\n8. Fusarium wilt: Fusarium solani (Mart.) Sacc\nhttp://www.infonet-biovision.org/res/res/files/1658.400x400.jpeg\nhttp://www.apsnet.org/publications/apsnetfeatures/Article%20Images/Chile_Fig09.jpg"
+   }
+  ],
+  "retrieval": {
+   "status": "ok",
+   "reason": null
+  },
+  "assessment": null,
+  "genai": {
+   "status": "skipped",
+   "model": null,
+   "latency_ms": null,
+   "reason": "GenAI is not enabled on this server (no GEMINI_API_KEY set, or switched off with KV_GENAI=false), so no GenAI text is produced. The decision and the retrieved passages are shown as they are.",
+   "cached": false
+  },
+  "model_versions": {
+   "classifier": "effb0-v3",
+   "gate": "plant_gate-v1",
+   "policy": "effb0-v3-policy-2026-12-06",
+   "preprocessing": "kv-eval-v1",
+   "index": "kb-20261206-69f95316"
+  },
+  "latency_ms": 131.1,
+  "notice": "Research prototype. The result comes from an image model with measured error rates and is not a verified diagnosis. Confirm with a local agricultural extension officer before acting."
+ }
+}
