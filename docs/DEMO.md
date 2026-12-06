@@ -33,8 +33,8 @@ All rows below were recorded against the live backend on 2026-12-06 (Phase 10) w
 `execution/probe_api_cases.py --samples --case ... --question "How do I manage this in my field?"`
 (`reports/demo_2026-12-06_effb0-v3.json`; versions `effb0-v3`, `plant_gate-v1`, `effb0-v3-policy-2026-12-06`,
 `kv-eval-v1`, `kb-20261206-69f95316`). Gemini was switched off for this recording (`KV_GENAI=false`, to spend no
-quota), so every case shows GenAI "skipped" with the reason. The Phase 9 recording with effb0-v2 is kept in
-`reports/demo_2026-12-06.json`. The samples were rebuilt for effb0-v3 with the same selection rule, so five of the
+quota), so every case shows GenAI "skipped" with the reason. The Phase 9 recording with effb0-v2 was deleted
+on 2026-12-06 (in git history). The samples were rebuilt for effb0-v3 with the same selection rule, so five of the
 eight images differ from Phase 9 (`samples/field/SOURCES.md`). Latency is the server's own measurement, on CPU, with
 Grad-CAM.
 

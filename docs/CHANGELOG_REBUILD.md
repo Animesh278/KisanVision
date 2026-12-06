@@ -1174,3 +1174,19 @@ requirements (no remaining import). `tests/unit/test_vision_preprocessing_classi
 
 Checks: pytest 130 passed, 13 deselected; frontend 27 passed; `npm run build` compiled; `generate_evaluation.py
 --check` up to date; `health_check.py` against the running API: HTTP 200 ok.
+
+## Second clean-up (2026-12-06)
+
+Deleted (tracked; in git history): pre-rebuild disease scripts (`train_disease_model.py`, `evaluate_disease_model.py`,
+`predict_disease.py`, `train_ensemble_models.py`) and data-merge scripts (`merge_datasets.py`, `merge_plantdoc.py`,
+`merge_cassava.py`), superseded by `train.py`, `evaluate.py` and the Phase 1 pipeline; `disease_model/models/
+class_names.json` (unused); registry trial runs `smoke-cpu`, `smoke-cpu-p10`, `trial-gpu-full-b64`,
+`trial-v3-check`, `effb0-v2-interrupted`; reports `effb0-v2-T-domain_balanced`, `effb0-v2-T-uniform` (calibration
+alternatives not chosen), `retrieval-kb-20261205-caa2887f` (old knowledge base), `reports/e2e_2026-12-06.json` and
+`reports/demo_2026-12-06.json` (Phase 9, superseded); frontend boilerplate `App.css`, `logo.svg`, `reportWebVitals.js`
+and the `web-vitals` package. Any untracked trial weights in the deleted registry folders went with them.
+Deleted (untracked): `.tmp` phase folders except `phase7` (live Gemini probes behind the GenAI validation report),
+old browser screenshots, `.pytest_cache`, `__pycache__`. Kept: baseline-v1 (`disease_model.pth` is used by a test and
+the EVALUATION baseline), effb0-v2, effb0-v2-openset, effb0-v3, plant_gate-v1, feature caches in `.tmp`.
+
+Checks: pytest 130 passed; frontend 27 passed; build compiled; `generate_evaluation.py --check` up to date.
