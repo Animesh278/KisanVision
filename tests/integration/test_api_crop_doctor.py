@@ -260,6 +260,20 @@ def test_missing_knowledge_base_gives_503(samples_dir, stub):
         assert post_image(c).status_code == 503
 
 
+def test_optional_knowledge_base_still_diagnoses(samples_dir, stub):
+    # KV_REQUIRE_KB=false (Render): a missing KB is a warning; the diagnosis is given without evidence
+    stub.next = "DISEASE_DETECTED"
+    with make_client(samples_dir, stub, kb_fail=True, kv_require_kb=False) as c:
+        h = c.get("/api/v1/health").json()
+        assert h["status"] == "ok" and h["errors"] == [] and h["knowledge_base"] is False
+        assert "knowledge_base" in h["warnings"][0]
+        r = post_image(c)
+        assert r.status_code == 200
+        case = CaseResponse.model_validate(r.json())
+        assert case.decision == "DISEASE_DETECTED" and case.evidence == []
+        assert case.retrieval.status == "not_run" and case.retrieval.reason == "Knowledge base not loaded."
+
+
 def test_evidence_comes_from_server_labels_with_citation(client, stub, retr):
     stub.next = "DISEASE_DETECTED"
     case = CaseResponse.model_validate(post_image(client, symptoms="rings on old leaves").json())

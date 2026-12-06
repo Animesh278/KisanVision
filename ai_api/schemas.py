@@ -267,6 +267,7 @@ class SamplesResponse(BaseModel):
 class HealthResponse(BaseModel):
     status: Literal["ok", "unavailable"]
     errors: list[str]
+    warnings: list[str] = []                 # e.g. knowledge base missing while KV_REQUIRE_KB=false
     model_versions: ModelVersions | None = None
     device: str | None = None
     genai_key_present: bool

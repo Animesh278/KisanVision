@@ -20,7 +20,7 @@ async def health(request: Request):
         versions = ModelVersions(classifier=v["model"], gate=v["gate"], policy=v["policy"],
                                  preprocessing=v["preprocessing"], index=getattr(st.retriever, "version", None))
         device = str(getattr(getattr(st.pipeline, "clf", None), "device", None) or "") or None
-    body = HealthResponse(status="ok" if st.ready else "unavailable", errors=list(st.errors), model_versions=versions,
+    body = HealthResponse(status="ok" if st.ready else "unavailable", errors=list(st.errors), warnings=list(st.warnings), model_versions=versions,
                           device=device, genai_key_present=st.settings.genai_key_present,
                           genai_model=getattr(st.genai, "model", None),
                           genai_fallback_models=list(getattr(st.genai, "models", [None])[1:]),

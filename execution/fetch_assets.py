@@ -243,7 +243,9 @@ def main() -> int:
         return 0
     man = json.loads(MANIFEST.read_text(encoding="utf-8"))
     ok = get_release_files(man, args.src, args.force)
-    if not args.no_kb:
+    if os.environ.get("KV_SKIP_KB", "").strip().lower() in ("1", "true", "yes"):     # host runs without a KB
+        print("[kb] skipped (KV_SKIP_KB is set)")
+    elif not args.no_kb:
         private = os.environ.get("KV_KB_REPO") and os.environ.get("KV_KB_TOKEN")
         ok = (get_private_kb(args.force) if private else build_kb(args.force)) and ok
     print("[done] all files in place; start the app with start_servers.bat" if ok else

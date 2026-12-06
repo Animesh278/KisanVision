@@ -30,12 +30,13 @@ class AppState:
     retriever: object | None = None         # smart_system.rag.retriever.Retriever (or a test stub)
     genai: object | None = None             # smart_system.rag.gemini_client.GeminiClient; None = no GenAI (optional)
     errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)   # problems that do not stop the service (optional KB)
     started: float = field(default_factory=time.time)
 
     @property
     def ready(self) -> bool:
-        return (self.pipeline is not None and self.case_store is not None and self.retriever is not None
-                and not self.errors)
+        kb_ok = self.retriever is not None or not self.settings.kv_require_kb
+        return self.pipeline is not None and self.case_store is not None and kb_ok and not self.errors
 
 
 def get_state(request: Request) -> AppState:

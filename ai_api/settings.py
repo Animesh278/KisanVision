@@ -42,6 +42,10 @@ class Settings(BaseSettings):
     kv_genai_cache: Path = REPO_ROOT / ".tmp" / "genai_cache.sqlite3"   # reply cache + quota cooldowns
     kv_genai_cache_days: float = 30.0          # reuse a stored reply to the same prompt for this long; <= 0: no cache
 
+    # False: the API is ready without the knowledge base (diagnosis works; evidence lookup reports "not_run"). For
+    # hosts that cannot get the KB (Render: sources unreachable, passages not redistributable). Default: required.
+    kv_require_kb: bool = True
+
     allowed_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     max_upload_mb: float = 10.0
 

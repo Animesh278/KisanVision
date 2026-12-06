@@ -81,15 +81,16 @@ def create_app(settings: Settings | None = None, pipeline_factory: Callable | No
             st.errors.append(f"case_store: {type(e).__name__}: {e}")
         try:
             st.retriever = (retriever_factory or default_retriever_factory)(settings)
-        except Exception as e:
-            st.errors.append(f"knowledge_base: {type(e).__name__}: {e}")
+        except Exception as e:                      # optional KB (KV_REQUIRE_KB=false): reported, not fatal
+            (st.errors if settings.kv_require_kb else st.warnings).append(
+                f"knowledge_base: {type(e).__name__}: {e}")
         try:
             st.genai = (genai_factory or default_genai_factory)(settings)
         except Exception as e:                      # GenAI is optional: log it, answer with genai.status "skipped"
             st.genai = None
             log_event("genai_unavailable", error=type(e).__name__)
         app.state.kv = st
-        log_event("startup", ready=st.ready, errors=st.errors, run_id=settings.kv_run_id,
+        log_event("startup", ready=st.ready, errors=st.errors, warnings=st.warnings, run_id=settings.kv_run_id,
                   index=getattr(st.retriever, "version", None),
                   versions=getattr(st.pipeline, "versions", None), genai_key_present=settings.genai_key_present,
                   genai_model=getattr(st.genai, "model", None),
