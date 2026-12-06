@@ -1,0 +1,147 @@
+[01:29:26] run effb0-v2 | device cuda (NVIDIA GeForce RTX 3050 Laptop GPU) | torch 2.14.1+cu130 | train 39,824 val 5,658 classes 38 | batch 64 | steps/epoch 622 | amp True
+[01:29:55] epoch 0 step 100 loss 2.6199 224 img/s
+[01:30:16] epoch 0 step 200 loss 2.2289 257 img/s
+[01:30:36] epoch 0 step 300 loss 2.0277 277 img/s
+[01:30:57] epoch 0 step 400 loss 1.9083 282 img/s
+[01:31:19] epoch 0 step 500 loss 1.8251 285 img/s
+[01:31:39] epoch 0 step 600 loss 1.7656 290 img/s
+[01:32:01] {"epoch": 0, "phase": "head_only", "train_loss": 1.7545121170316862, "val_loss": 0.6102280646257073, "val_acc": 0.864616472251679, "val_macro_f1": 0.8240105532562321, "val_field_macro_f1": 0.24308195438855515, "lr_head": 0.001, "train_seconds": 137.7, "val_seconds": 16.6, "images": 39808}
+[01:32:24] epoch 1 step 700 loss 1.4426 216 img/s
+[01:32:45] epoch 1 step 800 loss 1.4300 256 img/s
+[01:33:06] epoch 1 step 900 loss 1.4209 273 img/s
+[01:33:28] epoch 1 step 1000 loss 1.4181 278 img/s
+[01:33:49] epoch 1 step 1100 loss 1.4141 283 img/s
+[01:34:10] epoch 1 step 1200 loss 1.4109 286 img/s
+[01:34:37] {"epoch": 1, "phase": "head_only", "train_loss": 1.4073516657498104, "val_loss": 0.529483109407098, "val_acc": 0.8791092258748674, "val_macro_f1": 0.8442717408874828, "val_field_macro_f1": 0.2735581137224496, "lr_head": 0.001, "train_seconds": 139.8, "val_seconds": 17.0, "images": 39808}
+[01:34:59] epoch 2 step 1300 loss 1.3775 164 img/s
+[01:35:22] epoch 2 step 1400 loss 1.3141 223 img/s
+[01:35:46] epoch 2 step 1500 loss 1.2682 239 img/s
+[01:36:08] epoch 2 step 1600 loss 1.2236 252 img/s
+[01:36:32] epoch 2 step 1700 loss 1.1871 256 img/s
+[01:36:54] epoch 2 step 1800 loss 1.1561 260 img/s
+[01:37:27] {"epoch": 2, "phase": "full", "train_loss": 1.1386762269056878, "val_loss": 0.24139253905233288, "val_acc": 0.9582891481088724, "val_macro_f1": 0.9425499354149253, "val_field_macro_f1": 0.44075213829097737, "lr_head": 0.001, "train_seconds": 153.4, "val_seconds": 16.3, "images": 39808}
+[01:37:43] epoch 3 step 1900 loss 0.9515 144 img/s
+[01:38:05] epoch 3 step 2000 loss 0.9500 226 img/s
+[01:38:29] epoch 3 step 2100 loss 0.9422 243 img/s
+[01:38:53] epoch 3 step 2200 loss 0.9325 249 img/s
+[01:39:16] epoch 3 step 2300 loss 0.9209 255 img/s
+[01:39:39] epoch 3 step 2400 loss 0.9128 260 img/s
+[01:40:15] {"epoch": 3, "phase": "full", "train_loss": 0.9063384422726953, "val_loss": 0.19709091411542032, "val_acc": 0.9715447154471545, "val_macro_f1": 0.9592402372121476, "val_field_macro_f1": 0.5213544405842262, "lr_head": 0.0009966300287217432, "train_seconds": 152.5, "val_seconds": 14.5, "images": 39808}
+[01:40:25] epoch 4 step 2500 loss 0.8340 75 img/s
+[01:40:47] epoch 4 step 2600 loss 0.8489 222 img/s
+[01:41:10] epoch 4 step 2700 loss 0.8506 247 img/s
+[01:41:32] epoch 4 step 2800 loss 0.8493 257 img/s
+[01:41:55] epoch 4 step 2900 loss 0.8469 262 img/s
+[01:42:18] epoch 4 step 3000 loss 0.8434 266 img/s
+[01:42:41] epoch 4 step 3100 loss 0.8409 268 img/s
+[01:42:59] {"epoch": 4, "phase": "full", "train_loss": 0.8405965999774995, "val_loss": 0.16119332733235203, "val_acc": 0.9782608695652174, "val_macro_f1": 0.969144826976426, "val_field_macro_f1": 0.5685901354634727, "lr_head": 0.000986543997014293, "train_seconds": 149.3, "val_seconds": 14.5, "images": 39808}
+[01:43:26] epoch 5 step 3200 loss 0.8173 214 img/s
+[01:43:48] epoch 5 step 3300 loss 0.8145 249 img/s
+[01:44:10] epoch 5 step 3400 loss 0.8113 260 img/s
+[01:44:35] epoch 5 step 3500 loss 0.8084 258 img/s
+[01:44:59] epoch 5 step 3600 loss 0.8078 261 img/s
+[01:45:21] epoch 5 step 3700 loss 0.8067 265 img/s
+[01:45:44] {"epoch": 5, "phase": "full", "train_loss": 0.8066178402141743, "val_loss": 0.16207123599148504, "val_acc": 0.9763167196889361, "val_macro_f1": 0.9670558623501356, "val_field_macro_f1": 0.6185238291350513, "lr_head": 0.0009698782924056113, "train_seconds": 150.5, "val_seconds": 15.0, "images": 39808}
+[01:46:10] epoch 6 step 3800 loss 0.7962 173 img/s
+[01:46:33] epoch 6 step 3900 loss 0.7948 221 img/s
+[01:46:57] epoch 6 step 4000 loss 0.7920 236 img/s
+[01:47:19] epoch 6 step 4100 loss 0.7922 248 img/s
+[01:47:42] epoch 6 step 4200 loss 0.7907 254 img/s
+[01:48:06] epoch 6 step 4300 loss 0.7897 257 img/s
+[01:48:34] {"epoch": 6, "phase": "full", "train_loss": 0.7904598835580219, "val_loss": 0.15544815466318843, "val_acc": 0.9784376104630611, "val_macro_f1": 0.968074620090448, "val_field_macro_f1": 0.5643492855988522, "lr_head": 0.0009468582899607827, "train_seconds": 154.9, "val_seconds": 15.0, "images": 39808}
+[01:48:52] epoch 7 step 4400 loss 0.7938 169 img/s
+[01:49:15] epoch 7 step 4500 loss 0.7880 233 img/s
+[01:49:37] epoch 7 step 4600 loss 0.7839 252 img/s
+[01:49:59] epoch 7 step 4700 loss 0.7813 262 img/s
+[01:50:22] epoch 7 step 4800 loss 0.7797 266 img/s
+[01:50:44] epoch 7 step 4900 loss 0.7778 269 img/s
+[01:51:17] {"epoch": 7, "phase": "full", "train_loss": 0.7781214554976804, "val_loss": 0.1484120787138145, "val_acc": 0.9821491693177802, "val_macro_f1": 0.9743793287582502, "val_field_macro_f1": 0.6166029834579694, "lr_head": 0.0009177952957224303, "train_seconds": 147.9, "val_seconds": 14.2, "images": 39808}
+[01:51:29] epoch 8 step 5000 loss 0.7654 123 img/s
+[01:51:51] epoch 8 step 5100 loss 0.7663 234 img/s
+[01:52:13] epoch 8 step 5200 loss 0.7701 254 img/s
+[01:52:36] epoch 8 step 5300 loss 0.7695 262 img/s
+[01:52:58] epoch 8 step 5400 loss 0.7699 268 img/s
+[01:53:21] epoch 8 step 5500 loss 0.7685 271 img/s
+[01:53:58] {"epoch": 8, "phase": "full", "train_loss": 0.7673101219141981, "val_loss": 0.1482389046978133, "val_acc": 0.9826793920113114, "val_macro_f1": 0.974661722086045, "val_field_macro_f1": 0.6123872331455087, "lr_head": 0.0008830823368305294, "train_seconds": 146.2, "val_seconds": 15.0, "images": 39808}
+[01:54:05] epoch 9 step 5600 loss 0.7232 18 img/s
+[01:54:28] epoch 9 step 5700 loss 0.7661 221 img/s
+[01:54:49] epoch 9 step 5800 loss 0.7609 254 img/s
+[01:55:11] epoch 9 step 5900 loss 0.7605 267 img/s
+[01:55:32] epoch 9 step 6000 loss 0.7589 274 img/s
+[01:55:54] epoch 9 step 6100 loss 0.7577 278 img/s
+[01:56:16] epoch 9 step 6200 loss 0.7569 281 img/s
+[01:56:34] {"epoch": 9, "phase": "full", "train_loss": 0.7574376918111967, "val_loss": 0.14863856115202972, "val_acc": 0.9819724284199364, "val_macro_f1": 0.974847171110308, "val_field_macro_f1": 0.6072830873696844, "lr_head": 0.0008431888465045715, "train_seconds": 142.4, "val_seconds": 13.7, "images": 39808}
+[01:57:00] epoch 10 step 6300 loss 0.7590 206 img/s
+[01:57:21] epoch 10 step 6400 loss 0.7558 248 img/s
+[01:57:43] epoch 10 step 6500 loss 0.7525 264 img/s
+[01:58:04] epoch 10 step 6600 loss 0.7511 271 img/s
+[01:58:26] epoch 10 step 6700 loss 0.7511 276 img/s
+[01:58:48] epoch 10 step 6800 loss 0.7506 279 img/s
+[01:59:12] {"epoch": 10, "phase": "full", "train_loss": 0.7508371913164759, "val_loss": 0.1449442268387089, "val_acc": 0.9830328738069989, "val_macro_f1": 0.976861032672661, "val_field_macro_f1": 0.6404378206204469, "lr_head": 0.0007986543157645754, "train_seconds": 143.1, "val_seconds": 14.2, "images": 39808}
+[01:59:32] epoch 11 step 6900 loss 0.7396 187 img/s
+[01:59:54] epoch 11 step 7000 loss 0.7438 243 img/s
+[02:00:17] epoch 11 step 7100 loss 0.7433 256 img/s
+[02:00:38] epoch 11 step 7200 loss 0.7438 266 img/s
+[02:01:00] epoch 11 step 7300 loss 0.7439 272 img/s
+[02:01:22] epoch 11 step 7400 loss 0.7434 275 img/s
+[02:01:51] {"epoch": 11, "phase": "full", "train_loss": 0.7427526188241708, "val_loss": 0.14550349231152282, "val_acc": 0.9814422057264051, "val_macro_f1": 0.9728597273329656, "val_field_macro_f1": 0.6041459226682545, "lr_head": 0.0007500809977405294, "train_seconds": 144.8, "val_seconds": 14.4, "images": 39808}
+[02:02:06] epoch 12 step 7500 loss 0.7402 158 img/s
+[02:02:28] epoch 12 step 7600 loss 0.7383 237 img/s
+[02:02:50] epoch 12 step 7700 loss 0.7391 259 img/s
+[02:03:12] epoch 12 step 7800 loss 0.7391 268 img/s
+[02:03:34] epoch 12 step 7900 loss 0.7391 274 img/s
+[02:03:55] epoch 12 step 8000 loss 0.7385 278 img/s
+[02:04:28] {"epoch": 12, "phase": "full", "train_loss": 0.7383090629454978, "val_loss": 0.1554330507745672, "val_acc": 0.9832096147048427, "val_macro_f1": 0.9768426863288798, "val_field_macro_f1": 0.6249609955038007, "lr_head": 0.0006981257632319646, "train_seconds": 143.0, "val_seconds": 13.9, "images": 39808}
+[02:04:39] epoch 13 step 8100 loss 0.7255 87 img/s
+[02:05:00] epoch 13 step 8200 loss 0.7365 230 img/s
+[02:05:22] epoch 13 step 8300 loss 0.7342 257 img/s
+[02:05:44] epoch 13 step 8400 loss 0.7341 268 img/s
+[02:06:06] epoch 13 step 8500 loss 0.7331 273 img/s
+[02:06:28] epoch 13 step 8600 loss 0.7332 276 img/s
+[02:06:50] epoch 13 step 8700 loss 0.7326 278 img/s
+[02:07:06] {"epoch": 13, "phase": "full", "train_loss": 0.7326130764469073, "val_loss": 0.14852916397952326, "val_acc": 0.9842700600919053, "val_macro_f1": 0.9771608915048531, "val_field_macro_f1": 0.6388247698087255, "lr_head": 0.0006434912176572417, "train_seconds": 143.9, "val_seconds": 13.6, "images": 39808}
+[02:07:33] epoch 14 step 8800 loss 0.7238 219 img/s
+[02:07:55] epoch 14 step 8900 loss 0.7270 255 img/s
+[02:08:16] epoch 14 step 9000 loss 0.7273 268 img/s
+[02:08:38] epoch 14 step 9100 loss 0.7266 275 img/s
+[02:08:59] epoch 14 step 9200 loss 0.7262 279 img/s
+[02:09:21] epoch 14 step 9300 loss 0.7256 282 img/s
+[02:09:41] {"epoch": 14, "phase": "full", "train_loss": 0.7256826904042357, "val_loss": 0.13885078248138266, "val_acc": 0.9865676917638742, "val_macro_f1": 0.9819913272738328, "val_field_macro_f1": 0.6942128591736794, "lr_head": 0.0005869161995205762, "train_seconds": 141.5, "val_seconds": 13.3, "images": 39808}
+[02:10:03] epoch 15 step 9400 loss 0.7163 208 img/s
+[02:10:24] epoch 15 step 9500 loss 0.7215 254 img/s
+[02:10:46] epoch 15 step 9600 loss 0.7204 269 img/s
+[02:11:07] epoch 15 step 9700 loss 0.7211 276 img/s
+[02:11:28] epoch 15 step 9800 loss 0.7213 281 img/s
+[02:11:51] epoch 15 step 9900 loss 0.7209 282 img/s
+[02:12:16] {"epoch": 15, "phase": "full", "train_loss": 0.7206022220025875, "val_loss": 0.13968432345715628, "val_acc": 0.9869211735595617, "val_macro_f1": 0.9815474857449927, "val_field_macro_f1": 0.707761259919635, "lr_head": 0.0005291657888887348, "train_seconds": 141.2, "val_seconds": 13.7, "images": 39808}
+[02:12:33] epoch 16 step 10000 loss 0.7233 183 img/s
+[02:12:54] epoch 16 step 10100 loss 0.7224 249 img/s
+[02:13:16] epoch 16 step 10200 loss 0.7218 267 img/s
+[02:13:37] epoch 16 step 10300 loss 0.7185 276 img/s
+[02:13:58] epoch 16 step 10400 loss 0.7183 281 img/s
+[02:14:20] epoch 16 step 10500 loss 0.7180 284 img/s
+[02:14:49] {"epoch": 16, "phase": "full", "train_loss": 0.7180093039078728, "val_loss": 0.14076311843645534, "val_acc": 0.9848002827854365, "val_macro_f1": 0.9785813724290029, "val_field_macro_f1": 0.6322299881861682, "lr_head": 0.0004710209609956139, "train_seconds": 139.9, "val_seconds": 13.2, "images": 39808}
+[02:15:02] epoch 17 step 10600 loss 0.7121 139 img/s
+[02:15:23] epoch 17 step 10700 loss 0.7159 241 img/s
+[02:15:44] epoch 17 step 10800 loss 0.7165 264 img/s
+[02:16:06] epoch 17 step 10900 loss 0.7157 275 img/s
+[02:16:27] epoch 17 step 11000 loss 0.7156 281 img/s
+[02:16:48] epoch 17 step 11100 loss 0.7153 284 img/s
+[02:17:22] {"epoch": 17, "phase": "full", "train_loss": 0.7146392272024676, "val_loss": 0.14371134612028486, "val_acc": 0.9846235418875928, "val_macro_f1": 0.9779711002119132, "val_field_macro_f1": 0.6276646351781736, "lr_head": 0.00041326802489195314, "train_seconds": 139.6, "val_seconds": 12.9, "images": 39808}
+[02:17:30] epoch 18 step 11200 loss 0.7053 32 img/s
+[02:17:51] epoch 18 step 11300 loss 0.7113 230 img/s
+[02:18:12] epoch 18 step 11400 loss 0.7115 260 img/s
+[02:18:34] epoch 18 step 11500 loss 0.7104 272 img/s
+[02:18:55] epoch 18 step 11600 loss 0.7106 279 img/s
+[02:19:17] epoch 18 step 11700 loss 0.7106 281 img/s
+[02:19:38] epoch 18 step 11800 loss 0.7100 284 img/s
+[02:19:58] {"epoch": 18, "phase": "full", "train_loss": 0.7101293076847911, "val_loss": 0.1441944958507151, "val_acc": 0.9846235418875928, "val_macro_f1": 0.9787104357838775, "val_field_macro_f1": 0.6067528002010761, "lr_head": 0.0003566879899643229, "train_seconds": 140.9, "val_seconds": 15.1, "images": 39808}
+[02:20:24] epoch 19 step 11900 loss 0.7083 207 img/s
+[02:20:45] epoch 19 step 12000 loss 0.7077 250 img/s
+[02:21:06] epoch 19 step 12100 loss 0.7079 265 img/s
+[02:21:28] epoch 19 step 12200 loss 0.7085 274 img/s
+[02:21:49] epoch 19 step 12300 loss 0.7082 279 img/s
+[02:22:10] epoch 19 step 12400 loss 0.7070 282 img/s
+[02:22:33] {"epoch": 19, "phase": "full", "train_loss": 0.7070698449657661, "val_loss": 0.1430952994382689, "val_acc": 0.9832096147048427, "val_macro_f1": 0.9765235371409103, "val_field_macro_f1": 0.6055835047261577, "lr_head": 0.0003020460041229812, "train_seconds": 141.8, "val_seconds": 12.9, "images": 39808}
+[02:22:33] early stop at epoch 19 (best 0.9820 at epoch 14)
+[02:22:33] done: best val macro-F1 0.9820 at epoch 14; card C:\Users\user\Desktop\Kisan Vision\disease_model\models\registry\effb0-v2\model_card.json

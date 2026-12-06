@@ -1,46 +1,98 @@
 [
-  {
-    "id": "tomato_early_blight",
-    "title": "Tomato Early Blight",
-    "crop": "Tomato",
-    "growth_stage": "Fruit Set",
-    "symptoms": "Dark brown concentric rings on lower leaves, yellowing halos",
-    "location": "Nashik, Maharashtra",
-    "filename": "tomato_early_blight.jpg",
-    "url": "/samples/tomato_early_blight.jpg",
-    "local_path": "samples\\tomato_early_blight.jpg"
-  },
-  {
-    "id": "potato_late_blight",
-    "title": "Potato Late Blight",
-    "crop": "Potato",
-    "growth_stage": "Vegetative",
-    "symptoms": "Water-soaked dark purplish lesions, rapid wilting in damp weather",
-    "location": "Shimla, Himachal Pradesh",
-    "filename": "potato_late_blight.jpg",
-    "url": "/samples/potato_late_blight.jpg",
-    "local_path": "samples\\potato_late_blight.jpg"
-  },
-  {
-    "id": "tomato_bacterial_spot",
-    "title": "Tomato Bacterial Spot",
-    "crop": "Tomato",
-    "growth_stage": "Flowering",
-    "symptoms": "Small angular dark greasy spots with yellow borders",
-    "location": "Kolar, Karnataka",
-    "filename": "tomato_bacterial_spot.jpg",
-    "url": "/samples/tomato_bacterial_spot.jpg",
-    "local_path": "samples\\tomato_bacterial_spot.jpg"
-  },
-  {
-    "id": "tomato_healthy",
-    "title": "Healthy Tomato Leaf",
-    "crop": "Tomato",
-    "growth_stage": "Vegetative",
-    "symptoms": "Uniform green leaves, no foliar lesions or discoloration",
-    "location": "Pune, Maharashtra",
-    "filename": "tomato_healthy.jpg",
-    "url": "/samples/tomato_healthy.jpg",
-    "local_path": "samples\\tomato_healthy.jpg"
-  }
+ {
+  "id": "field_tomato_potato_disease",
+  "title": "Field photo: disease (potato)",
+  "crop": "potato",
+  "filename": "field/field_tomato_potato_disease.jpg",
+  "url": "/samples/field/field_tomato_potato_disease.jpg",
+  "decision_at_build": "DISEASE_DETECTED",
+  "source": "PlantDoc (official test split)",
+  "licence": "CC-BY-4.0",
+  "attribution": "https://github.com/pratikkayal/PlantDoc-Dataset",
+  "original_file": "test/Potato leaf early blight/early-blight-alternaria-alternata-leaf-spotting-on-potato-leaf-X91XJE.jpg"
+ },
+ {
+  "id": "field_other_crop_disease",
+  "title": "Field photo: disease (apple)",
+  "crop": "apple",
+  "filename": "field/field_other_crop_disease.jpg",
+  "url": "/samples/field/field_other_crop_disease.jpg",
+  "decision_at_build": "DISEASE_DETECTED",
+  "source": "PlantDoc (official test split)",
+  "licence": "CC-BY-4.0",
+  "attribution": "https://github.com/pratikkayal/PlantDoc-Dataset",
+  "original_file": "test/Apple Scab Leaf/052609%20Hartman%20Crabapple%20scab%20single%20leaf.JPG.jpg"
+ },
+ {
+  "id": "field_healthy",
+  "title": "Field photo: healthy leaf (apple)",
+  "crop": "apple",
+  "filename": "field/field_healthy.jpg",
+  "url": "/samples/field/field_healthy.jpg",
+  "decision_at_build": "HEALTHY",
+  "source": "PlantDoc (official test split)",
+  "licence": "CC-BY-4.0",
+  "attribution": "https://github.com/pratikkayal/PlantDoc-Dataset",
+  "original_file": "test/Apple leaf/20180511_091133-24l1vhg-e1526047988236.jpg"
+ },
+ {
+  "id": "field_uncertain",
+  "title": "Field photo: uncertain (potato)",
+  "crop": "potato",
+  "filename": "field/field_uncertain.jpg",
+  "url": "/samples/field/field_uncertain.jpg",
+  "decision_at_build": "UNCERTAIN",
+  "source": "PlantDoc (official test split)",
+  "licence": "CC-BY-4.0",
+  "attribution": "https://github.com/pratikkayal/PlantDoc-Dataset",
+  "original_file": "test/Potato leaf early blight/3023.jpg"
+ },
+ {
+  "id": "field_out_of_scope",
+  "title": "Field photo: out of scope (apple)",
+  "crop": "apple",
+  "filename": "field/field_out_of_scope.jpg",
+  "url": "/samples/field/field_out_of_scope.jpg",
+  "decision_at_build": "OUT_OF_SCOPE",
+  "source": "PlantDoc (official test split)",
+  "licence": "CC-BY-4.0",
+  "attribution": "https://github.com/pratikkayal/PlantDoc-Dataset",
+  "original_file": "test/Apple Scab Leaf/1b321015-6e33-4f18-aade-888f4383fe92.jpeg.jpg"
+ },
+ {
+  "id": "field_unseen_disease",
+  "title": "Field photo: uncertain (pepper bell)",
+  "crop": "pepper_bell",
+  "filename": "field/field_unseen_disease.jpg",
+  "url": "/samples/field/field_unseen_disease.jpg",
+  "decision_at_build": "UNCERTAIN",
+  "source": "PlantDoc (official test split)",
+  "licence": "CC-BY-4.0",
+  "attribution": "https://github.com/pratikkayal/PlantDoc-Dataset",
+  "original_file": "test/Bell_pepper leaf spot/00.jpg"
+ },
+ {
+  "id": "blurred_leaf",
+  "title": "Blurred photo (potato)",
+  "crop": "potato",
+  "filename": "field/blurred_leaf.jpg",
+  "url": "/samples/field/blurred_leaf.jpg",
+  "decision_at_build": "POOR_QUALITY",
+  "source": "PlantDoc (official test split)",
+  "licence": "CC-BY-4.0",
+  "attribution": "https://github.com/pratikkayal/PlantDoc-Dataset",
+  "original_file": "test/Potato leaf early blight/early-blight-alternaria-alternata-leaf-spotting-on-potato-leaf-X91XJE.jpg"
+ },
+ {
+  "id": "person",
+  "title": "Not a plant (no crop)",
+  "crop": "",
+  "filename": "field/person.jpg",
+  "url": "/samples/field/person.jpg",
+  "decision_at_build": "NOT_PLANT",
+  "source": "COCO val2017",
+  "licence": "Attribution-ShareAlike License",
+  "attribution": "http://farm5.staticflickr.com/4010/4690487654_90536a4a16_z.jpg",
+  "original_file": "000000001296.jpg"
+ }
 ]

@@ -1,0 +1,46 @@
+{
+ "gate_id": "plant_gate-v1",
+ "created": "2026-12-05 02:30:47",
+ "git_commit": "918c510ef8+dirty",
+ "file": "gate.joblib",
+ "kind": "logreg",
+ "clip_arch": "ViT-B/32",
+ "clip_preprocess": "clip.load default",
+ "selection": "lower FAR at FRR<=0.03 on validation leaves of EACH domain (tie: AUROC)",
+ "train_counts": {
+  "neg": 2436,
+  "leaf_lab": 1976,
+  "leaf_field": 1811,
+  "plantlike": 119
+ },
+ "val_counts": {
+  "leaf_lab": 977,
+  "neg": 923,
+  "leaf_field": 227,
+  "plantlike": 48
+ },
+ "comparison_on_gate_val": {
+  "logreg": {
+   "val_auroc_leaves_vs_neg": 0.9999847024904346,
+   "val_auroc_all_pos_vs_neg": 0.9946702826939519,
+   "val_far_at_frr0.03": 0.0,
+   "tau_at_target": 0.9239365041601812,
+   "val_frr_plantlike_at_tau": 0.9791666666666666,
+   "val_frr_lab_leaves_at_tau": 0.00511770726714432,
+   "val_frr_field_leaves_at_tau": 0.02643171806167401
+  },
+  "zeroshot": {
+   "val_auroc_leaves_vs_neg": 0.9992738182223934,
+   "val_auroc_all_pos_vs_neg": 0.9814545913969933,
+   "val_far_at_frr0.03": 0.0065005417118093175,
+   "tau_at_target": 0.7607663869857788,
+   "val_frr_plantlike_at_tau": 0.9583333333333334,
+   "val_frr_lab_leaves_at_tau": 0.015353121801432957,
+   "val_frr_field_leaves_at_tau": 0.02643171806167401
+  }
+ },
+ "logreg_C": 0.01,
+ "note": "tau_gate is chosen by select_thresholds.py and stored in the classifier run's policy.json",
+ "blocked": "no real hard negatives (artificial plants, green fabric, painted leaves); FAR on those is unmeasured",
+ "seconds": 9.2
+}

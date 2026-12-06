@@ -1,0 +1,15 @@
+# Near-duplicate settings for disease_model/data_prep/dedupe.py
+# A pair (a, b) is a near-duplicate if, for some variant v of b (orig/hflip/vflip/rot90/rot180/rot270),
+#   hamming(phash(a), phash_v(b)) <= hamming_threshold  AND  hamming(dhash(a), dhash_v(b)) <= hamming_threshold
+# Candidates come from T+1 pHash bands (pigeonhole: every pair with pHash distance <= T shares a band).
+hamming_threshold: 6
+report_pairs_up_to: 10        # pairs up to this distance are kept for the histogram and hand-check sheets
+block_by: crop                # near-duplicate search runs within a crop (COCO forms its own block)
+# Filled in after visual inspection of the contact sheets written by `dedupe.py --sheets`:
+handcheck: >-
+  2026-12-04, visual inspection of random pairs (contact sheets from `dedupe.py --sheets`).
+  Local 15-class subset (tomato/potato/pepper): dist 5-6 12/12 same leaf, 7-8 9/12, 9-10 about 2/12.
+  Full data (PlantVillage 38 classes + PlantDoc): dist 5-6 about 10/16 same leaf (all misses are plain
+  healthy soybean leaves; includes one identical stock photo in PlantDoc train and test), 7-8 about 1/16.
+  T=8 chained 526 different soybean__healthy leaves into one group, so T=6 was chosen.
+  Residual risk: some true duplicates at distance 7-8 (seen in tomato) are not grouped.

@@ -1,0 +1,61 @@
+{
+ "http": 200,
+ "body": {
+  "case_id": "16ffd5a51f914ae2baa9e62a4af09585",
+  "created_at": "2026-12-06T03:08:32+0530",
+  "decision": "NOT_PLANT",
+  "reasons": [
+   "plant_gate_below_threshold"
+  ],
+  "messages": [
+   "This does not look like a photo of a plant leaf, so no diagnosis was made.",
+   "The plant check scored this image below its threshold."
+  ],
+  "top_k": [],
+  "crop_restricted": false,
+  "gate_score": 0.01737784354935283,
+  "in_dist_score": null,
+  "quality": {
+   "passed": true,
+   "reasons": [],
+   "messages": [],
+   "metrics": {
+    "min_side": 427.0,
+    "sharpness": 495.6111191784502,
+    "brightness": 101.15237230445906,
+    "frac_dark": 0.11225328947368421,
+    "frac_bright": 0.0034036915204678363
+   }
+  },
+  "context": {
+   "stated_crop": null,
+   "growth_stage": null,
+   "symptoms": null,
+   "location": null,
+   "sample_id": "person"
+  },
+  "gradcam": null,
+  "evidence": [],
+  "retrieval": {
+   "status": "not_run",
+   "reason": "No evidence is looked up for images that are not plant leaves."
+  },
+  "assessment": null,
+  "genai": {
+   "status": "skipped",
+   "model": null,
+   "latency_ms": null,
+   "reason": "No GenAI assessment for this decision (no diagnosis was made).",
+   "cached": false
+  },
+  "model_versions": {
+   "classifier": "effb0-v3",
+   "gate": "plant_gate-v1",
+   "policy": "effb0-v3-policy-2026-12-06",
+   "preprocessing": "kv-eval-v1",
+   "index": "kb-20261206-69f95316"
+  },
+  "latency_ms": 118.1,
+  "notice": "Research prototype. The result comes from an image model with measured error rates and is not a verified diagnosis. Confirm with a local agricultural extension officer before acting."
+ }
+}

@@ -1,0 +1,29 @@
+# EfficientNet-B0 full fine-tune (master prompt §4.3). Used by disease_model/scripts/train.py.
+run_prefix: effb0-v2
+arch: efficientnet_b0
+pretrained: IMAGENET1K_V1          # torchvision weights
+head_dropout: 0.3
+seed: 42
+
+data:
+  train_split: train
+  val_split: val
+  # imbalance: WeightedRandomSampler with per-sample weight 1/sqrt(class count) (decision: sampler, not weighted CE)
+  sampler: inv_sqrt_freq
+  num_workers: 3                   # 8 exhausted Windows commit memory (ptxas/LLVM OOM) on the 16 GB laptop
+  batch_size: 64                   # fall back to 32 with --batch-size if 4 GB VRAM overflows
+
+optim:
+  head_only_epochs: 2
+  head_only_lr: 1.0e-3
+  backbone_lr: 3.0e-4
+  head_lr: 1.0e-3
+  weight_decay: 1.0e-4
+  warmup_epochs: 1                 # linear warm-up at the start of the full fine-tune, then cosine to 0
+  label_smoothing: 0.1
+  amp: true
+
+schedule:
+  max_epochs: 30                   # including the head-only epochs
+  early_stopping_metric: val_macro_f1
+  patience: 5

@@ -1,0 +1,666 @@
+{
+  "api_url": "http://127.0.0.1:8000",
+  "probes": [
+    {
+      "image": "tests\\fixtures\\images\\healthy_leaf_lab.jpg",
+      "form": {
+        "crop": "rice"
+      },
+      "http": 200,
+      "decision": "OUT_OF_SCOPE",
+      "reasons": [
+        "stated_crop_not_supported:rice"
+      ],
+      "top1": "tomato__healthy",
+      "top1_probability": 0.951258,
+      "retrieval": {
+        "status": "not_run",
+        "reason": "No evidence is looked up because no diagnosis was made."
+      },
+      "genai": {
+        "status": "skipped",
+        "model": null,
+        "latency_ms": null,
+        "reason": "No GenAI assessment for this decision (no diagnosis was made).",
+        "cached": false
+      },
+      "evidence": [],
+      "model_versions": {
+        "classifier": "effb0-v3",
+        "gate": "plant_gate-v1",
+        "policy": "effb0-v3-policy-2026-12-06",
+        "preprocessing": "kv-eval-v1",
+        "index": "kb-20261206-69f95316"
+      },
+      "latency_ms": 112.5,
+      "assessment": null,
+      "follow_up": {
+        "http": 200,
+        "question": "How do I manage this in my field?",
+        "retrieval": {
+          "status": "not_run",
+          "reason": "No evidence is looked up because no diagnosis was made."
+        },
+        "genai": {
+          "status": "skipped",
+          "model": null,
+          "latency_ms": null,
+          "reason": "No retrieved passage to ground an answer, so no GenAI text is produced.",
+          "cached": false
+        },
+        "answer": null,
+        "validation": null,
+        "evidence": []
+      }
+    },
+    {
+      "image": "tests\\fixtures\\images\\known_disease_lab.jpg",
+      "form": {
+        "crop": "tomato",
+        "symptoms": "brown spots with rings on older leaves"
+      },
+      "http": 200,
+      "decision": "UNCERTAIN",
+      "reasons": [
+        "below_selective_threshold"
+      ],
+      "top1": "tomato__early_blight",
+      "top1_probability": 0.768643,
+      "retrieval": {
+        "status": "ok",
+        "reason": null
+      },
+      "genai": {
+        "status": "skipped",
+        "model": null,
+        "latency_ms": null,
+        "reason": "GenAI is not enabled on this server (no GEMINI_API_KEY set, or switched off with KV_GENAI=false), so no GenAI text is produced. The decision and the retrieved passages are shown as they are.",
+        "cached": false
+      },
+      "evidence": [
+        {
+          "chunk_id": "niphm-ipm-tomato-0107",
+          "page": 61,
+          "section": "VIII. Description of diseases > 2) Septoria leaf spot:"
+        },
+        {
+          "chunk_id": "ufifas-pp351-tomato-target-spot-0000",
+          "page": 1,
+          "section": "Target Spot of Tomato in Florida1"
+        },
+        {
+          "chunk_id": "ufifas-pp351-tomato-target-spot-0001",
+          "page": 1,
+          "section": "Target Spot of Tomato in Florida1"
+        }
+      ],
+      "model_versions": {
+        "classifier": "effb0-v3",
+        "gate": "plant_gate-v1",
+        "policy": "effb0-v3-policy-2026-12-06",
+        "preprocessing": "kv-eval-v1",
+        "index": "kb-20261206-69f95316"
+      },
+      "latency_ms": 100.2,
+      "assessment": null,
+      "follow_up": {
+        "http": 200,
+        "question": "How do I manage this in my field?",
+        "retrieval": {
+          "status": "ok",
+          "reason": null
+        },
+        "genai": {
+          "status": "skipped",
+          "model": null,
+          "latency_ms": null,
+          "reason": "GenAI is not enabled on this server (no GEMINI_API_KEY set, or switched off with KV_GENAI=false), so no GenAI text is produced. The decision and the retrieved passages are shown as they are.",
+          "cached": false
+        },
+        "answer": null,
+        "validation": null,
+        "evidence": [
+          "ufifas-pp351-tomato-target-spot-0001",
+          "niphm-ipm-tomato-0107",
+          "ufifas-pp351-tomato-target-spot-0000"
+        ]
+      }
+    },
+    {
+      "image": "field_tomato_potato_disease",
+      "form": {
+        "sample_id": "field_tomato_potato_disease",
+        "crop": "potato"
+      },
+      "http": 200,
+      "decision": "DISEASE_DETECTED",
+      "reasons": [],
+      "top1": "potato__early_blight",
+      "top1_probability": 0.978016,
+      "retrieval": {
+        "status": "ok",
+        "reason": null
+      },
+      "genai": {
+        "status": "skipped",
+        "model": null,
+        "latency_ms": null,
+        "reason": "GenAI is not enabled on this server (no GEMINI_API_KEY set, or switched off with KV_GENAI=false), so no GenAI text is produced. The decision and the retrieved passages are shown as they are.",
+        "cached": false
+      },
+      "evidence": [
+        {
+          "chunk_id": "niphm-ipm-potato-0110",
+          "page": 54,
+          "section": "X. DESCRIPTION OF DISEASES > 4) Early blight:"
+        },
+        {
+          "chunk_id": "niphm-ipm-potato-0118",
+          "page": 59,
+          "section": "X. DESCRIPTION OF DISEASES > 1. Bacterial wilt: 3. Early blight: 4. Common scab: 2. Late blight: 5. Black leg and soft rot: 6. Pink rot:"
+        },
+        {
+          "chunk_id": "niphm-ipm-potato-0047",
+          "page": 25,
+          "section": "III. ECOLOGICAL ENGINEERING FOR PEST MANAGEMENT > Biodiversity of natural enemies observed in Ecological Engineering field at NIPHM / A. Resistant/tolerant varieties*: Name of variety Disease/pest"
+        }
+      ],
+      "model_versions": {
+        "classifier": "effb0-v3",
+        "gate": "plant_gate-v1",
+        "policy": "effb0-v3-policy-2026-12-06",
+        "preprocessing": "kv-eval-v1",
+        "index": "kb-20261206-69f95316"
+      },
+      "latency_ms": 124.1,
+      "assessment": null,
+      "follow_up": {
+        "http": 200,
+        "question": "How do I manage this in my field?",
+        "retrieval": {
+          "status": "ok",
+          "reason": null
+        },
+        "genai": {
+          "status": "skipped",
+          "model": null,
+          "latency_ms": null,
+          "reason": "GenAI is not enabled on this server (no GEMINI_API_KEY set, or switched off with KV_GENAI=false), so no GenAI text is produced. The decision and the retrieved passages are shown as they are.",
+          "cached": false
+        },
+        "answer": null,
+        "validation": null,
+        "evidence": [
+          "niphm-ipm-potato-0110",
+          "niphm-ipm-potato-0118",
+          "niphm-ipm-potato-0047"
+        ]
+      }
+    },
+    {
+      "image": "field_other_crop_disease",
+      "form": {
+        "sample_id": "field_other_crop_disease",
+        "crop": "apple"
+      },
+      "http": 200,
+      "decision": "DISEASE_DETECTED",
+      "reasons": [],
+      "top1": "apple__apple_scab",
+      "top1_probability": 0.9232,
+      "retrieval": {
+        "status": "ok",
+        "reason": null
+      },
+      "genai": {
+        "status": "skipped",
+        "model": null,
+        "latency_ms": null,
+        "reason": "GenAI is not enabled on this server (no GEMINI_API_KEY set, or switched off with KV_GENAI=false), so no GenAI text is produced. The decision and the retrieved passages are shown as they are.",
+        "cached": false
+      },
+      "evidence": [
+        {
+          "chunk_id": "niphm-ipm-apple-0123",
+          "page": 40,
+          "section": "IX. DESCRIPTION OF DISEASES > 1) Apple scab:"
+        },
+        {
+          "chunk_id": "niphm-ipm-apple-0075",
+          "page": 26,
+          "section": "IV. CROP STAGE-WISE IPM > Post-harvest Scab, other diseases / Bitter rot, Brown rot / Woolly apple aphid / Dormant stage Scab and other foliar / Black rot/Canker / White rot/Root rot / San Jose scale"
+        },
+        {
+          "chunk_id": "niphm-ipm-apple-0136",
+          "page": 46,
+          "section": "IX. DESCRIPTION OF DISEASES > 1. Scab 2. Marssonina leaf blotch 3. Black rot canker / 4. Collar rot 5. Powdery mildew 6. Brown rot"
+        }
+      ],
+      "model_versions": {
+        "classifier": "effb0-v3",
+        "gate": "plant_gate-v1",
+        "policy": "effb0-v3-policy-2026-12-06",
+        "preprocessing": "kv-eval-v1",
+        "index": "kb-20261206-69f95316"
+      },
+      "latency_ms": 107.2,
+      "assessment": null,
+      "follow_up": {
+        "http": 200,
+        "question": "How do I manage this in my field?",
+        "retrieval": {
+          "status": "ok",
+          "reason": null
+        },
+        "genai": {
+          "status": "skipped",
+          "model": null,
+          "latency_ms": null,
+          "reason": "GenAI is not enabled on this server (no GEMINI_API_KEY set, or switched off with KV_GENAI=false), so no GenAI text is produced. The decision and the retrieved passages are shown as they are.",
+          "cached": false
+        },
+        "answer": null,
+        "validation": null,
+        "evidence": [
+          "niphm-ipm-apple-0075",
+          "niphm-ipm-apple-0136",
+          "niphm-ipm-apple-0061"
+        ]
+      }
+    },
+    {
+      "image": "field_healthy",
+      "form": {
+        "sample_id": "field_healthy",
+        "crop": "apple"
+      },
+      "http": 200,
+      "decision": "HEALTHY",
+      "reasons": [],
+      "top1": "apple__healthy",
+      "top1_probability": 0.885631,
+      "retrieval": {
+        "status": "ok",
+        "reason": null
+      },
+      "genai": {
+        "status": "skipped",
+        "model": null,
+        "latency_ms": null,
+        "reason": "GenAI is not enabled on this server (no GEMINI_API_KEY set, or switched off with KV_GENAI=false), so no GenAI text is produced. The decision and the retrieved passages are shown as they are.",
+        "cached": false
+      },
+      "evidence": [
+        {
+          "chunk_id": "niphm-ipm-apple-0037",
+          "page": 15,
+          "section": "II. AGRO-ECOSYSTEM ANALYSIS (AESA) BASED INTEGRATED PEST MANAGEMENT (IPM) > Some questions that can be used during the discussion"
+        },
+        {
+          "chunk_id": "niphm-ipm-apple-0048",
+          "page": 18,
+          "section": "II. AGRO-ECOSYSTEM ANALYSIS (AESA) BASED INTEGRATED PEST MANAGEMENT (IPM) > D. Yellow/blue water pan and sticky traps / E. Light traps"
+        },
+        {
+          "chunk_id": "niphm-ipm-apple-0139",
+          "page": 48,
+          "section": "XI. DO’S AND DON’TS IN IPM > S. No. Do’s Don’ts"
+        }
+      ],
+      "model_versions": {
+        "classifier": "effb0-v3",
+        "gate": "plant_gate-v1",
+        "policy": "effb0-v3-policy-2026-12-06",
+        "preprocessing": "kv-eval-v1",
+        "index": "kb-20261206-69f95316"
+      },
+      "latency_ms": 119.5,
+      "assessment": null,
+      "follow_up": {
+        "http": 200,
+        "question": "How do I manage this in my field?",
+        "retrieval": {
+          "status": "ok",
+          "reason": null
+        },
+        "genai": {
+          "status": "skipped",
+          "model": null,
+          "latency_ms": null,
+          "reason": "GenAI is not enabled on this server (no GEMINI_API_KEY set, or switched off with KV_GENAI=false), so no GenAI text is produced. The decision and the retrieved passages are shown as they are.",
+          "cached": false
+        },
+        "answer": null,
+        "validation": null,
+        "evidence": [
+          "niphm-ipm-apple-0027",
+          "niphm-ipm-apple-0037",
+          "niphm-ipm-apple-0040"
+        ]
+      }
+    },
+    {
+      "image": "field_uncertain",
+      "form": {
+        "sample_id": "field_uncertain",
+        "crop": "potato"
+      },
+      "http": 200,
+      "decision": "UNCERTAIN",
+      "reasons": [
+        "below_selective_threshold"
+      ],
+      "top1": "potato__late_blight",
+      "top1_probability": 0.73751,
+      "retrieval": {
+        "status": "ok",
+        "reason": null
+      },
+      "genai": {
+        "status": "skipped",
+        "model": null,
+        "latency_ms": null,
+        "reason": "GenAI is not enabled on this server (no GEMINI_API_KEY set, or switched off with KV_GENAI=false), so no GenAI text is produced. The decision and the retrieved passages are shown as they are.",
+        "cached": false
+      },
+      "evidence": [
+        {
+          "chunk_id": "niphm-ipm-potato-0118",
+          "page": 59,
+          "section": "X. DESCRIPTION OF DISEASES > 1. Bacterial wilt: 3. Early blight: 4. Common scab: 2. Late blight: 5. Black leg and soft rot: 6. Pink rot:"
+        },
+        {
+          "chunk_id": "niphm-ipm-potato-0110",
+          "page": 54,
+          "section": "X. DESCRIPTION OF DISEASES > 4) Early blight:"
+        },
+        {
+          "chunk_id": "niphm-ipm-potato-0109",
+          "page": 53,
+          "section": "X. DESCRIPTION OF DISEASES > 3) Late blight:"
+        }
+      ],
+      "model_versions": {
+        "classifier": "effb0-v3",
+        "gate": "plant_gate-v1",
+        "policy": "effb0-v3-policy-2026-12-06",
+        "preprocessing": "kv-eval-v1",
+        "index": "kb-20261206-69f95316"
+      },
+      "latency_ms": 117.9,
+      "assessment": null,
+      "follow_up": {
+        "http": 200,
+        "question": "How do I manage this in my field?",
+        "retrieval": {
+          "status": "ok",
+          "reason": null
+        },
+        "genai": {
+          "status": "skipped",
+          "model": null,
+          "latency_ms": null,
+          "reason": "GenAI is not enabled on this server (no GEMINI_API_KEY set, or switched off with KV_GENAI=false), so no GenAI text is produced. The decision and the retrieved passages are shown as they are.",
+          "cached": false
+        },
+        "answer": null,
+        "validation": null,
+        "evidence": [
+          "niphm-ipm-potato-0118",
+          "niphm-ipm-potato-0110",
+          "niphm-ipm-potato-0047"
+        ]
+      }
+    },
+    {
+      "image": "field_out_of_scope",
+      "form": {
+        "sample_id": "field_out_of_scope",
+        "crop": "apple"
+      },
+      "http": 200,
+      "decision": "OUT_OF_SCOPE",
+      "reasons": [
+        "ood_energy_below_threshold"
+      ],
+      "top1": "tomato__early_blight",
+      "top1_probability": 0.185032,
+      "retrieval": {
+        "status": "not_run",
+        "reason": "No evidence is looked up because no diagnosis was made."
+      },
+      "genai": {
+        "status": "skipped",
+        "model": null,
+        "latency_ms": null,
+        "reason": "No GenAI assessment for this decision (no diagnosis was made).",
+        "cached": false
+      },
+      "evidence": [],
+      "model_versions": {
+        "classifier": "effb0-v3",
+        "gate": "plant_gate-v1",
+        "policy": "effb0-v3-policy-2026-12-06",
+        "preprocessing": "kv-eval-v1",
+        "index": "kb-20261206-69f95316"
+      },
+      "latency_ms": 104.2,
+      "assessment": null,
+      "follow_up": {
+        "http": 200,
+        "question": "How do I manage this in my field?",
+        "retrieval": {
+          "status": "not_run",
+          "reason": "No evidence is looked up because no diagnosis was made."
+        },
+        "genai": {
+          "status": "skipped",
+          "model": null,
+          "latency_ms": null,
+          "reason": "No retrieved passage to ground an answer, so no GenAI text is produced.",
+          "cached": false
+        },
+        "answer": null,
+        "validation": null,
+        "evidence": []
+      }
+    },
+    {
+      "image": "field_unseen_disease",
+      "form": {
+        "sample_id": "field_unseen_disease",
+        "crop": "pepper_bell"
+      },
+      "http": 200,
+      "decision": "UNCERTAIN",
+      "reasons": [
+        "crop_conflict"
+      ],
+      "top1": "pepper_bell__healthy",
+      "top1_probability": 0.730868,
+      "retrieval": {
+        "status": "ok",
+        "reason": null
+      },
+      "genai": {
+        "status": "skipped",
+        "model": null,
+        "latency_ms": null,
+        "reason": "GenAI is not enabled on this server (no GEMINI_API_KEY set, or switched off with KV_GENAI=false), so no GenAI text is produced. The decision and the retrieved passages are shown as they are.",
+        "cached": false
+      },
+      "evidence": [
+        {
+          "chunk_id": "niphm-ipm-chilli-capsicum-0110",
+          "page": 69,
+          "section": "IX. Description of plant Diseases: > 7. Bacterial leaf spot: Xanthomonas campestris pv. vesicatoria (Pammel) Dowson"
+        },
+        {
+          "chunk_id": "niphm-ipm-chilli-capsicum-0060",
+          "page": 35,
+          "section": "IV. Crop stage-wise IPM > Cercospora leaf spot / Bacterial leaf spot"
+        },
+        {
+          "chunk_id": "niphm-ipm-chilli-capsicum-0114",
+          "page": 74,
+          "section": "IX. Description of plant Diseases: > 4. Powdery mildew: Leveillula taurica (Lév.) G. Arnaud / 5. Cercospora leaf spot: Cercospora capsici Heald & F.A. Wolf 6. Bacterial leaf spot: Xanthomonas campestris pv. vesicatoria(Pammel) Dowson / 7. Alternaria leaf spot: Alternaria solani Ell. Mart 8. Fusarium"
+        }
+      ],
+      "model_versions": {
+        "classifier": "effb0-v3",
+        "gate": "plant_gate-v1",
+        "policy": "effb0-v3-policy-2026-12-06",
+        "preprocessing": "kv-eval-v1",
+        "index": "kb-20261206-69f95316"
+      },
+      "latency_ms": 97.3,
+      "assessment": null,
+      "follow_up": {
+        "http": 200,
+        "question": "How do I manage this in my field?",
+        "retrieval": {
+          "status": "ok",
+          "reason": null
+        },
+        "genai": {
+          "status": "skipped",
+          "model": null,
+          "latency_ms": null,
+          "reason": "GenAI is not enabled on this server (no GEMINI_API_KEY set, or switched off with KV_GENAI=false), so no GenAI text is produced. The decision and the retrieved passages are shown as they are.",
+          "cached": false
+        },
+        "answer": null,
+        "validation": null,
+        "evidence": [
+          "niphm-ipm-chilli-capsicum-0060",
+          "niphm-ipm-chilli-capsicum-0110",
+          "niphm-ipm-chilli-capsicum-0009"
+        ]
+      }
+    },
+    {
+      "image": "blurred_leaf",
+      "form": {
+        "sample_id": "blurred_leaf",
+        "crop": "potato"
+      },
+      "http": 200,
+      "decision": "POOR_QUALITY",
+      "reasons": [
+        "blurry"
+      ],
+      "top1": null,
+      "top1_probability": null,
+      "retrieval": {
+        "status": "not_run",
+        "reason": "No evidence is looked up until a usable photo is provided."
+      },
+      "genai": {
+        "status": "skipped",
+        "model": null,
+        "latency_ms": null,
+        "reason": "No GenAI assessment for this decision (no diagnosis was made).",
+        "cached": false
+      },
+      "evidence": [],
+      "model_versions": {
+        "classifier": "effb0-v3",
+        "gate": "plant_gate-v1",
+        "policy": "effb0-v3-policy-2026-12-06",
+        "preprocessing": "kv-eval-v1",
+        "index": "kb-20261206-69f95316"
+      },
+      "latency_ms": 7.8,
+      "assessment": null,
+      "follow_up": {
+        "http": 200,
+        "question": "How do I manage this in my field?",
+        "retrieval": {
+          "status": "not_run",
+          "reason": "No evidence is looked up until a usable photo is provided."
+        },
+        "genai": {
+          "status": "skipped",
+          "model": null,
+          "latency_ms": null,
+          "reason": "No retrieved passage to ground an answer, so no GenAI text is produced.",
+          "cached": false
+        },
+        "answer": null,
+        "validation": null,
+        "evidence": []
+      }
+    },
+    {
+      "image": "person",
+      "form": {
+        "sample_id": "person"
+      },
+      "http": 200,
+      "decision": "NOT_PLANT",
+      "reasons": [
+        "plant_gate_below_threshold"
+      ],
+      "top1": null,
+      "top1_probability": null,
+      "retrieval": {
+        "status": "not_run",
+        "reason": "No evidence is looked up for images that are not plant leaves."
+      },
+      "genai": {
+        "status": "skipped",
+        "model": null,
+        "latency_ms": null,
+        "reason": "No GenAI assessment for this decision (no diagnosis was made).",
+        "cached": false
+      },
+      "evidence": [],
+      "model_versions": {
+        "classifier": "effb0-v3",
+        "gate": "plant_gate-v1",
+        "policy": "effb0-v3-policy-2026-12-06",
+        "preprocessing": "kv-eval-v1",
+        "index": "kb-20261206-69f95316"
+      },
+      "latency_ms": 72.6,
+      "assessment": null,
+      "follow_up": {
+        "http": 200,
+        "question": "How do I manage this in my field?",
+        "retrieval": {
+          "status": "not_run",
+          "reason": "No evidence is looked up for images that are not plant leaves."
+        },
+        "genai": {
+          "status": "skipped",
+          "model": null,
+          "latency_ms": null,
+          "reason": "No retrieved passage to ground an answer, so no GenAI text is produced.",
+          "cached": false
+        },
+        "answer": null,
+        "validation": null,
+        "evidence": []
+      }
+    }
+  ],
+  "health": {
+    "http": 200,
+    "status": "ok",
+    "errors": [],
+    "model_versions": {
+      "classifier": "effb0-v3",
+      "gate": "plant_gate-v1",
+      "policy": "effb0-v3-policy-2026-12-06",
+      "preprocessing": "kv-eval-v1",
+      "index": "kb-20261206-69f95316"
+    },
+    "device": "cpu",
+    "genai_key_present": true,
+    "genai_model": null,
+    "genai_fallback_models": [],
+    "case_store": true,
+    "knowledge_base": true,
+    "uptime_s": 15.9
+  }
+}

@@ -1,0 +1,112 @@
+{
+ "http": 200,
+ "body": {
+  "case_id": "50dd956f9be2450d99028cf560575acb",
+  "created_at": "2026-12-06T03:08:31+0530",
+  "decision": "DISEASE_DETECTED",
+  "reasons": [],
+  "messages": [
+   "The model's most likely class is a disease."
+  ],
+  "top_k": [
+   {
+    "label": "potato__early_blight",
+    "crop": "potato",
+    "condition": "early_blight",
+    "display_name": "Potato: Early blight",
+    "probability": 0.978016
+   },
+   {
+    "label": "tomato__early_blight",
+    "crop": "tomato",
+    "condition": "early_blight",
+    "display_name": "Tomato: Early blight",
+    "probability": 0.003716
+   },
+   {
+    "label": "potato__late_blight",
+    "crop": "potato",
+    "condition": "late_blight",
+    "display_name": "Potato: Late blight",
+    "probability": 0.002332
+   }
+  ],
+  "crop_restricted": false,
+  "gate_score": 0.999741126737779,
+  "in_dist_score": 8.221013013169937,
+  "quality": {
+   "passed": true,
+   "reasons": [],
+   "messages": [],
+   "metrics": {
+    "min_side": 944.0,
+    "sharpness": 532.4021073576022,
+    "brightness": 72.54248460672669,
+    "frac_dark": 0.4815363479872881,
+    "frac_bright": 0.0011586334745762711
+   }
+  },
+  "context": {
+   "stated_crop": "potato",
+   "growth_stage": null,
+   "symptoms": null,
+   "location": null,
+   "sample_id": "field_tomato_potato_disease"
+  },
+  "gradcam": {
+   "label": "potato__early_blight",
+   "image_png_base64": "",
+   "note": "Grad-CAM for the top class, drawn on the 224 x 224 centre crop the model saw. It shows where the model looked, not where the disease is confirmed."
+  },
+  "evidence": [
+   {
+    "chunk_id": "niphm-ipm-potato-0110",
+    "title": "AESA based IPM Package: Potato",
+    "publisher": "National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage (DPPQS), Ministry of Agriculture, Government of India",
+    "url": "https://niphm.gov.in/IPMPackages/Potato.pdf",
+    "page": 54,
+    "section": "X. DESCRIPTION OF DISEASES > 4) Early blight:",
+    "text": "4) Early blight:\nDisease symptoms:\n•\nThis is a common disease of potato occurring on the foliage at any stage of the growth and causes\ncharacteristic leaf spots and blight.\n•\nNormally the disease symptoms become apparent during tuber bulking stage and develop leading to\nthe harvest.\n•\nThe early blight is first observed on the plants as small, black lesions mostly on the older foliage.\n•\nSpots enlarge, and by the time they are one-fourth inch in diameter or larger, concentric rings in a bull's\neye pattern can be seen in the center of the diseased area.\n•\nTissue surrounding the spots may turn yellow. If high temperature and humidity occur at this time, much\nof the foliage is killed.\n•\nLesions on the stems are similar to those on leaves, sometimes girdling the plant if they occur near the\nsoil line.\nLeaves showing disease symptoms Tuber showing disease symptoms\nSurvival and spread:\n•\nPrimary: The pathogen overwinters in infected plant debris in or on the soil where it can survive at least\none and perhaps several years. It can also be seed borne.\n•\nSecondary: The spores are transported by water, wind, insects, other animals including man, and\nmachinery.\nFavourable conditions:\n•\nWarm, rainy and wet weather\n*For management refer to page number 17\nLeaves showing disease\nsymptoms\nTubers showing disease symptoms"
+   },
+   {
+    "chunk_id": "niphm-ipm-potato-0118",
+    "title": "AESA based IPM Package: Potato",
+    "publisher": "National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage (DPPQS), Ministry of Agriculture, Government of India",
+    "url": "https://niphm.gov.in/IPMPackages/Potato.pdf",
+    "page": 59,
+    "section": "X. DESCRIPTION OF DISEASES > 1. Bacterial wilt: 3. Early blight: 4. Common scab: 2. Late blight: 5. Black leg and soft rot: 6. Pink rot:",
+    "text": "1. Bacterial wilt:\n3. Early blight:\n4. Common scab:\n2. Late blight:\n5. Black leg and soft rot:\n6. Pink rot:"
+   },
+   {
+    "chunk_id": "niphm-ipm-potato-0047",
+    "title": "AESA based IPM Package: Potato",
+    "publisher": "National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage (DPPQS), Ministry of Agriculture, Government of India",
+    "url": "https://niphm.gov.in/IPMPackages/Potato.pdf",
+    "page": 25,
+    "section": "III. ECOLOGICAL ENGINEERING FOR PEST MANAGEMENT > Biodiversity of natural enemies observed in Ecological Engineering field at NIPHM / A. Resistant/tolerant varieties*: Name of variety Disease/pest",
+    "text": "Biodiversity of natural enemies observed in Ecological Engineering field at NIPHM\nBiodiversity of natural enemies: Spiders\nA. Resistant/tolerant varieties*:\nName of variety\nDisease/pest\nKufrianand\nModerate resistant to late blight. Immune to wart disease.\nTolerant to hopper burn.\nKufriarun\nKufrihimalina\nModerate resistant to late blight.\nKufriBadshah\nResistant to PVX, early and late blight\nKufrianand\nImmune to wart disease; Tolerant to Gemini virus.\nKufrichamatkar\nImmune to wart disease; Resistant to early blight and charcoal rot.\nKufrichipsona- 1\nResistant to late blight.\nKufrichipsona- 2\nKufrifrysona\nResistant to late blight; Immune to wart disease.\nKufrichipsona- 3\nResistant to late blight.\nKufrichipsona- 4\nField resistant to late blight.\nKufrifrysona\nField resistant to late blight; Immune to wart disease.\nKufrigaurav\nModerate resistant to late blight; High tolerance to nutrient stress.\nKufrigarima\nModerate resistant to late blight.\nKufrigirdhari\nHighly resistant to late blight.\nKufrigiriraj\nKufrihimsona\nKufrijawahar\nModerate resistant to late blight;\nImmune to wart disease.\nKufrijeevan\nModerately resistant to early and late blight\nKufrijyoti\nKufrikanchan\nKufrikashigaro\nModerately resistant to early and late blight; Immune to wart disease.\nKufrikhyati\nField resistant to early and late blight.\nKufrikuber\nResistance to PLRV.\nKufrikumar\nImmune to wart disease; Moderate resistant to late blight and charcoal rot.\nKufrikundan\nModerate resistant to late blight and resistance charcoal rot."
+   }
+  ],
+  "retrieval": {
+   "status": "ok",
+   "reason": null
+  },
+  "assessment": null,
+  "genai": {
+   "status": "skipped",
+   "model": null,
+   "latency_ms": null,
+   "reason": "GenAI is not enabled on this server (no GEMINI_API_KEY set, or switched off with KV_GENAI=false), so no GenAI text is produced. The decision and the retrieved passages are shown as they are.",
+   "cached": false
+  },
+  "model_versions": {
+   "classifier": "effb0-v3",
+   "gate": "plant_gate-v1",
+   "policy": "effb0-v3-policy-2026-12-06",
+   "preprocessing": "kv-eval-v1",
+   "index": "kb-20261206-69f95316"
+  },
+  "latency_ms": 176.7,
+  "notice": "Research prototype. The result comes from an image model with measured error rates and is not a verified diagnosis. Confirm with a local agricultural extension officer before acting."
+ }
+}

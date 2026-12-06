@@ -1,0 +1,121 @@
+{
+  "run_id": "smoke-cpu-p10",
+  "created": "2026-12-06 01:33:06",
+  "git_commit": "918c510ef8+dirty",
+  "arch": "efficientnet_b0",
+  "head": {
+    "type": "Sequential(Dropout, Linear)",
+    "dropout": 0.3,
+    "in_features": 1280
+  },
+  "classes": [
+    "apple__apple_scab",
+    "apple__black_rot"
+  ],
+  "canonical_classes": [
+    "apple__apple_scab",
+    "apple__black_rot"
+  ],
+  "held_out_classes": [],
+  "weights": {
+    "path": "disease_model/models/registry/smoke-cpu-p10/model.pth",
+    "sha256": "64b971fd152405f172555835cc7e8064e34a3d9b811412d6ae56afe5752138aa"
+  },
+  "preprocessing": {
+    "name": "kv-eval-v1",
+    "steps": [
+      {
+        "op": "Resize",
+        "size": 256,
+        "interpolation": "bilinear"
+      },
+      {
+        "op": "CenterCrop",
+        "size": 224
+      },
+      {
+        "op": "ToTensor"
+      },
+      {
+        "op": "Normalize",
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      }
+    ],
+    "input": "PIL RGB image after ImageOps.exif_transpose"
+  },
+  "train_augmentation": [
+    "RandomResizedCrop",
+    "RandomHorizontalFlip",
+    "RandomVerticalFlip",
+    "RandomRotation",
+    "ColorJitter",
+    "RandomGrayscale",
+    "RandomApply",
+    "ToTensor",
+    "Normalize"
+  ],
+  "augment_variant": "v2",
+  "sampler_field_fraction": null,
+  "selection_metric": "val_macro_f1",
+  "config": {
+    "run_prefix": "effb0-v2",
+    "arch": "efficientnet_b0",
+    "pretrained": "IMAGENET1K_V1",
+    "head_dropout": 0.3,
+    "seed": 42,
+    "data": {
+      "train_split": "train",
+      "val_split": "val",
+      "sampler": "inv_sqrt_freq",
+      "num_workers": 0,
+      "batch_size": 8
+    },
+    "optim": {
+      "head_only_epochs": 0,
+      "head_only_lr": 0.001,
+      "backbone_lr": 0.0003,
+      "head_lr": 0.001,
+      "weight_decay": 0.0001,
+      "warmup_epochs": 1,
+      "label_smoothing": 0.1,
+      "amp": true
+    },
+    "schedule": {
+      "max_epochs": 1,
+      "early_stopping_metric": "val_macro_f1",
+      "patience": 5
+    }
+  },
+  "config_file": "disease_model\\configs\\train_effb0.yaml",
+  "data": {
+    "train_rows": 50,
+    "val_rows": 50,
+    "split_manifest_sha256": "b63d6e691871d79c3997253af8d14f1c2bf6f4598a7e23d70fb8f523f151253f",
+    "smoke_subset": true
+  },
+  "training": {
+    "epochs_run": 1,
+    "best_epoch": 0,
+    "best_selection_score": 0.5941558441558441,
+    "best_val_macro_f1": 0.5941558441558441,
+    "stopped_by_max_steps": false,
+    "wall_seconds": 10.8
+  },
+  "environment": {
+    "python": "3.11.6",
+    "torch": "2.13.0+cpu",
+    "cuda": null,
+    "device": "cpu",
+    "gpu": null,
+    "os": "Windows-10-10.0.26300-SP0"
+  }
+}

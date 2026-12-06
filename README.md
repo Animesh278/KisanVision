@@ -1,279 +1,252 @@
-<div align="center">
+# KisanVision Crop Doctor
 
-  <h1>🌾 KisanVision AI</h1>
-  <h3>GenAI-Powered Crop Doctor: Multimodal Vision Diagnostics with Grounded Extension RAG</h3>
-  <p>An evidence-grounded agricultural decision-support platform combining 52-class PyTorch Computer Vision classification, FAISS vector retrieval of authoritative extension literature, and Google Gemini 3.8 Flash structured clinical reasoning.</p>
+**Research prototype. Not production-ready and not a substitute for an agronomist.**
 
-  <br/>
+You upload a photo of one leaf, with an optional crop name, growth stage, symptoms and location. KisanVision then:
 
-  <!-- Tech Stack Badges -->
-  <p>
-    <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-    <img src="https://img.shields.io/badge/PyTorch-2.13-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch" />
-    <img src="https://img.shields.io/badge/FAISS-Vector_RAG-00599C?style=for-the-badge&logo=meta&logoColor=white" alt="FAISS" />
-    <img src="https://img.shields.io/badge/Gemini_3.8_Flash-GenAI-1A73E8?style=for-the-badge&logo=google&logoColor=white" alt="Gemini AI" />
-    <img src="https://img.shields.io/badge/FastAPI-0.115-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
-    <img src="https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" />
-    <img src="https://img.shields.io/badge/TailwindCSS-3.4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind" />
-  </p>
+1. checks whether the photo is usable and shows a leaf;
+2. classifies it with an image model trained for that job (EfficientNet-B0, 38 classes over 14 crops);
+3. decides whether the model is sure enough to answer;
+4. finds passages about that disease in extension documents (13 NIPHM AESA-based IPM packages from India, plus 9 US
+   university and CABI fact sheets for 7 diseases and blueberry that NIPHM does not cover);
+5. optionally asks Gemini to explain the decision using only those passages;
+6. when the model gives no answer (`UNCERTAIN`, `OUT_OF_SCOPE`, `NOT_PLANT`), shows the model's closest class as a
+   labelled best guess and asks Gemini to look at the photo itself as an **AI second opinion**. The second opinion
+   can name any crop or disease, carries no chemicals or doses, and has no measured accuracy.
 
-  <!-- Status Badges -->
-  <p>
-    <img src="https://img.shields.io/badge/Branch-main-emerald?style=flat-square" alt="Branch" />
-    <img src="https://img.shields.io/badge/Tests-8%2F8%20Passed-brightgreen?style=flat-square" alt="Tests" />
-    <img src="https://img.shields.io/badge/Build-Passing-brightgreen?style=flat-square" alt="Build" />
-    <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License" />
-  </p>
+The server checks Gemini's text before it is shown. Every statement must cite a passage retrieved for this request. A chemical name or dose must appear in the cited passage, or the statement or dose is removed. Gemini never makes or changes the trained model's decision; its second opinion is shown beside it and labelled as Gemini's. The app works without Gemini; it then says so and shows the decision and passages only.
 
-</div>
+Every response carries one of seven decisions:
 
----
+| decision | meaning |
+|---|---|
+| `INVALID_FILE` | not a readable image |
+| `POOR_QUALITY` | too small, blurred, too dark or too bright |
+| `NOT_PLANT` | the plant gate does not see a leaf close-up |
+| `OUT_OF_SCOPE` | unlike the training data, or a crop the model does not cover |
+| `UNCERTAIN` | below the selection threshold, or the stated crop conflicts with the image |
+| `HEALTHY` | classified as a healthy leaf |
+| `DISEASE_DETECTED` | classified as a supported disease |
 
-## 📖 Table of Contents
-- [Project Overview](#-project-overview)
-- [System Architecture (3-Layer RAG Design)](#-system-architecture)
-- [Why RAG Matters in Agricultural AI](#-why-rag-matters-in-agricultural-ai)
-- [Key Features](#-key-features)
-- [Project Structure](#-project-structure)
-- [Installation & Setup](#-installation--setup)
-- [Knowledge Base Ingestion](#-knowledge-base-ingestion)
-- [Running the Test Suite](#-running-the-test-suite)
-- [Running the Application](#-running-the-application)
-- [Presentation & Demo Guide](#-presentation--demo-guide)
-- [Ethical Safety & Honest Limitations](#-ethical-safety--honest-limitations)
-- [License](#-license)
+Each response also carries the version of every model, the decision policy and the knowledge base it used.
 
----
+## The app
 
-## 🌐 Project Overview
+The web app has two pages: **Home** and **Crop Doctor**.
 
-**KisanVision AI** is an enterprise-grade agricultural decision-support application built for final-year major engineering capstone presentation.
+On the Crop Doctor page you upload a leaf photo (or pick a sample) and optionally type the crop. Growth stage,
+location and symptoms are behind "Add more details". The result shows, in this order:
 
-### The Problem
-Smallholder farmers lack affordable, timely access to certified plant pathologists. When foliar diseases strike (e.g., Early Blight in tomatoes or Late Blight in potatoes), farmers face catastrophic crop loss within days. Meanwhile, generic LLM chatbots hallucinate arbitrary chemical dosages, confuse look-alike fungal spots, and have no connection to local agricultural extension standards.
+1. the decision, with the model's answer, or for an unsure photo its **best guess** labelled as low confidence;
+2. the **AI second opinion** (Gemini looking at the photo) when the trained model gave no answer;
+3. advice from the extension guides (what to do now, prevention, what to watch) with numbered sources and a safety
+   note; for an unsure photo that has a second opinion, this advice starts collapsed, because it is about the
+   model's candidates, which the photo may not show;
+4. **Technical details** (collapsed): raw probabilities and scores, measured accuracy, how many AI statements were
+   kept after checking, model versions, and what the tool cannot do;
+5. follow-up questions about the case.
 
-### The KisanVision Solution
-KisanVision decouples **Perception** from **Reasoning**:
-1. **Perception**: A dedicated PyTorch deep learning vision model classifies leaf pathology into 52 classes and generates Grad-CAM attention heatmaps.
-2. **Retrieval (RAG)**: A FAISS vector database retrieves exact matching treatment protocols from peer-reviewed agricultural extension manuals (ICAR & USDA IPM guides).
-3. **Reasoning**: Google Gemini 3.8 Flash reasons over the prediction and retrieved evidence, producing a strictly validated Pydantic clinical action plan with traceable source citations and multi-turn follow-up memory.
+The interface is in English and Hindi.
 
----
+## Results
 
-## 🏛️ System Architecture
+The table below is generated from the report files by `execution/generate_evaluation.py`; do not edit it by hand. The full numbers, with the commands that produced them, are in [docs/EVALUATION.md](docs/EVALUATION.md).
 
-```
-[ Leaf Photograph ] + [ Optional Field Context: Crop, Growth Stage, Symptoms, Location ]
-        │
-        ▼
-┌────────────────────────────────────────────────────────┐
-│ 1. PERCEPTION LAYER (PyTorch CNN Backbone)             │
-│    • 52 Foliar Disease Classes (Softmax Probabilities) │
-│    • Tested Benchmark: 98.66% Confidence on Tomato EB  │
-│    • Grad-CAM Spatial Lesion Attention Heatmap         │
-└───────────────────────┬────────────────────────────────┘
-                        │ Pathogen Label + Real Confidence
-                        ▼
-┌────────────────────────────────────────────────────────┐
-│ 2. RETRIEVAL LAYER (FAISS Dense Vector RAG)           │
-│    • Curated Extension Guides (ICAR & USDA Manuals)    │
-│    • 3072-Dim Embeddings (gemini-embedding-001)       │
-│    • Cosine Similarity Search (IndexFlatIP)            │
-│    • Deterministic TF-IDF Fallback for Offline Safety │
-└───────────────────────┬────────────────────────────────┘
-                        │ Top-3 Evidence Passages + Citations
-                        ▼
-┌────────────────────────────────────────────────────────┐
-│ 3. REASONING & PRESENTATION LAYER                      │
-│    • Gemini 3.8 Flash (Low Temperature: 0.2)          │
-│    • Pydantic Schema: GroundedClinicalAssessment      │
-│    • Prioritized Actions: Cultural > Bio > Chemical   │
-│    • Multi-Turn Case-Preserving Follow-Up Assistant   │
-│    • React 19 Botanical Laboratory Dashboard           │
-└────────────────────────────────────────────────────────┘
-```
+<!-- results:start (generated by execution/generate_evaluation.py) -->
 
----
+| measure | baseline-v1 | effb0-v2 | effb0-v3 (served) |
+|---|---|---|---|
+| accuracy, lab test (n 5431) | 0.993 | 0.997 | 0.994 |
+| macro F1, lab test | 0.990 | 0.995 | 0.990 |
+| accuracy, field test (n 227) | 0.154 | 0.617 | 0.705 |
+| macro F1, field test | 0.102 | 0.620 | 0.697 |
+| lab test: answered / accuracy on answered (with abstention) | – | 0.950 / 0.999 | 0.884 / 0.999 |
+| field test: answered / accuracy on answered (with abstention) | – | 0.313 / 0.845 | 0.414 / 0.894 |
+| non-plant photos rejected as NOT_PLANT | – | 0.936 | 0.963 |
+| unseen diseases / pests on supported crops wrongly answered (unseen_test) | – | 0.069 | 0.200 |
+| retrieval Recall@3 / Hit@3 (TEST queries, served method, kb-20261206-69f95316) | – | – | 0.641 / 0.931 |
+| GenAI citation validity (live runs, 98 items) | – | – | 0.980 |
+| end-to-end cases matching the expected decision | – | 6 / 12 | 8 / 12 |
 
-## 🔬 Why RAG Matters in Agricultural AI
+baseline-v1 is the pre-rebuild model. Its training data included PlantVillage, so its lab-test figures are optimistic (overlap of unknown size). The effb0 splits are de-duplicated, but the same leaf photographed twice can still be in train and lab test (DATASET_CARD §4); the field test is clean for all. effb0-v3 is served; effb0-v2 is kept for comparison. All values from `docs/EVALUATION.md` (generated from `disease_model/reports/` and `reports/`).
 
-| Vector | Unassisted LLM Chatbot | KisanVision AI (Grounded RAG) |
-| :--- | :--- | :--- |
-| **Visual Diagnosis** | Uncalibrated multimodal guessing | Dedicated PyTorch CNN (52 foliar disease classes) |
-| **Evidence Grounding** | Unverifiable probabilistic hallucinations | Vector retrieval from published extension guides |
-| **Traceability** | None (cannot cite official documents) | Explicit Document ID (`EXT-SOL-2024-TOM`) & section citations |
-| **Dosage Safety** | Hallucinates dangerous chemical concentrations | Cultural pruning & irrigation adjustment prioritized first |
-| **Output Integrity** | Variable unstructured text | Pydantic JSON schema strictly enforced |
+<!-- results:end -->
 
----
+What these numbers mean for a user:
 
-## ✨ Key Features
+- **Lab photos** (PlantVillage style: one leaf on a plain background) are a much easier case than field photos.
+- **Field photos are hard.** On the locked field test set, the model answers only part of the time, and it is wrong more often when it does.
+- **Look-alike diseases.** A disease the model has never seen can be confidently reported as a similar known one. One such case is in the open-set experiment in EVALUATION.md.
+- **Unseen problems.** On a locked set of real photos of diseases and pests outside the 38 classes (EVALUATION §6b), the served model wrongly gives an answer for 0.200 of them. Most of those are greenhouse tomato leaves with whitefly or leaf-miner damage called healthy. The previous model, effb0-v2, did this less often (0.069), but it is weaker on field photos. effb0-v3 was chosen for its field-photo results, and this cost is stated here rather than hidden.
 
-1. **Focused Product Experience (Crop Doctor)**:
-   - Unified diagnostic workflow replacing fragmented chatbots and duplicate pages.
-   - Clean navigation: **Field Overview | Crop Doctor | RAG Architecture | Research & About**.
-2. **One-Click Demonstration Presets & Grad-CAM Overlays**:
-   - 4 preloaded test cases (`Tomato Early Blight`, `Potato Late Blight`, `Tomato Bacterial Spot`, `Healthy Tomato Foliage`) for zero-risk live presentations.
-   - Interactive Grad-CAM spatial lesion attention heatmap overlay toggle on analyzed leaf specimens.
-3. **Transparent "How This Was Generated" Panel**:
-   - Live presentation drawer exposing model logits, top-5 distributions, retrieved text chunks, and Pydantic JSON.
-4. **Context-Aware Follow-Up Assistant & Multilingual UI**:
-   - Multi-turn conversation preserving diagnosed case history, allowing farmers to ask about chemical timing, weather impacts, or composting.
-   - Built-in language switcher (`EN`, `HI`, `MR`) powered by `i18next`.
-5. **Botanical Laboratory Design System**:
-   - Editorial `Newsreader` serif display headings paired with `Plus Jakarta Sans` UI copy and `JetBrains Mono` clinical labels on warm botanical paper (`#FBF9F4`) and deep botanical greens (`#0B1710` / `#13281B`).
+## Documentation
 
----
+| document | contents |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | components, request flow, decision order, what Gemini can and cannot change |
+| [docs/EVALUATION.md](docs/EVALUATION.md) | all measured results, generated from report files |
+| [docs/MODEL_CARD.md](docs/MODEL_CARD.md) | the served classifier, plant gate and policy (generated) |
+| [docs/DATASET_CARD.md](docs/DATASET_CARD.md) | datasets, licences, taxonomy, de-duplication, splits, reproduction commands |
+| [docs/KNOWLEDGE_BASE.md](docs/KNOWLEDGE_BASE.md) | sources, chunking, retrieval, label mapping, coverage gaps |
+| [docs/DEMO.md](docs/DEMO.md) | demo script, including the cases the system refuses |
+| [docs/CHANGELOG_REBUILD.md](docs/CHANGELOG_REBUILD.md) | every rebuild phase: commands run, outputs, decisions, what is blocked |
+| [documentation/WORKING_OF_THE_PROJECT.md](documentation/WORKING_OF_THE_PROJECT.md) | the working of the project in prose, for a report |
 
-## 📁 Project Structure
+## Project layout
 
-```
-Kisan Vision/
-├── ai_api/
-│   ├── api.py                    # Consolidated FastAPI backend
-│   └── .env                      # API keys & secrets (gitignored)
-├── smart_system/
-│   ├── disease_engine.py         # PyTorch disease model inference engine
-│   ├── rag/
-│   │   ├── documents/            # Extension manuals (Tomato, Potato, Cereals, IPM)
-│   │   ├── ingest.py             # Knowledge chunking & FAISS index builder
-│   │   ├── retriever.py          # Dense vector search & TF-IDF fallback
-│   │   ├── advisor.py            # Gemini 3.8 Flash grounded clinical reasoning
-│   │   └── index/                # FAISS vector index & metadata JSON
-│   ├── crop_engine.py            # Crop recommendation engine
-│   └── yield_engine.py           # Historical yield prediction engine
-├── disease_model/
-│   ├── models/                   # disease_model.pth & class_names.json
-│   └── data/PlantVillage/        # Evaluation & test leaf datasets
-├── crop_model/                   # Crop recommendation model artifacts
-├── yield_model/                  # Historical yield prediction model artifacts
-├── frontend/
-│   ├── src/
-│   │   ├── components/           # Navbar, Footer, LanguageSwitcher
-│   │   ├── pages/                # Home, CropDoctor, HowItWorks, About
-│   │   ├── App.js                # Clean 4-page router
-│   │   └── index.css             # Botanical laboratory design system & typography
-│   ├── tailwind.config.js        # Custom botanical, paper & rust color tokens
-│   └── public/
-│       ├── hero_botanical.jpg    # Botanical hero imagery
-│       └── samples/              # Demonstration preset leaf images
-├── samples/                      # Root copies of verified sample images
-├── tests/
-│   └── test_crop_doctor_rag.py   # 8-point automated test suite
-├── docs/
-│   ├── DEMO.md                   # 5-7 minute presentation script & examiner Q&A
-│   └── PRESENTATION_OUTLINE.md   # Slide-by-slide defense deck outline
-├── directives/                   # SOPs for workspace automation
-├── execution/                    # Deterministic automation scripts
-├── start_servers.bat             # 1-click Windows launcher (Backend + Frontend)
-├── requirements.txt              # Backend dependencies
-└── README.md                     # Project documentation
-```
+| folder | contents |
+|---|---|
+| `ai_api/` | FastAPI backend: routes, schemas, settings |
+| `smart_system/vision/` | photo checks, plant gate, classifier, decision policy, Grad-CAM |
+| `smart_system/rag/` | knowledge base build and search, Gemini client, answer checks, AI second opinion |
+| `disease_model/` | data preparation, training, calibration, thresholds, evaluation; model registry and reports |
+| `frontend/` | React app (Home and Crop Doctor) |
+| `samples/` | demo photos with their sources and licences |
+| `tests/` | unit, integration, data and end-to-end tests |
+| `execution/` | helper scripts: health check, API probe, sample builder, docs generator, browser check |
+| `directives/` | how-to notes for running and checking the services |
+| `docs/`, `documentation/` | the documents listed above |
+| `reports/` | end-to-end and demo run reports |
 
----
+## Setup
 
-## 🚀 Installation & Setup
+These are the versions used on the development machine:
 
-### Prerequisites
-- Python 3.10+ (Python 3.11 recommended)
-- Node.js v18+ and npm
-- Google Gemini API Key
+| tool | version |
+|---|---|
+| Python | 3.11.6 |
+| torch (CPU, serving) | 2.13.0 |
+| Node | v24.14.0 |
 
-### 1. Backend Setup
-```bash
-# Activate virtual environment
-.\venv\Scripts\activate
+Other versions were not tested.
 
-# Install dependencies
-pip install -r requirements.txt
-
-# Configure environment variables
-# Copy .env.example to .env in workspace root and ai_api/.env
-cp .env.example .env
-cp .env.example ai_api/.env
-# Add your GEMINI_API_KEY inside .env
-```
-
-### 2. Frontend Setup
-```bash
-cd frontend
-npm install
-```
-
----
-
-## 📚 Knowledge Base Ingestion
-
-To compile the extension literature and generate the dense FAISS vector index:
-```bash
-python smart_system/rag/ingest.py
-```
-Outputs generated:
-- `smart_system/rag/index/rag_chunks.json` (28 semantic chunks with metadata)
-- `smart_system/rag/index/rag_dense.faiss` (3072-dim FAISS IndexFlatIP)
-- `smart_system/rag/index/rag_tfidf.pkl` (Deterministic offline fallback index)
-
----
-
-## 🧪 Running the Test Suite
-
-Run the 8-point automated test suite:
-```bash
-python -m unittest tests/test_crop_doctor_rag.py -v
-```
-**Test Coverage:**
-- `test_01_disease_inference_integration`: PyTorch model inference & class names verification.
-- `test_02_rag_knowledge_base_integrity`: Extension chunk metadata completeness.
-- `test_03_rag_retrieval_and_source_metadata`: FAISS retrieval and citation generation.
-- `test_04_pydantic_schema_validation`: Strict schema enforcement.
-- `test_05_offline_fallback_and_uncertainty_guard`: Deterministic advice fallback and low-confidence handling.
-- `test_06_crop_doctor_samples_endpoint`: Sample preset catalog availability.
-- `test_07_crop_doctor_analyze_endpoint`: Full end-to-end diagnostic pipeline.
-- `test_08_crop_doctor_follow_up_endpoint`: Multi-turn conversational consultation.
-
----
-
-## 💻 Running the Application
-
-### Option 1: 1-Click Windows Launcher
-Double-click `start_servers.bat` or run it from the repository root:
 ```bat
-start_servers.bat
+python -m venv venv
+venv\Scripts\python.exe -m pip install -r requirements.txt
+venv\Scripts\python.exe -m pip install -r requirements-dev.txt     & rem tests only
+copy .env.example .env                                              & rem then edit .env
+cd frontend && npm install
 ```
-This automatically verifies `.\venv\` and `frontend\node_modules`, then opens both the FastAPI backend (`http://127.0.0.1:8000`) and React frontend (`http://localhost:3000`) in separate terminal windows.
 
-### Option 2: Manual Launch
+`requirements.txt` installs OpenAI CLIP from GitHub, which the plant gate needs. The CLIP ViT-B/32 weights and the `intfloat/multilingual-e5-small` retrieval model are downloaded on first use.
 
-#### 1. Launch FastAPI Backend
+### `.env`
+
+All keys are listed in `.env.example`.
+
+- **`GEMINI_API_KEY`** is optional. Without it the app runs and every response has `genai.status = "skipped"`.
+- **`KV_GENAI=false`** stops all Gemini calls, even when a key is set.
+- **`KV_SECOND_OPINION=false`** stops only the AI second opinion (one extra Gemini call per unanswered photo, cached by image).
+- **`GEMINI_MODEL` and `GEMINI_FALLBACK_MODELS`** set the model order (default `gemini-3.6-flash`, then `gemini-3.7-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite`). When one model's daily free quota is used up, the next one is tried.
+- **`KV_GENAI_CACHE` and `KV_GENAI_CACHE_DAYS`** control the reply cache. A repeated identical prompt is answered from the cache and uses no quota.
+- **`KV_DATA_ROOT`** is the folder with the raw datasets. It is needed only for training, evaluation and building samples, not for serving.
+
+`.env` is git-ignored. Never commit it.
+
+### Files that are not in git
+
+A clean clone does not contain these, so the backend's `/api/v1/health` returns 503 until they are present:
+
+| file | how to produce it |
+|---|---|
+| `disease_model/models/registry/effb0-v3/model.pth` (served) and `effb0-v2/model.pth` (previous) | train (below); model card, policy and calibration JSON are tracked |
+| `disease_model/models/registry/plant_gate-v1/gate.joblib` | `python disease_model/scripts/fit_plant_gate.py` |
+| `smart_system/rag/kb/chunks.jsonl`, `e5.faiss` | `python -m smart_system.rag.fetch_sources` then `python -m smart_system.rag.ingest` |
+| `samples/field/*.jpg`, `tests/fixtures/images/*.jpg` | `python execution/build_field_samples.py` (below) |
+
+The old `disease_model/models/disease_model.pth` is kept unchanged and is not served. Its evaluation as `baseline-v1` is in EVALUATION.md.
+
+### Reproducing the models
+
+The training data is PlantVillage, PlantDoc and COCO val2017, under `KV_DATA_ROOT`. Download, inventory, taxonomy, de-duplication and splits are described step by step in [docs/DATASET_CARD.md](docs/DATASET_CARD.md). Then:
+
+```bat
+python disease_model/scripts/train.py --config disease_model/configs/train_effb0_v3.yaml --run-id effb0-v3   & rem GPU, 72 min on an RTX 3050; resumable with --resume
+python disease_model/scripts/calibrate.py --run effb0-v3
+python disease_model/scripts/fit_plant_gate.py --gate-id plant_gate-v1
+python disease_model/scripts/select_thresholds.py --run effb0-v3 --gate plant_gate-v1
+python disease_model/scripts/evaluate.py --run effb0-v3 --policy
+python disease_model/data_prep/build_unseen_set.py                       & rem downloads the locked unseen_test set (CC BY 4.0)
+python disease_model/scripts/eval_rejection.py --run effb0-v3
+python disease_model/scripts/compare_runs.py --a effb0-v2 --b effb0-v3       & rem paired bootstrap on field_test
+python -m smart_system.rag.eval_retrieval --no-gemini
+python execution/generate_evaluation.py                                  & rem rewrites EVALUATION.md, MODEL_CARD.md, the table above
+```
+
+The previous model is reproduced the same way with `disease_model/configs/train_effb0.yaml` and run id `effb0-v2`; its policy keeps the Phase 5 behaviour (`select_thresholds.py --no-exposure-gate`). The changelog records how long each step took on the development machine and which hardware it used.
+
+## Running
+
+**One click (Windows):** `start_servers.bat` starts the backend on `http://127.0.0.1:8000` and the frontend on `http://localhost:3000`, each in its own window.
+
+**By hand:**
+
+```bat
+venv\Scripts\python.exe -m uvicorn ai_api.main:app --host 127.0.0.1 --port 8000
+cd frontend && npm start
+```
+
+The frontend calls `REACT_APP_API_BASE`, which defaults to `http://127.0.0.1:8000`. API documentation is at `http://127.0.0.1:8000/docs`.
+
+| route | purpose |
+|---|---|
+| `GET /api/v1/health` | models, policy, knowledge base, case store, GenAI status; 503 if anything failed to load |
+| `POST /api/v1/crop-doctor/cases` | multipart: `file` or `sample_id`, plus optional `crop`, `growth_stage`, `symptoms`, `location` |
+| `GET /api/v1/crop-doctor/cases/{id}` | a stored case |
+| `POST /api/v1/crop-doctor/cases/{id}/messages` | follow-up question; uses the stored facts, never facts sent by the client |
+| `GET /api/v1/crop-doctor/supported` | supported crops and classes, knowledge-base coverage, measured answer rates |
+| `GET /api/v1/crop-doctor/samples` | demo samples |
+
+Checks:
+
+```bat
+python execution/health_check.py --api-url http://127.0.0.1:8000
+python execution/probe_api_cases.py --out .tmp/probe.json --samples --question "How do I manage this?"
+```
+
+The probe uses Gemini quota if a key is set and `KV_GENAI` is on.
+
+## Tests
+
+```bat
+venv\Scripts\python.exe -m pytest -q                      & rem unit + integration + data; stub models and a fake Gemini, no network
+venv\Scripts\python.exe -m pytest -m slow tests\e2e -q    & rem real models, real knowledge base, GenAI off; writes reports\e2e_<date>_<run>.json
+cd frontend && npm test -- --watchAll=false               & rem Crop Doctor states, incl. recorded real API responses
+```
+
+The e2e expectations come from the blueprint's test plan and were not adjusted to the model. Some of them fail. The failures and the reasons are listed in EVALUATION.md.
+
+### Demo samples and e2e fixtures
+
+The demo samples and the e2e fixtures are images from PlantDoc's official test split and COCO val2017. Each one's source and licence is recorded in a `SOURCES.md` file next to it.
+
 ```bash
-python -m uvicorn ai_api.api:app --host 127.0.0.1 --port 8000 --reload
+MSYS_NO_PATHCONV=1 python execution/build_field_samples.py --profile samples --out samples/field --url-prefix /samples/field
+python execution/build_field_samples.py --profile fixtures --out tests/fixtures/images
 ```
-API runs at: `http://localhost:8000` (Interactive docs at `http://localhost:8000/docs`).
 
-#### 2. Launch React Frontend
-```bash
-cd frontend
-npm start
-```
-Frontend runs at: `http://localhost:3000`.
+The demo samples were chosen to show each decision: the script records the decision the pipeline gave each one. That makes them illustrations, not an evaluation. The e2e fixtures were chosen by dataset label only.
 
----
+## Removed parts
 
-## 🎤 Presentation & Demo Guide
+- **Crop recommendation and yield prediction** were archived during the rebuild and deleted on 2026-12-06, together
+  with the other pre-rebuild code, documents and pages (`smart_system/legacy/`, `crop_model/`, `yield_model/`, the
+  old frontend pages, and the "RAG Architecture" and "Research & About" pages). They are still in the git history
+  (commit `f26a073`). The reasons they were archived are in docs/CHANGELOG_REBUILD.md (Phase 0 and Phase 5).
 
-Refer to our specialized documentation for presentation defense:
-- **[docs/DEMO.md](docs/DEMO.md)**: A complete 5 to 7 minute click-by-click script with exact narration and examiner Q&A answers.
-- **[docs/PRESENTATION_OUTLINE.md](docs/PRESENTATION_OUTLINE.md)**: Slide-by-slide outline with verified metrics and architectural diagrams.
+## Limitations
 
----
-
-## ⚖️ Ethical Safety & Honest Limitations
-
-1. **Advisory Decision Support**: KisanVision AI is an early-warning and decision-support tool. Farmers must verify all chemical interventions against regional agricultural department guidelines and manufacturer container labels.
-2. **Visual Mimicry**: Abiotic factors (sunscald, ozone damage, nitrogen deficiency) can mimic initial foliar fungal spotting. When confidence is below 60%, the system flags uncertainty and requests additional field checks.
-3. **No Unvetted Dosages**: The GenAI layer is strictly forbidden from generating arbitrary pesticide concentrations.
-
----
-
-## 📄 License
-This project is licensed under the MIT License.
+- **Coverage.** Only 14 crops and 38 classes are covered. Rice, wheat, cotton, sugarcane and most Indian field crops are not. Grape (Isariopsis) leaf blight has no extension document in the knowledge base. Seven other diseases and blueberry are covered only by US university or CABI fact sheets, whose product names and doses are not Indian recommendations (see KNOWLEDGE_BASE.md).
+- **Field accuracy.** Field accuracy is far below lab accuracy (numbers above). Most field photos come back `UNCERTAIN`.
+- **Plant gate.** The gate learned "leaf close-up", not "any plant". Whole plants, fruit and other plants are often `NOT_PLANT`. Dark or bright photos that the gate scores very low are now `NOT_PLANT` (Phase 10 exposure rule). Other dark or bright photos are still `POOR_QUALITY`.
+- **Unseen diseases and pests.** An unseen disease that looks like a known one can get a confident wrong label. Pest damage that is not in the taxonomy (whitefly, leaf miner) is often called healthy. Rates are in EVALUATION §6b.
+- **Gemini.**
+  - On the free tier, each model allows a small number of requests per day.
+  - When the quota is used up, the app answers without an explanation and says why.
+  - Citation and chemical checks reduce, but do not remove, the risk of a wrong explanation.
+  - The AI second opinion is not checked against documents and has not been evaluated on a test set. In a live
+    check on 4 photos of diseases outside the 38 classes it named 2 correctly (rice brown spot, tomato powdery
+    mildew) and 2 wrongly (apple Alternaria called powdery mildew; a whitefly-damaged tomato leaf called healthy).
+- **Doses.** Doses are shown only when they appear in the cited passage. Always follow the product label and your local KVK or agriculture officer.
+- **Languages.** The interface is in English and Hindi. The Hindi text was machine-written and has not been reviewed by a native speaker.
+- **Data licences.** Dataset and document licences are listed in DATASET_CARD.md and KNOWLEDGE_BASE.md. Some of them restrict redistribution. Do not publish images or documents from them without checking.
