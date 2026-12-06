@@ -214,7 +214,7 @@ venv\Scripts\python.exe -m pytest -m slow tests\e2e -q    & rem real models, rea
 cd frontend && npm test -- --watchAll=false               & rem Crop Doctor states, incl. recorded real API responses
 ```
 
-The e2e expectations come from the blueprint's test plan and were not adjusted to the model. Some of them fail. The failures and the reasons are listed in EVALUATION.md.
+The e2e expectations come from the test plan in the original project blueprint (`KisanVision_Blueprint.md`, removed on 2026-12-06 and still in git history) and were not adjusted to the model. Some of them fail. The failures and the reasons are listed in EVALUATION.md.
 
 ### Demo samples and e2e fixtures
 
