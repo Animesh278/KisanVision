@@ -32,3 +32,10 @@ Or manual commands:
 
 ## 6. Self-Annealing Log (Learnings)
 - *2026-10-11*: Initial directive creation.
+- *2026-12-07*: Render deploy (service KisanVision-1). The build must run `python execution/fetch_assets.py` (weights and
+  knowledge base are not in git). Rebuilding the knowledge base on Render fails: niphm.gov.in (13 of 24 sources) times
+  out from Render's US servers. The built KB is in the private release `kb-20261206-69f95316` of
+  `Animesh278/KisanVision-kb`; set `KV_KB_REPO=Animesh278/KisanVision-kb` and `KV_KB_TOKEN` (read-only token) on the
+  service and fetch_assets downloads it instead (sha256 checked against kb/manifest.json). Install CPU-only torch
+  (`--index-url https://download.pytorch.org/whl/cpu`) first, or pip pulls ~3 GB of CUDA wheels. The API health check
+  is `/api/v1/health` (`/health` returns the SPA). The free plan (512 MB) is likely too small for torch + CLIP + e5.

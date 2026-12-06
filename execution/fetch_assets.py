@@ -20,6 +20,8 @@ What is downloaded, and why the knowledge base is rebuilt instead:
   accepted only if chunks.jsonl has the sha256 recorded in the tracked smart_system/rag/kb/manifest.json, i.e. it is
   the knowledge base that was evaluated. The tracked manifest and retrieval policy are never rewritten.
   Raw documents go to $KV_DATA_ROOT/knowledge_base/raw, or .tmp/data/knowledge_base/raw if KV_DATA_ROOT is not set.
+  On a host that cannot reach the source sites (Render: niphm.gov.in times out from the US), set KV_KB_REPO and
+  KV_KB_TOKEN: the built knowledge base is then downloaded from a private GitHub release (see get_private_kb).
 - Downloaded on first use by the libraries themselves, not by this script: the CLIP ViT-B/32 weights (plant gate) and
   intfloat/multilingual-e5-small (retrieval).
 
@@ -159,6 +161,53 @@ def build_kb(force: bool) -> bool:
     return True
 
 
+def get_private_kb(force: bool) -> bool:
+    """Download the built knowledge base from a PRIVATE GitHub release instead of rebuilding it.
+
+    For hosts that cannot reach the source sites (niphm.gov.in times out from Render's US servers). Needs
+    KV_KB_REPO (owner/name of the private repo) and KV_KB_TOKEN (read-only token for it). The release tag is the
+    tracked kb_version; chunks.jsonl and e5.faiss are installed only if both match the sha256 in the tracked
+    kb/manifest.json, so this is exactly the evaluated knowledge base. The repo is private because the passages are
+    text this project may cite but not redistribute. The token is never printed.
+    """
+    import requests                                       # follows the S3 redirect without forwarding the token
+    tracked = json.loads((KB / "manifest.json").read_text(encoding="utf-8"))
+    want = {"chunks.jsonl": tracked["chunks_sha256"], "e5.faiss": tracked["indexes"]["e5"]["sha256"]}
+    if not force and all((KB / f).is_file() and sha256_file(KB / f) == h for f, h in want.items()):
+        print(f"[kb] {tracked['kb_version']}: already in place")
+        return True
+    repo, tag = os.environ["KV_KB_REPO"], tracked["kb_version"]
+    auth = {"Authorization": f"Bearer {os.environ['KV_KB_TOKEN']}", "User-Agent": "KisanVision fetch_assets"}
+    print(f"[kb] downloading {tag} from the private release in {repo}")
+    try:
+        r = requests.get(f"https://api.github.com/repos/{repo}/releases/tags/{tag}", headers=auth, timeout=60)
+        r.raise_for_status()
+        assets = {a["name"]: a["url"] for a in r.json()["assets"]}
+        got = {}
+        for name in (*want, "label_review.tsv"):
+            if name not in assets:
+                if name in want:
+                    print(f"[kb] {name} is not in the release {tag}")
+                    return False
+                continue
+            d = requests.get(assets[name], headers={**auth, "Accept": "application/octet-stream"}, timeout=300)
+            d.raise_for_status()
+            got[name] = d.content
+    except Exception as e:                                # report the error without the request headers
+        print(f"[kb] could not download from {repo} ({type(e).__name__}: {str(e)[:200]})")
+        return False
+    for name, h in want.items():
+        if sha256_bytes(got[name]) != h:
+            print(f"[kb] {name}: sha256 does not match kb/manifest.json; knowledge base not installed")
+            return False
+    for name, data in got.items():
+        tmp = KB / (name + ".part")
+        tmp.write_bytes(data)
+        tmp.replace(KB / name)
+    print(f"[kb] {tag}: installed from the private release (sha256 ok)")
+    return True
+
+
 # ------------------------------------------------------------------ maintainer: package the release files
 def package(out: Path) -> None:
     man = json.loads(MANIFEST.read_text(encoding="utf-8"))
@@ -195,7 +244,8 @@ def main() -> int:
     man = json.loads(MANIFEST.read_text(encoding="utf-8"))
     ok = get_release_files(man, args.src, args.force)
     if not args.no_kb:
-        ok = build_kb(args.force) and ok
+        private = os.environ.get("KV_KB_REPO") and os.environ.get("KV_KB_TOKEN")
+        ok = (get_private_kb(args.force) if private else build_kb(args.force)) and ok
     print("[done] all files in place; start the app with start_servers.bat" if ok else
           "[done] some files are missing (see above)")
     return 0 if ok else 1
