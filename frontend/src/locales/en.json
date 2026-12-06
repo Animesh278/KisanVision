@@ -145,7 +145,7 @@
   "cd_dec_NOT_PLANT_title": "Not recognised as a plant leaf",
   "cd_dec_NOT_PLANT_help": "Photograph one affected leaf from close up. Photos of people, animals, objects or papers are not analysed.",
   "cd_dec_OUT_OF_SCOPE_title": "Outside what this model covers",
-  "cd_dec_OUT_OF_SCOPE_help": "The leaf does not match the supported crops and diseases closely enough, so no diagnosis is given. Check the coverage list, or show the plant to your local KVK / agriculture officer.",
+  "cd_dec_OUT_OF_SCOPE_help": "This crop is not one the model was trained on, so no diagnosis is given. Check the coverage list below (or leave the crop empty if you are not sure), or show the plant to your local KVK / agriculture officer.",
   "cd_dec_UNCERTAIN_title": "Uncertain: more than one possibility",
   "cd_dec_UNCERTAIN_help": "The model could not decide between the candidates below. Answer the questions to help narrow it down, or ask your KVK / agriculture officer.",
   "cd_dec_HEALTHY_title": "Most likely a healthy leaf",

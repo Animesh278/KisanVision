@@ -2,9 +2,11 @@
  * The Crop Doctor page rendered from REAL backend responses (rebuild Phase 8).
  * The files in src/__fixtures__/api were recorded from the running API with
  *   python execution/probe_api_cases.py --samples --save-raw frontend/src/__fixtures__/api --out .tmp/fixtures_run.json
- *     --case too_small.jpg --case not_an_image.jpg
- * (too_small.jpg: a 100x100 photo; not_an_image.jpg: a text file; Grad-CAM image bytes blanked; server started with
- * KV_GENAI=false so no quota is spent). Last recorded 2026-12-06 after two demo samples were replaced. Re-record them after a model, policy or API change.
+ *     --case too_small.jpg --case not_an_image.jpg --case "unsupported_crop.jpg|crop=rice"
+ * (too_small.jpg: a 100x100 photo; not_an_image.jpg: a text file; unsupported_crop.jpg: a copy of
+ * tests/fixtures/images/healthy_leaf_lab.jpg, the only OUT_OF_SCOPE case since policy effb0-v3-policy-2026-12-06b;
+ * Grad-CAM image bytes blanked; server started with KV_GENAI=false so no quota is spent). Last recorded 2026-12-06
+ * for policy 2026-12-06b. Re-record them after a model, policy or API change.
  */
 import React from 'react';
 import { render, screen, fireEvent, within } from '@testing-library/react';
@@ -64,6 +66,16 @@ test.each(RECORDED)('%s renders the recorded decision honestly', async (name, re
     expect(screen.queryByTestId('probability')).toBeNull();
   } else {
     expect(within(screen.getByTestId('probability')).getByText(body.top_k[0].display_name)).toBeInTheDocument();
+  }
+  // UNCERTAIN with a second opinion, or on a leaf unlike the training photos: the advice about the model's
+  // candidates starts collapsed behind a toggle; open it before checking the banner and the sources
+  const collapsed = body.decision === 'UNCERTAIN'
+    && (!!body.second_opinion || (body.reasons || []).includes('ood_energy_below_threshold'));
+  if (collapsed) {
+    expect(screen.queryByTestId('sources')).toBeNull();
+    fireEvent.click(screen.getByTestId('candidate-advice-toggle'));
+  } else {
+    expect(screen.queryByTestId('candidate-advice-toggle')).toBeNull();
   }
   const genai = body.genai;
   // the GenAI banner is shown only where an explanation is attempted (not for rejected or out-of-scope photos)

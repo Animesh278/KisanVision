@@ -1,18 +1,19 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* 2026-12-06 redesign: dark forest green, lime accent, photo-led sections (agriculture landing template). */
 @layer base {
   html {
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: #FBF9F4;
-    color: #1A281F;
-    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #06140C;
+    color: #E7F0E9;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     margin: 0;
@@ -20,185 +21,106 @@
   }
 
   h1, h2, h3, h4 {
-    font-family: 'Newsreader', 'Georgia', serif;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    font-family: 'Plus Jakarta Sans', sans-serif;
     letter-spacing: -0.02em;
   }
 
   code, pre, .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-    font-feature-settings: 'zero', 'ss01';
+  }
+
+  ::selection {
+    background: #CFEF5F;
+    color: #06140C;
   }
 }
 
 @layer components {
-  /* Laboratory Specimen Panels — tactile, editorial, precision hairline borders */
-  .lab-card {
-    background-color: #FFFFFF;
-    border: 1px solid #E7E0D2;
-    border-radius: 0.75rem;
-    box-shadow: 0 1px 2px rgba(11, 23, 16, 0.03), 0 4px 16px rgba(11, 23, 16, 0.02);
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  /* section heading in the template's style: bold, upper case, tight */
+  .kv-title {
+    @apply font-display font-bold uppercase tracking-tight leading-[0.95] text-kv-mist;
   }
 
-  .lab-card-paper {
-    background-color: #F7F3EA;
-    border: 1px solid #E2D9C8;
-    border-radius: 0.75rem;
+  .kv-kicker {
+    @apply inline-flex items-center gap-2 rounded-full border border-kv-line bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-kv-sage;
   }
 
-  .lab-card-dark {
-    background-color: #0A1B12;
-    border: 1px solid #1A3827;
-    color: #F4EFE6;
+  .kv-card {
+    @apply rounded-2xl border border-kv-line bg-kv-card/80;
   }
 
-  /* Backwards-compatibility for agri-card */
-  .agri-card {
-    background-color: #FFFFFF;
-    border: 1px solid #E7E0D2;
-    border-radius: 0.75rem;
-    box-shadow: 0 1px 3px rgba(11, 23, 16, 0.03);
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  .kv-glass {
+    @apply rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-md;
   }
 
-  .agri-card:hover, .lab-card:hover {
-    border-color: #CADACD;
-    box-shadow: 0 4px 12px rgba(11, 23, 16, 0.05);
+  .btn-lime {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-kv-lime px-6 py-3 text-sm font-semibold text-kv-night transition-all duration-300 hover:bg-kv-lime-dark hover:shadow-[0_10px_40px_-10px_rgba(207,239,95,0.7)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
-  .agri-card-elevated {
-    background-color: #FFFFFF;
-    border: 1px solid #E2D9C8;
-    border-radius: 0.75rem;
-    box-shadow: 0 4px 20px rgba(11, 23, 16, 0.06);
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 py-3 text-sm font-semibold text-kv-mist backdrop-blur-sm transition-all duration-300 hover:border-kv-lime hover:text-kv-lime active:scale-[0.98];
   }
 
-  /* Scientific Accents & Specimen Tags */
-  .specimen-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.6875rem;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 0.2rem 0.55rem;
-    border-radius: 0.25rem;
-    background-color: #F4EFE6;
-    border: 1px solid #E2D9C8;
-    color: #274E34;
+  .kv-input {
+    @apply w-full rounded-xl border border-kv-line bg-kv-night/60 px-3.5 py-2.5 text-sm text-kv-mist placeholder-kv-dim outline-none transition-colors focus:border-kv-lime focus:ring-2 focus:ring-kv-lime/20;
   }
 
-  .specimen-tag-dark {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.6875rem;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 0.2rem 0.55rem;
-    border-radius: 0.25rem;
-    background-color: #142E1F;
-    border: 1px solid #234E34;
-    color: #A4BFAB;
+  .kv-label {
+    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-kv-sage;
   }
 
-  /* Action Buttons — Dignified, physical weight, no loud glowing gradients */
-  .btn-botanical {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-botanical-900 text-paper-50 font-medium text-sm border border-botanical-800 hover:bg-botanical-800 active:scale-[0.99] transition-all duration-150 shadow-sm;
-  }
-
-  .btn-action {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-botanical-leaf text-white font-medium text-sm border border-botanical-600 hover:bg-botanical-700 active:scale-[0.99] transition-all duration-150 shadow-sm hover:shadow;
-  }
-
-  .btn-paper {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white text-botanical-900 font-medium text-sm border border-paper-200 hover:bg-paper-100 hover:border-paper-300 active:scale-[0.99] transition-all duration-150;
-  }
-
-  /* Backwards compatibility */
-  .btn-forest {
-    @apply btn-botanical;
-  }
-
-  .btn-accent {
-    @apply btn-action;
-  }
-
-  .btn-outline {
-    @apply btn-paper;
-  }
-
-  /* Precision Form Inputs */
-  .form-input {
-    width: 100%;
-    padding: 0.65rem 0.85rem;
-    border-radius: 0.5rem;
-    border: 1px solid #E2D9C8;
-    background-color: #FFFFFF;
-    color: #17241B;
-    font-size: 0.875rem;
-    transition: all 0.15s ease;
-  }
-
-  .form-input:focus {
-    outline: none;
-    border-color: #346343;
-    box-shadow: 0 0 0 3px rgba(52, 99, 67, 0.12);
-  }
-
-  .form-label {
-    display: block;
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: #556B5B;
-    margin-bottom: 0.35rem;
-  }
-
-  /* Diagnostic Status Badges */
-  .badge-high {
-    @apply inline-flex items-center gap-1.5 bg-botanical-50 text-botanical-800 border border-botanical-200 px-2.5 py-0.5 rounded text-xs font-semibold;
-  }
-
-  .badge-moderate {
-    @apply inline-flex items-center gap-1.5 bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-0.5 rounded text-xs font-semibold;
-  }
-
-  .badge-low {
-    @apply inline-flex items-center gap-1.5 bg-rust-50 text-rust-700 border border-rust-200 px-2.5 py-0.5 rounded text-xs font-semibold;
-  }
-
-  .badge-neutral {
-    @apply inline-flex items-center gap-1.5 bg-paper-100 text-paper-800 border border-paper-200 px-2.5 py-0.5 rounded text-xs font-medium;
+  /* image that zooms gently on hover of its .group parent */
+  .kv-zoom {
+    @apply h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105;
   }
 }
 
-/* Subtle hairline divider */
-.hairline-divider {
-  border-top: 1px solid #E7E0D2;
+/* grain-free soft vignette used over photos */
+.kv-photo-shade {
+  background: linear-gradient(180deg, rgba(6, 20, 12, 0.55) 0%, rgba(6, 20, 12, 0.15) 35%, rgba(6, 20, 12, 0.85) 100%);
 }
 
-/* Custom Scrollbar */
+/* edge fade for the sliding logo strip */
+.kv-fade-x {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+.kv-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.kv-no-scrollbar {
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-slow-zoom,
+  .animate-float,
+  .animate-pulse-ring {
+    animation: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #F4EFE6;
+  background: #06140C;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #C8BFAD;
-  border-radius: 3px;
+  background: #21432F;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #9D9280;
+  background: #2E5A40;
 }

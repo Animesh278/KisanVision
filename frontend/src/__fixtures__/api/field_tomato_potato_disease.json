@@ -1,8 +1,8 @@
 {
  "http": 200,
  "body": {
-  "case_id": "82b98570aea04d64a5d88a52c5ba1bc7",
-  "created_at": "2026-12-06T15:56:43+0530",
+  "case_id": "b95886c56e404cf5844cdce9cb56ffab",
+  "created_at": "2026-12-06T17:27:46+0530",
   "decision": "DISEASE_DETECTED",
   "reasons": [],
   "messages": [
@@ -104,11 +104,11 @@
   "model_versions": {
    "classifier": "effb0-v3",
    "gate": "plant_gate-v1",
-   "policy": "effb0-v3-policy-2026-12-06",
+   "policy": "effb0-v3-policy-2026-12-06b",
    "preprocessing": "kv-eval-v1",
    "index": "kb-20261206-69f95316"
   },
-  "latency_ms": 106.2,
+  "latency_ms": 189.7,
   "notice": "Research prototype. The result comes from an image model with measured error rates and is not a verified diagnosis. Confirm with a local agricultural extension officer before acting."
  }
 }

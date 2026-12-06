@@ -8,7 +8,7 @@
  * Errors are thrown as ApiError with the HTTP status and the server's ErrorResponse body
  * ({error, message, decision?, model_versions?}); a network failure has status 0.
  */
-export const API_BASE = (process.env.REACT_APP_API_BASE || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+export const API_BASE = (process.env.REACT_APP_API_BASE ?? 'http://127.0.0.1:8000').replace(/\/+$/, '');
 
 const CD = '/api/v1/crop-doctor';
 

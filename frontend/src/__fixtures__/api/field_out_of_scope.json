@@ -1,40 +1,42 @@
 {
  "http": 200,
  "body": {
-  "case_id": "b4b035cad5cc43588ab853702ba852ab",
-  "created_at": "2026-12-06T15:56:44+0530",
-  "decision": "OUT_OF_SCOPE",
+  "case_id": "d6e6b7ca533143b89d77661cd8d62158",
+  "created_at": "2026-12-06T17:27:47+0530",
+  "decision": "UNCERTAIN",
   "reasons": [
+   "crop_conflict",
    "ood_energy_below_threshold"
   ],
   "messages": [
-   "The leaf does not match the crops and diseases this model was trained on closely enough, so no diagnosis was made.",
-   "The image is unlike the training images."
+   "The model is not confident enough to name one condition. The most likely candidates are listed; compare them with what you see on the plant.",
+   "The crop you entered differs from the crop the model saw, so only classes of your crop are listed.",
+   "The photo looks different from the photos the model learned from (background, lighting, distance, or a problem it has not learned). A close, sharp photo of one leaf in daylight usually gives a clearer result."
   ],
   "top_k": [
-   {
-    "label": "tomato__early_blight",
-    "crop": "tomato",
-    "condition": "early_blight",
-    "display_name": "Tomato: Early blight",
-    "probability": 0.185032
-   },
    {
     "label": "apple__apple_scab",
     "crop": "apple",
     "condition": "apple_scab",
     "display_name": "Apple: Apple scab",
-    "probability": 0.17024
+    "probability": 0.693399
    },
    {
-    "label": "strawberry__leaf_scorch",
-    "crop": "strawberry",
-    "condition": "leaf_scorch",
-    "display_name": "Strawberry: Leaf scorch",
-    "probability": 0.115686
+    "label": "apple__cedar_apple_rust",
+    "crop": "apple",
+    "condition": "cedar_apple_rust",
+    "display_name": "Apple: Cedar apple rust",
+    "probability": 0.224452
+   },
+   {
+    "label": "apple__black_rot",
+    "crop": "apple",
+    "condition": "black_rot",
+    "display_name": "Apple: Black rot",
+    "probability": 0.054541
    }
   ],
-  "crop_restricted": false,
+  "crop_restricted": true,
   "gate_score": 0.9996403790299205,
   "in_dist_score": 2.8981154186217646,
   "quality": {
@@ -56,18 +58,50 @@
    "location": null,
    "sample_id": "field_out_of_scope"
   },
-  "gradcam": null,
-  "evidence": [],
+  "gradcam": {
+   "label": "apple__apple_scab",
+   "image_png_base64": "",
+   "note": "Grad-CAM for the top class, drawn on the 224 x 224 centre crop the model saw. It shows where the model looked, not where the disease is confirmed."
+  },
+  "evidence": [
+   {
+    "chunk_id": "uky-ppfs-fr-t-05-cedar-apple-rust-0004",
+    "title": "Cedar-Apple Rust (Plant Pathology Fact Sheet PPFS-FR-T-05)",
+    "publisher": "University of Kentucky Cooperative Extension Service, Plant Pathology",
+    "url": "https://publications.ca.uky.edu/sites/publications.ca.uky.edu/files/ppfs-fr-t-05.pdf",
+    "page": 3,
+    "section": "Twigs",
+    "text": "Twigs\nCedar-apple rust seldom affects apple twigs.\nCedar-quince rust causes infected hawthorn\nand crabapple twigs to become swollen; tissue\nabove infected sites dies as twigs are girdled."
+   },
+   {
+    "chunk_id": "uky-ppfs-fr-t-05-cedar-apple-rust-0000",
+    "title": "Cedar-Apple Rust (Plant Pathology Fact Sheet PPFS-FR-T-05)",
+    "publisher": "University of Kentucky Cooperative Extension Service, Plant Pathology",
+    "url": "https://publications.ca.uky.edu/sites/publications.ca.uky.edu/files/ppfs-fr-t-05.pdf",
+    "page": 1,
+    "section": "Importance",
+    "text": "Importance\nCedar-apple rust is the most common and\neconomically important rust disease occurring\non apple in Kentucky. Two other rusts, cedar-\nhawthorn rust and cedar-quince rust, are of\nlesser importance on apple, but can significantly\nimpact ornamental plants. All three diseases\noccur on crabapple, hawthorn, mountain ash,\npear, and serviceberry.\nRust diseases may cause serious losses within\norchards. Leaf infections weaken trees and\nresult in a reduction in fruit size and quality of\nthe current crop, as well as reduced bloom the\nfollowing year. Heavy infections occurring over\nseveral consecutive years result in stunting,\nincreased susceptibility to winter injury, and\nfailure to produce fruit. These stresses may\nresult in tree death. Infected fruit may drop\nprematurely, while those that remain on trees\nuntil harvest have reduced market value.\nSymptoms & Signs"
+   },
+   {
+    "chunk_id": "uky-ppfs-fr-t-05-cedar-apple-rust-0003",
+    "title": "Cedar-Apple Rust (Plant Pathology Fact Sheet PPFS-FR-T-05)",
+    "publisher": "University of Kentucky Cooperative Extension Service, Plant Pathology",
+    "url": "https://publications.ca.uky.edu/sites/publications.ca.uky.edu/files/ppfs-fr-t-05.pdf",
+    "page": 2,
+    "section": "Fruit",
+    "text": "Fruit\nCedar-apple rust fruit spots usually appear\nnear the blossom end (calyx) of fruit (Figure 4).\nThey are similar in color to leaf spots (yellow-\norange), but are much larger (¾ inch or more\nin diameter). Each fruit spot is surrounded by\na dark green zone on otherwise light green\nfruit. When present, tubular aecia are found\nin a circular pattern surrounding black dots\n(pycnia); pycnia develop on a raised, roughened\ncushion of tissue. Fruit flesh underneath surface\nlesions turns somewhat corky, but remains alive.\nInfected fruit frequently becomes deformed and\nmay drop prematurely.\nCedar-quince rust causes fruit to become\npuckered at the blossom end (calyx) if infection\noccurs when fruit are an inch or less in diameter.\nLater, sunken, dark green spots develop. Fruit\nflesh underneath surface lesions dies and\nbecomes brown and spongy, often all the way to\nthe core. Pycnia and aecia rarely develop, making\npositive diagnosis\ndifficult. Hawthorn\nfruit, on the other\nhand, show profuse\nnumbers\nof\nthe\ntubular aecia on\nabnormally swollen\nfruit (Figure 5).\nCedar-hawthorn\nrust fruit infections\nare rare.\nFigure2.Fruitingbodiesofcedar-appleruston\nappleappearaspycnia (blackdots) inlesions.\nFigure3.Advanced\nsigns\nof\ncedar-apple\nrust\nonappleincludetubularfruitingbodies (aecia)\nprojectingdownward.\nFigure4.Cedar-applerustoccursonornear\nblossomend (calyx) ofapplefruit.\nFigure5.Cedar-quince\nrust\nonhawthornfruitincludes\nprotrudingtubularaecia.\nFigure 2\nFigure 3\nFigure 4"
+   }
+  ],
   "retrieval": {
-   "status": "not_run",
-   "reason": "No evidence is looked up because no diagnosis was made."
+   "status": "ok",
+   "reason": null
   },
   "assessment": null,
   "genai": {
    "status": "skipped",
    "model": null,
    "latency_ms": null,
-   "reason": "No GenAI assessment for this decision (no diagnosis was made).",
+   "reason": "GenAI is not enabled on this server (no GEMINI_API_KEY set, or switched off with KV_GENAI=false), so no GenAI text is produced. The decision and the retrieved passages are shown as they are.",
    "cached": false
   },
   "second_opinion": null,
@@ -81,11 +115,11 @@
   "model_versions": {
    "classifier": "effb0-v3",
    "gate": "plant_gate-v1",
-   "policy": "effb0-v3-policy-2026-12-06",
+   "policy": "effb0-v3-policy-2026-12-06b",
    "preprocessing": "kv-eval-v1",
    "index": "kb-20261206-69f95316"
   },
-  "latency_ms": 107.9,
+  "latency_ms": 206.4,
   "notice": "Research prototype. The result comes from an image model with measured error rates and is not a verified diagnosis. Confirm with a local agricultural extension officer before acting."
  }
 }

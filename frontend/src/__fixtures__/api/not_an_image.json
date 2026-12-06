@@ -7,7 +7,7 @@
   "model_versions": {
    "classifier": "effb0-v3",
    "gate": "plant_gate-v1",
-   "policy": "effb0-v3-policy-2026-12-06",
+   "policy": "effb0-v3-policy-2026-12-06b",
    "preprocessing": "kv-eval-v1",
    "index": "kb-20261206-69f95316"
   }

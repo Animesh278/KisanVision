@@ -165,6 +165,20 @@ test('UNCERTAIN with a second opinion collapses the advice about the model candi
   expect(screen.getByTestId('best-guess')).toHaveTextContent('Best guess: Tomato: Early blight');
 });
 
+test('a leaf unlike the training photos is UNCERTAIN with a best guess, and its advice starts collapsed', async () => {
+  await runSample(caseOf('UNCERTAIN', {
+    reasons: ['ood_energy_below_threshold'], messages: ['The photo looks different from the photos the model learned from.'],
+    assessment: { ...ASSESSMENT, immediate_actions: [] }, evidence: EVIDENCE, retrieval: { status: 'ok' },
+    genai: { status: 'ok', model: 'g' }, second_opinion: null, second_opinion_status: { status: 'skipped' } }));
+  expect(screen.getByTestId('decision-title')).toHaveTextContent(/Uncertain/);
+  expect(screen.getByTestId('best-guess')).toHaveTextContent('Best guess: Tomato: Early blight');
+  expect(screen.getByTestId('best-guess')).toHaveTextContent(/unlike the photos the model learned from/);
+  expect(screen.getByTestId('probability')).toBeInTheDocument();
+  expect(screen.queryByTestId('assessment')).toBeNull();
+  fireEvent.click(screen.getByTestId('candidate-advice-toggle'));
+  expect(screen.getByTestId('assessment')).toBeInTheDocument();
+});
+
 test('UNCERTAIN lists candidates as model probabilities and sends the farmer answers as a follow-up', async () => {
   client.postMessage.mockResolvedValue({ case_id: 'a'.repeat(32), decision: 'UNCERTAIN', answer: null, answer_detail: null,
                                          evidence: [], retrieval: { status: 'ok' },

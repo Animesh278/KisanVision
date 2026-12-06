@@ -6,6 +6,20 @@ module.exports = {
     theme: {
         extend: {
             colors: {
+                // 2026-12-06 redesign: dark forest green with a lime accent (agriculture landing template)
+                kv: {
+                    night: '#06140C',
+                    deep: '#0A1F14',
+                    forest: '#0E281A',
+                    moss: '#143522',
+                    card: '#112C1D',
+                    line: '#21432F',
+                    lime: '#CFEF5F',
+                    'lime-dark': '#B7D943',
+                    mist: '#E7F0E9',
+                    sage: '#A3BBAA',
+                    dim: '#7E9887',
+                },
                 botanical: {
                     50: '#F3F7F4',
                     100: '#E4EDE6',
@@ -62,12 +76,26 @@ module.exports = {
                 }
             },
             fontFamily: {
+                display: ['Space Grotesk', 'Plus Jakarta Sans', 'sans-serif'],
                 editorial: ['Newsreader', 'Georgia', 'serif'],
                 serif: ['Newsreader', 'Georgia', 'serif'],
                 sans: ['Plus Jakarta Sans', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
                 heading: ['Newsreader', 'Georgia', 'serif'],
                 mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
-            }
+            },
+            keyframes: {
+                marquee: { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(-50%)' } },
+                'slow-zoom': { '0%': { transform: 'scale(1.08)' }, '100%': { transform: 'scale(1)' } },
+                float: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-8px)' } },
+                'pulse-ring': { '0%': { boxShadow: '0 0 0 0 rgba(207,239,95,0.45)' },
+                                '100%': { boxShadow: '0 0 0 14px rgba(207,239,95,0)' } },
+            },
+            animation: {
+                marquee: 'marquee 38s linear infinite',
+                'slow-zoom': 'slow-zoom 12s ease-out forwards',
+                float: 'float 5s ease-in-out infinite',
+                'pulse-ring': 'pulse-ring 1.8s ease-out infinite',
+            },
         },
     },
     plugins: [],
