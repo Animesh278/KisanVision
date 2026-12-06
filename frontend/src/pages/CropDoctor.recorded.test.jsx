@@ -64,7 +64,8 @@ test.each(RECORDED)('%s renders the recorded decision honestly', async (name, re
     expect(within(screen.getByTestId('probability')).getByText(body.top_k[0].display_name)).toBeInTheDocument();
   }
   const genai = body.genai;
-  if (genai && genai.status !== 'ok' && !REJECTED.has(body.decision)) {
+  // the GenAI banner is shown only where an explanation is attempted (not for rejected or out-of-scope photos)
+  if (genai && genai.status !== 'ok' && !REJECTED.has(body.decision) && body.decision !== 'OUT_OF_SCOPE') {
     expect(screen.getByTestId('genai-banner')).toHaveTextContent(genai.reason);
   } else {
     expect(screen.queryByTestId('genai-banner')).toBeNull();

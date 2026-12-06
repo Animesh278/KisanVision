@@ -14,7 +14,7 @@ __all__ = ["Decision", "TopK", "QualityReport", "GenAIStatus", "RetrievalStatus"
            "ModelVersions", "CaseContext", "Citation", "ChemicalNote", "CitedItem", "ValidationReport", "Assessment",
            "FollowUpAnswer", "CaseResponse", "CaseRecord", "Message", "FollowUpRequest",
            "FollowUpResponse", "ErrorResponse", "SupportedClass", "SupportedResponse", "Measured", "MeasuredSet", "Sample", "SamplesResponse",
-           "HealthResponse", "RESEARCH_NOTICE"]
+           "HealthResponse", "SecondOpinion", "RESEARCH_NOTICE"]
 
 RESEARCH_NOTICE = ("Research prototype. The result comes from an image model with measured error rates and is not a "
                    "verified diagnosis. Confirm with a local agricultural extension officer before acting.")
@@ -129,6 +129,21 @@ class FollowUpAnswer(BaseModel):
     prompt_version: str
 
 
+class SecondOpinion(BaseModel):
+    """Gemini's look at the photo when the trained model gave no answer (smart_system/rag/second_opinion.py).
+    Not the trained model; no measured accuracy; chemicals and doses are removed by the server."""
+    is_plant_leaf: bool
+    crop: str
+    condition: str
+    confidence: Literal["low", "medium", "high"]
+    visible_signs: list[str] = []
+    other_possibilities: list[str] = []
+    next_steps: list[str] = []
+    removed_sentences: int = 0
+    note: str
+    prompt_version: str
+
+
 class ModelVersions(BaseModel):
     classifier: str
     gate: str
@@ -162,6 +177,8 @@ class CaseResponse(BaseModel):
     retrieval: RetrievalStatus
     assessment: Assessment | None = None
     genai: GenAIStatus
+    second_opinion: SecondOpinion | None = None
+    second_opinion_status: GenAIStatus | None = None
     model_versions: ModelVersions
     latency_ms: float
     notice: str = RESEARCH_NOTICE

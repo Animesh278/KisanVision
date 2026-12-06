@@ -119,6 +119,11 @@ POOR_QUALITY. The threshold is far below `tau_gate`, because a dark leaf scores 
   above 50 g or ml per litre are withheld even when quoted. No chemicals at all for UNCERTAIN or HEALTHY.
 - Quota: replies are cached by exact prompt, a daily-quota error blocks that model until Google's reset time, and
   `GEMINI_FALLBACK_MODELS` are tried next (`genai_cache.py`, `gemini_client.py`).
+- AI second opinion (2026-12-06, `smart_system/rag/second_opinion.py`): only for UNCERTAIN, OUT_OF_SCOPE and
+  NOT_PLANT. Gemini receives the photo (downscaled to 1024 px JPEG) and returns crop, condition, confidence, visible
+  signs, other possibilities and non-chemical next steps. It is returned as `second_opinion` beside the decision,
+  which it never changes; every sentence naming a CIB&RC chemical, a formulation or a dose is removed. Cached by
+  image hash. `KV_SECOND_OPINION=false` switches it off.
 
 ## Versions in every response
 
@@ -132,9 +137,7 @@ POOR_QUALITY. The threshold is far below `tau_gate`, because a dark leaf scores 
 | `ai_api/` | FastAPI app (`main.py`), settings, schemas, routes. `api.py` is a shim for old commands. |
 | `smart_system/vision/` | preprocessing, quality, plant gate, classifier, OOD score, decision, Grad-CAM, pipeline |
 | `smart_system/rag/` | knowledge-base build (`fetch_sources.py`, `ingest.py`), retriever, advisor, Gemini client, safety, case store |
-| `smart_system/legacy/` | retired code from before the rebuild (not imported; checked by a test) |
 | `disease_model/` | data preparation, training, calibration, evaluation scripts; `splits/`; `models/registry/`; `reports/` |
 | `execution/` | deterministic helper scripts (probes, sample building, report generation, health check) |
-| `frontend/` | React app; Crop Doctor page and API client |
+| `frontend/` | React app: Home and Crop Doctor pages, API client |
 | `tests/` | unit, integration (stub models, fake Gemini), data, e2e (`-m slow`, real models) |
-| `crop_model/`, `yield_model/` | archived experiments, not served (see README) |

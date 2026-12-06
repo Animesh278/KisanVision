@@ -17,7 +17,6 @@ Every directive should follow this standardized structure:
 - [`_template.md`](file:///c:/Users/user/Desktop/Kisan%20Vision/directives/_template.md): Template for creating new directives.
 - [`system_health_check.md`](file:///c:/Users/user/Desktop/Kisan%20Vision/directives/system_health_check.md): Verify Python environment, ML models, and API readiness.
 - [`run_services.md`](file:///c:/Users/user/Desktop/Kisan%20Vision/directives/run_services.md): SOP for running backend and frontend development services.
-- [`test_inference_pipeline.md`](file:///c:/Users/user/Desktop/Kisan%20Vision/directives/test_inference_pipeline.md): Test and validate inference across crop, disease, and yield models.
 
 ## Operating Rules for Agents
 - **Check tools first**: Before writing an execution script, verify if one already exists in `execution/`.

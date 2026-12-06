@@ -4,10 +4,8 @@ import { Stethoscope, Menu, X, ArrowUpRight } from 'lucide-react';
 import LanguageSwitcher from './LanguageSwitcher';
 
 const NAV_LINKS = [
-  { name: 'Field Overview', path: '/' },
+  { name: 'Home', path: '/' },
   { name: 'Crop Doctor', path: '/crop-doctor', highlight: true },
-  { name: 'RAG Architecture', path: '/how-it-works' },
-  { name: 'Research & About', path: '/about' },
 ];
 
 const Navbar = () => {
@@ -31,16 +29,11 @@ const Navbar = () => {
               <Stethoscope className="w-5 h-5 stroke-[1.8] text-botanical-300" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="font-editorial text-2xl tracking-tight text-botanical-950 font-normal">
-                  KisanVision
-                </span>
-                <span className="font-mono text-[10px] tracking-widest uppercase px-1.5 py-0.5 rounded bg-botanical-100/70 border border-botanical-200/80 text-botanical-800">
-                  RAG LAB
-                </span>
-              </div>
+              <span className="font-editorial text-2xl tracking-tight text-botanical-950 font-normal">
+                KisanVision
+              </span>
               <p className="text-[11px] text-[#556B5B] font-sans tracking-wide hidden sm:block">
-                Botanical Field Intelligence &bull; Extension-Grounded AI
+                Leaf disease check for farmers
               </p>
             </div>
           </Link>

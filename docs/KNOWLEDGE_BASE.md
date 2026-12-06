@@ -1,7 +1,7 @@
 # Knowledge base (rebuild Phase 6, extended in Phase 10)
 
 Research prototype. The Crop Doctor cites only passages from the documents below; it does not cite the
-project-written notes used before the rebuild (archived in `smart_system/legacy/rag_v1/`).
+project-written notes used before the rebuild (deleted on 2026-12-06; in git history, commit f26a073).
 
 ## Sources
 

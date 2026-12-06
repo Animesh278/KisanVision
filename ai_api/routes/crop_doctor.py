@@ -15,6 +15,10 @@ GenAI (rebuild Phase 7, smart_system/rag/advisor.py): with evidence and a Gemini
 answer) is generated from the retrieved passages only, then validated: uncited items, items citing passages that
 were not retrieved, and chemicals or doses absent from the cited text are removed and listed in `validation`.
 genai.status says what happened: ok / degraded (Gemini failed; decision + passages only) / skipped (with reason).
+
+AI second opinion (2026-12-06, smart_system/rag/second_opinion.py): for UNCERTAIN, OUT_OF_SCOPE and NOT_PLANT,
+Gemini looks at the photo and names the crop and the likely problem, returned as `second_opinion` beside the trained
+model's decision (which it never changes), without chemicals or doses.
 """
 from __future__ import annotations
 
@@ -28,8 +32,8 @@ from ai_api.deps import AppState, display_name, log_event, normalise_crop, requi
 from ai_api.schemas import (CaseContext, CaseRecord, CaseResponse, Decision, ErrorResponse, Evidence, FollowUpRequest,
                             FollowUpResponse, GenAIStatus, GradCam, Measured, MeasuredSet, Message, ModelVersions,
                             QualityReport,
-                            RetrievalStatus, SamplesResponse, SupportedClass, SupportedResponse, TopK)
-from smart_system.rag import advisor
+                            RetrievalStatus, SecondOpinion, SamplesResponse, SupportedClass, SupportedResponse, TopK)
+from smart_system.rag import advisor, second_opinion
 from smart_system.vision.pipeline import decode_image
 from smart_system.vision.quality import REASON_TEXT
 
@@ -203,11 +207,18 @@ def build_case(st: AppState, r: dict, context: CaseContext) -> dict:
              "crop_restricted": bool(r.get("crop_restricted")), "gate_score": r.get("gate_score"),
              "quality": quality.model_dump() if quality else None}
     assessment, genai = advisor.assess(st.genai, facts, context.model_dump(), [e.model_dump() for e in evidence])
+    opinion, opinion_status = None, None
+    if decision.value in second_opinion.TRIGGER_DECISIONS:
+        client = st.genai if st.settings.kv_second_opinion else None
+        opinion, opinion_status = second_opinion.second_opinion(client, decision.value, r.get("image"),
+                                                                context.model_dump())
     return dict(decision=decision, reasons=r["reasons"],
                 messages=messages_for(decision, r["reasons"], st.pipeline.min_side), top_k=top,
                 crop_restricted=bool(r.get("crop_restricted")), gate_score=r.get("gate_score"),
                 in_dist_score=r.get("in_dist_score"), quality=quality, context=context, gradcam=gradcam,
                 evidence=evidence, retrieval=retrieval, assessment=assessment, genai=GenAIStatus(**genai),
+                second_opinion=SecondOpinion(**opinion) if opinion else None,
+                second_opinion_status=GenAIStatus(**opinion_status) if opinion_status else None,
                 model_versions=versions_of(st), latency_ms=float(r["latency_ms"]))
 
 
@@ -249,6 +260,7 @@ async def create_case(request: Request, st: AppState = Depends(require_ready),
     log_event("case_created", case_id=case_id, decision=resp.decision.value, reasons=resp.reasons,
               retrieval=resp.retrieval.status, evidence=[e.chunk_id for e in resp.evidence],
               genai=resp.genai.status, genai_reason=resp.genai.reason, genai_latency_ms=resp.genai.latency_ms,
+              second_opinion=(resp.second_opinion_status.status if resp.second_opinion_status else None),
               validation=(resp.assessment.validation.model_dump(include={"items_returned", "items_kept",
                                                                           "citation_validity", "blocked_chemicals",
                                                                           "blocked_doses"})

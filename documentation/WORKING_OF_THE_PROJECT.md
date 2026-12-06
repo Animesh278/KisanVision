@@ -8,7 +8,7 @@ KisanVision Crop Doctor is a **research prototype**. A farmer uploads a photo of
 
 Google Gemini may explain the result in plain language, but only from those documents, and the server checks the explanation before showing it.
 
-This document explains how a request is handled, step by step. Diagrams are in `docs/ARCHITECTURE.md`. Every measured figure quoted here comes from the generated `docs/EVALUATION.md` (2026-12-06 generation), which also says which report file each figure was read from. The pre-rebuild version of this document, which described crop recommendation and yield prediction, is in `documentation/legacy/`.
+This document explains how a request is handled, step by step. Diagrams are in `docs/ARCHITECTURE.md`. Every measured figure quoted here comes from the generated `docs/EVALUATION.md` (2026-12-06 generation), which also says which report file each figure was read from. The pre-rebuild version of this document, which described crop recommendation and yield prediction, was deleted on 2026-12-06 (in git history, commit f26a073).
 
 ## 1. What the user gives and gets
 

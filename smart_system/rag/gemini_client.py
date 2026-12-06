@@ -21,6 +21,7 @@ The one Gemini client of the app (rebuild Phase 7), on the `google-genai` SDK.
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import time
 
@@ -79,13 +80,16 @@ class GeminiClient:
         if self.cache:
             self.cache.block(model, until)
 
-    def generate(self, system: str, prompt: str, schema: type[BaseModel]) -> tuple[BaseModel, dict]:
+    def generate(self, system: str, prompt: str, schema: type[BaseModel], image: bytes | None = None,
+                 image_mime: str = "image/jpeg") -> tuple[BaseModel, dict]:
         """Return (validated schema object, {"model", "latency_ms", "attempts", "cached"}). Raises GenAIError.
+        image: optional photo bytes sent with the prompt (the second opinion); its sha256 is part of the cache key.
         1. A cached reply to the same prompt from any configured model is returned without a call.
         2. Models whose daily quota is used up are skipped until Google's stated reset time.
         3. A daily-quota error moves on to the next model at once; any other error is retried `retries` times on the
            same model and then raised (no fall-over, so one request never takes more than (1+retries) timeouts)."""
-        key = prompt_key(system, prompt, schema.__name__, self.temperature)
+        key_prompt = prompt if image is None else f"{prompt} [image sha256 {hashlib.sha256(image).hexdigest()}]"
+        key = prompt_key(system, key_prompt, schema.__name__, self.temperature)
         if self.cache:
             for m in self.models:
                 hit = self.cache.get(key, m)
@@ -104,13 +108,14 @@ class GeminiClient:
         config = t.GenerateContentConfig(system_instruction=system, temperature=self.temperature,
                                          response_mime_type="application/json", response_schema=schema,
                                          thinking_config=t.ThinkingConfig(thinking_level=t.ThinkingLevel.LOW))
+        contents = prompt if image is None else [t.Part.from_bytes(data=image, mime_type=image_mime), prompt]
         t0 = time.perf_counter()
         last, attempts = GenAIError("no_attempt"), 0
         for m in live:
             for _ in range(1 + self.retries):
                 attempts += 1
                 try:
-                    r = self._client.models.generate_content(model=m, contents=prompt, config=config)
+                    r = self._client.models.generate_content(model=m, contents=contents, config=config)
                     text = r.text or ""
                     out = schema.model_validate_json(text)
                     if self.cache:

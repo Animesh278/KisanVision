@@ -4,7 +4,7 @@ For a 5–7 minute live demonstration of the Crop Doctor to examiners or reviewe
 the system **decides when not to answer**, and that Gemini only explains a decision it did not make. Show the
 refusals as well as the diagnoses.
 
-The pre-rebuild script is kept in `docs/legacy/DEMO_v3.md`; its claims were not re-measured.
+The pre-rebuild demo script was deleted on 2026-12-06 (in git history, commit f26a073).
 
 ## Before the demo
 

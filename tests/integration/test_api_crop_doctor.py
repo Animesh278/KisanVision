@@ -1,6 +1,6 @@
 """
 API contract tests with a stub vision pipeline (rebuild Phase 5). No model weights or network needed.
-Replaces the archived tests/test_crop_doctor_rag.py (now smart_system/legacy/tests/).
+Replaces the pre-rebuild tests/test_crop_doctor_rag.py (deleted with the old code on 2026-12-06).
 """
 import io
 import json
@@ -299,10 +299,17 @@ class FakeGemini:
     def __init__(self, error=None):
         self.error, self.calls = error, []
 
-    def generate(self, system, prompt, schema):
+    def generate(self, system, prompt, schema, image=None, image_mime=None):
         self.calls.append(schema.__name__)
         if self.error:
             raise self.error
+        if schema.__name__ == "SecondOpinionLLM":
+            assert image and image_mime == "image/jpeg"
+            return schema.model_validate(
+                {"is_plant_leaf": True, "crop": "tomato", "condition": "leaf miner damage", "confidence": "medium",
+                 "visible_signs": ["Winding pale tunnels inside the leaf."],
+                 "other_possibilities": ["early blight"],
+                 "next_steps": ["Remove and destroy mined leaves.", "Spray imidacloprid 17.8% SL @ 0.3 ml/l."]}),                 {"model": self.model, "latency_ms": 3.0, "attempts": 1}
         cid = "niphm-ipm-tomato-tomato__early_blight"
         out = ({"summary": "Top class is early blight.",
                 "claims": [{"text": "Remove infected leaves to slow it.", "chunk_ids": [cid]},
@@ -355,6 +362,8 @@ def test_no_evidence_means_no_genai_call(samples_dir, stub):
             stub.next = d
             case = CaseResponse.model_validate(post_image(client).json())
             assert case.genai.status == "skipped" and case.assessment is None
+        assert fake.calls == ["SecondOpinionLLM", "SecondOpinionLLM"]   # the photo look, not an assessment
+        fake.calls.clear()
         stub.next = "DISEASE_DETECTED"
         retr = client.app.state.kv.retriever
         retr.search = lambda *a, **k: FakeResult("INSUFFICIENT_EVIDENCE", reason="no_passage_above_min_score")
@@ -396,3 +405,44 @@ def test_not_plant_messages_do_not_repeat_quality_advice():
     msgs = messages_for(Decision.NOT_PLANT, ["plant_gate_below_threshold", "too_dark"], 150)
     assert msgs and not any("dark" in m.lower() for m in msgs)
     assert any("dark" in m.lower() for m in messages_for(Decision.POOR_QUALITY, ["too_dark"], 150))
+
+
+# ---------------------------------------------------------------- AI second opinion (2026-12-06), fake Gemini
+@pytest.mark.parametrize("decision", ["UNCERTAIN", "OUT_OF_SCOPE", "NOT_PLANT"])
+def test_second_opinion_when_the_model_gives_no_answer(samples_dir, stub, decision):
+    fake = FakeGemini()
+    with make_client(samples_dir, pipeline=stub, genai=fake) as client:
+        stub.next = decision
+        case = CaseResponse.model_validate(post_image(client).json())
+        assert case.decision == Decision(decision)                     # the trained model's decision is unchanged
+        so = case.second_opinion
+        assert case.second_opinion_status.status == "ok" and so.condition == "leaf miner damage"
+        assert so.next_steps == ["Remove and destroy mined leaves."]   # chemical + dose sentence removed
+        assert so.removed_sentences == 1 and "not the trained model" in so.note
+        rec = CaseRecord.model_validate(client.get(f"/api/v1/crop-doctor/cases/{case.case_id}").json())
+        assert rec.second_opinion == so
+
+
+@pytest.mark.parametrize("decision", ["HEALTHY", "DISEASE_DETECTED"])
+def test_no_second_opinion_when_the_model_answers(samples_dir, stub, decision):
+    fake = FakeGemini()
+    with make_client(samples_dir, pipeline=stub, genai=fake) as client:
+        stub.next = decision
+        case = CaseResponse.model_validate(post_image(client).json())
+        assert case.second_opinion is None and case.second_opinion_status is None
+        assert "SecondOpinionLLM" not in fake.calls
+
+
+def test_second_opinion_switched_off_or_failing(samples_dir, stub):
+    from smart_system.rag.gemini_client import GenAIError
+    fake = FakeGemini()
+    with make_client(samples_dir, pipeline=stub, genai=fake, kv_second_opinion=False) as client:
+        stub.next = "OUT_OF_SCOPE"
+        case = CaseResponse.model_validate(post_image(client).json())
+        assert case.second_opinion is None and case.second_opinion_status.status == "skipped"
+        assert fake.calls == []
+    with make_client(samples_dir, pipeline=stub, genai=FakeGemini(error=GenAIError("timeout"))) as client:
+        stub.next = "OUT_OF_SCOPE"
+        case = CaseResponse.model_validate(post_image(client).json())
+        assert case.second_opinion is None and case.second_opinion_status.status == "degraded"
+        assert case.decision == Decision.OUT_OF_SCOPE
