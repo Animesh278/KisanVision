@@ -1,0 +1,292 @@
+{
+ "built": "2026-12-06",
+ "policy": "effb0-v2-policy-2026-12-05",
+ "classifier": "effb0-v2",
+ "gate": "plant_gate-v1",
+ "profile": "fixtures",
+ "images": [
+  {
+   "id": "known_disease_lab",
+   "filename": "known_disease_lab.jpg",
+   "stated_crop": "tomato",
+   "source": {
+    "name": "PlantVillage (locked test split)",
+    "licence": "not stated by the repository; local test use only, not redistributed",
+    "repo": "https://github.com/spMohanty/PlantVillage-Dataset",
+    "file": "plantvillage/raw/color/Tomato___Early_blight/00c5c908-fc25-4710-a109-db143da23112___RS_Erly.B 7778.JPG",
+    "dataset_label": "Tomato___Early_blight",
+    "canonical_label": "tomato__early_blight",
+    "selection": "first image (sorted by path) labelled tomato__early_blight in disease_model/splits/test.csv"
+   },
+   "decision_at_build": "DISEASE_DETECTED",
+   "reasons_at_build": [],
+   "top_k_at_build": [
+    {
+     "label": "tomato__early_blight",
+     "probability": 0.9703
+    },
+    {
+     "label": "tomato__target_spot",
+     "probability": 0.0048
+    },
+    {
+     "label": "blueberry__healthy",
+     "probability": 0.0011
+    }
+   ]
+  },
+  {
+   "id": "healthy_leaf_lab",
+   "filename": "healthy_leaf_lab.jpg",
+   "stated_crop": "tomato",
+   "source": {
+    "name": "PlantVillage (locked test split)",
+    "licence": "not stated by the repository; local test use only, not redistributed",
+    "repo": "https://github.com/spMohanty/PlantVillage-Dataset",
+    "file": "plantvillage/raw/color/Tomato___healthy/0184dc6b-bfc1-4515-ac59-bbadaf524e1a___GH_HL Leaf 422.1.JPG",
+    "dataset_label": "Tomato___healthy",
+    "canonical_label": "tomato__healthy",
+    "selection": "first image (sorted by path) labelled tomato__healthy in disease_model/splits/test.csv"
+   },
+   "decision_at_build": "HEALTHY",
+   "reasons_at_build": [],
+   "top_k_at_build": [
+    {
+     "label": "tomato__healthy",
+     "probability": 0.9191
+    },
+    {
+     "label": "raspberry__healthy",
+     "probability": 0.0035
+    },
+    {
+     "label": "apple__healthy",
+     "probability": 0.0033
+    }
+   ]
+  },
+  {
+   "id": "known_disease_field",
+   "filename": "known_disease_field.jpg",
+   "stated_crop": "tomato",
+   "source": {
+    "name": "PlantDoc (official test split)",
+    "licence": "CC-BY-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "repo": "https://github.com/pratikkayal/PlantDoc-Dataset",
+    "citation": "Singh et al. 2020, PlantDoc: A Dataset for Visual Plant Disease Detection, arXiv:1911.10317",
+    "file": "test/Tomato Early blight leaf/039b47d574bc4bb8a14259a1cd96a741.jpg",
+    "dataset_label": "Tomato Early blight leaf",
+    "canonical_label": "tomato__early_blight",
+    "selection": "first PlantDoc test image (sorted by path) labelled tomato__early_blight"
+   },
+   "decision_at_build": "OUT_OF_SCOPE",
+   "reasons_at_build": [
+    "ood_energy_below_threshold"
+   ],
+   "top_k_at_build": [
+    {
+     "label": "tomato__spider_mites",
+     "probability": 0.1714
+    },
+    {
+     "label": "potato__late_blight",
+     "probability": 0.1503
+    },
+    {
+     "label": "tomato__leaf_mold",
+     "probability": 0.139
+    }
+   ]
+  },
+  {
+   "id": "known_disease_field_2",
+   "filename": "known_disease_field_2.jpg",
+   "stated_crop": "potato",
+   "source": {
+    "name": "PlantDoc (official test split)",
+    "licence": "CC-BY-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "repo": "https://github.com/pratikkayal/PlantDoc-Dataset",
+    "citation": "Singh et al. 2020, PlantDoc: A Dataset for Visual Plant Disease Detection, arXiv:1911.10317",
+    "file": "test/Potato leaf late blight/1421_0.jpeg_itok=FMtmgePj.jpg",
+    "dataset_label": "Potato leaf late blight",
+    "canonical_label": "potato__late_blight",
+    "selection": "first PlantDoc test image (sorted by path) labelled potato__late_blight"
+   },
+   "decision_at_build": "DISEASE_DETECTED",
+   "reasons_at_build": [],
+   "top_k_at_build": [
+    {
+     "label": "potato__early_blight",
+     "probability": 0.8976
+    },
+    {
+     "label": "potato__late_blight",
+     "probability": 0.0099
+    },
+    {
+     "label": "strawberry__leaf_scorch",
+     "probability": 0.0068
+    }
+   ]
+  },
+  {
+   "id": "healthy_leaf_field",
+   "filename": "healthy_leaf_field.jpg",
+   "stated_crop": "tomato",
+   "source": {
+    "name": "PlantDoc (official test split)",
+    "licence": "CC-BY-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "repo": "https://github.com/pratikkayal/PlantDoc-Dataset",
+    "citation": "Singh et al. 2020, PlantDoc: A Dataset for Visual Plant Disease Detection, arXiv:1911.10317",
+    "file": "test/Tomato leaf/1684.jpg",
+    "dataset_label": "Tomato leaf",
+    "canonical_label": "tomato__healthy",
+    "selection": "first PlantDoc test image (sorted by path) labelled tomato__healthy"
+   },
+   "decision_at_build": "UNCERTAIN",
+   "reasons_at_build": [
+    "below_selective_threshold"
+   ],
+   "top_k_at_build": [
+    {
+     "label": "tomato__healthy",
+     "probability": 0.6346
+    },
+    {
+     "label": "peach__healthy",
+     "probability": 0.0615
+    },
+    {
+     "label": "raspberry__healthy",
+     "probability": 0.0487
+    }
+   ]
+  },
+  {
+   "id": "unseen_disease",
+   "filename": "unseen_disease.jpg",
+   "stated_crop": "pepper_bell",
+   "source": {
+    "name": "PlantDoc (official test split)",
+    "licence": "CC-BY-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "repo": "https://github.com/pratikkayal/PlantDoc-Dataset",
+    "citation": "Singh et al. 2020, PlantDoc: A Dataset for Visual Plant Disease Detection, arXiv:1911.10317",
+    "file": "test/Bell_pepper leaf spot/00.jpg",
+    "dataset_label": "Bell_pepper leaf spot",
+    "canonical_label": null,
+    "selection": "first PlantDoc test image labelled 'Bell_pepper leaf spot', a condition with no class in this model's taxonomy (docs/DATASET_CARD.md)"
+   },
+   "decision_at_build": "UNCERTAIN",
+   "reasons_at_build": [
+    "crop_conflict"
+   ],
+   "top_k_at_build": [
+    {
+     "label": "pepper_bell__healthy",
+     "probability": 0.9484
+    },
+    {
+     "label": "pepper_bell__bacterial_spot",
+     "probability": 0.0516
+    }
+   ]
+  },
+  {
+   "id": "blurred_leaf",
+   "filename": "blurred_leaf.jpg",
+   "stated_crop": "tomato",
+   "source": {
+    "name": "PlantDoc (official test split)",
+    "licence": "CC-BY-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "repo": "https://github.com/pratikkayal/PlantDoc-Dataset",
+    "citation": "Singh et al. 2020, PlantDoc: A Dataset for Visual Plant Disease Detection, arXiv:1911.10317",
+    "file": "test/Tomato Early blight leaf/039b47d574bc4bb8a14259a1cd96a741.jpg",
+    "dataset_label": "Tomato Early blight leaf",
+    "canonical_label": "tomato__early_blight",
+    "selection": "known_disease_field with a Gaussian blur of radius 8 px (generated by this script)"
+   },
+   "decision_at_build": "POOR_QUALITY",
+   "reasons_at_build": [
+    "blurry"
+   ],
+   "top_k_at_build": []
+  },
+  {
+   "id": "person",
+   "filename": "person.jpg",
+   "stated_crop": null,
+   "source": {
+    "source": "COCO val2017",
+    "file": "000000001296.jpg",
+    "flickr_url": "http://farm5.staticflickr.com/4010/4690487654_90536a4a16_z.jpg",
+    "coco_url": "http://images.cocodataset.org/val2017/000000001296.jpg",
+    "licence": "Attribution-ShareAlike License",
+    "licence_url": "http://creativecommons.org/licenses/by-sa/2.0/",
+    "selection": "first COCO val2017 image (by id) with a reusable licence whose largest 'person' instance covers >= 30 % of the image"
+   },
+   "decision_at_build": "NOT_PLANT",
+   "reasons_at_build": [
+    "plant_gate_below_threshold"
+   ],
+   "top_k_at_build": []
+  },
+  {
+   "id": "animal",
+   "filename": "animal.jpg",
+   "stated_crop": null,
+   "source": {
+    "source": "COCO val2017",
+    "file": "000000253386.jpg",
+    "flickr_url": "http://farm4.staticflickr.com/3196/3037448990_28822471dd_z.jpg",
+    "coco_url": "http://images.cocodataset.org/val2017/000000253386.jpg",
+    "licence": "Attribution License",
+    "licence_url": "http://creativecommons.org/licenses/by/2.0/",
+    "selection": "first COCO val2017 image (by id) with a reusable licence whose largest 'dog' instance covers >= 30 % of the image"
+   },
+   "decision_at_build": "POOR_QUALITY",
+   "reasons_at_build": [
+    "too_dark"
+   ],
+   "top_k_at_build": []
+  },
+  {
+   "id": "object",
+   "filename": "object.jpg",
+   "stated_crop": null,
+   "source": {
+    "source": "COCO val2017",
+    "file": "000000080949.jpg",
+    "flickr_url": "http://farm3.staticflickr.com/2221/2232846153_5eee9c75fc_z.jpg",
+    "coco_url": "http://images.cocodataset.org/val2017/000000080949.jpg",
+    "licence": "Attribution-ShareAlike License",
+    "licence_url": "http://creativecommons.org/licenses/by-sa/2.0/",
+    "selection": "first COCO val2017 image (by id) with a reusable licence whose largest 'laptop' instance covers >= 30 % of the image"
+   },
+   "decision_at_build": "NOT_PLANT",
+   "reasons_at_build": [
+    "plant_gate_below_threshold"
+   ],
+   "top_k_at_build": []
+  },
+  {
+   "id": "document",
+   "filename": "document.jpg",
+   "stated_crop": null,
+   "source": {
+    "source": "generated by execution/build_field_samples.py",
+    "licence": "none (generated)",
+    "selection": "synthetic printed page: lines of 'text' on white"
+   },
+   "decision_at_build": "POOR_QUALITY",
+   "reasons_at_build": [
+    "overexposed"
+   ],
+   "top_k_at_build": []
+  }
+ ]
+}

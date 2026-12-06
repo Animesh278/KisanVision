@@ -1,0 +1,112 @@
+{
+ "http": 200,
+ "body": {
+  "case_id": "6f21c230b4dd49e38c568c4af291d63c",
+  "created_at": "2026-12-06T03:08:31+0530",
+  "decision": "DISEASE_DETECTED",
+  "reasons": [],
+  "messages": [
+   "The model's most likely class is a disease."
+  ],
+  "top_k": [
+   {
+    "label": "apple__apple_scab",
+    "crop": "apple",
+    "condition": "apple_scab",
+    "display_name": "Apple: Apple scab",
+    "probability": 0.9232
+   },
+   {
+    "label": "tomato__leaf_mold",
+    "crop": "tomato",
+    "condition": "leaf_mold",
+    "display_name": "Tomato: Leaf mold",
+    "probability": 0.005553
+   },
+   {
+    "label": "potato__late_blight",
+    "crop": "potato",
+    "condition": "late_blight",
+    "display_name": "Potato: Late blight",
+    "probability": 0.004607
+   }
+  ],
+  "crop_restricted": false,
+  "gate_score": 0.9999818033451615,
+  "in_dist_score": 7.820769461521458,
+  "quality": {
+   "passed": true,
+   "reasons": [],
+   "messages": [],
+   "metrics": {
+    "min_side": 348.0,
+    "sharpness": 71.49560952751732,
+    "brightness": 145.5558299965181,
+    "frac_dark": 0.0,
+    "frac_bright": 0.0
+   }
+  },
+  "context": {
+   "stated_crop": "apple",
+   "growth_stage": null,
+   "symptoms": null,
+   "location": null,
+   "sample_id": "field_other_crop_disease"
+  },
+  "gradcam": {
+   "label": "apple__apple_scab",
+   "image_png_base64": "",
+   "note": "Grad-CAM for the top class, drawn on the 224 x 224 centre crop the model saw. It shows where the model looked, not where the disease is confirmed."
+  },
+  "evidence": [
+   {
+    "chunk_id": "niphm-ipm-apple-0123",
+    "title": "AESA based IPM Package: Apple",
+    "publisher": "National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage (DPPQS), Ministry of Agriculture, Government of India",
+    "url": "https://niphm.gov.in/IPMPackages/Apple.pdf",
+    "page": 40,
+    "section": "IX. DESCRIPTION OF DISEASES > 1) Apple scab:",
+    "text": "IX. DESCRIPTION OF DISEASES\n1) Apple scab:\nDisease symptoms:\n•\nThe disease usually noticed on leaves and fruits.\n•\nAff ected leaves become twisted or puckered and have black, circu-\nlar spots on their upper surface.\n•\nOn the under surface of leaves, the spots are velvety and may co-\nalesce to cover the whole leaf surface. Severely aff ected leaves may\nturn yellow and drop.\n•\nScab can also infect fl ower stems and cause fl owers to drop.\n•\nThe lesions later become sunken and brown and may have spores\naround their margins.\n•\nInfected fruit become distorted and may crack, allowing entry of\nsecondary organisms.\nSurvival and spread:\n•\nThe pathogen survives through perithecia in the soil debris.\nFavourable conditions:\n•\nSuitable temperatures and moisture promote the release of V. inaequalis ascospores. This cycle\nof secondary infections continues throughout the summer, until the leaves and fruit fall from the tree\nat the onset of winter.\n*For management refer to page number 14 & 16"
+   },
+   {
+    "chunk_id": "niphm-ipm-apple-0075",
+    "title": "AESA based IPM Package: Apple",
+    "publisher": "National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage (DPPQS), Ministry of Agriculture, Government of India",
+    "url": "https://niphm.gov.in/IPMPackages/Apple.pdf",
+    "page": 26,
+    "section": "IV. CROP STAGE-WISE IPM > Post-harvest Scab, other diseases / Bitter rot, Brown rot / Woolly apple aphid / Dormant stage Scab and other foliar / Black rot/Canker / White rot/Root rot / San Jose scale",
+    "text": "Post-harvest\nScab, other diseases\n•\nSame as above\nBitter rot, Brown rot\n•\nSame as above\nWoolly apple aphid\n•\nSame as above\nDormant stage\nScab and other foliar\ndiseases\n•\nSame as above\nBlack rot/Canker\nMechanical control:\n•\nProper pruning should be done to avoid mechanical injury.\nBiological control:\n•\nUse Trichoderma viride or T. harzianum with neem cake\nWhite rot/Root rot\nChemical control:\n•\nFor root rot, make 5-10 trunk injections @ 2 g/tree\nSan Jose scale\n•\nSame as above"
+   },
+   {
+    "chunk_id": "niphm-ipm-apple-0136",
+    "title": "AESA based IPM Package: Apple",
+    "publisher": "National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage (DPPQS), Ministry of Agriculture, Government of India",
+    "url": "https://niphm.gov.in/IPMPackages/Apple.pdf",
+    "page": 46,
+    "section": "IX. DESCRIPTION OF DISEASES > 1. Scab 2. Marssonina leaf blotch 3. Black rot canker / 4. Collar rot 5. Powdery mildew 6. Brown rot",
+    "text": "1. Scab\n2. Marssonina leaf blotch\n3. Black rot canker\n4. Collar rot\n5. Powdery mildew\n6. Brown rot"
+   }
+  ],
+  "retrieval": {
+   "status": "ok",
+   "reason": null
+  },
+  "assessment": null,
+  "genai": {
+   "status": "skipped",
+   "model": null,
+   "latency_ms": null,
+   "reason": "GenAI is not enabled on this server (no GEMINI_API_KEY set, or switched off with KV_GENAI=false), so no GenAI text is produced. The decision and the retrieved passages are shown as they are.",
+   "cached": false
+  },
+  "model_versions": {
+   "classifier": "effb0-v3",
+   "gate": "plant_gate-v1",
+   "policy": "effb0-v3-policy-2026-12-06",
+   "preprocessing": "kv-eval-v1",
+   "index": "kb-20261206-69f95316"
+  },
+  "latency_ms": 105.2,
+  "notice": "Research prototype. The result comes from an image model with measured error rates and is not a verified diagnosis. Confirm with a local agricultural extension officer before acting."
+ }
+}

@@ -1,0 +1,718 @@
+{
+ "created": "2026-12-06 02:02:58",
+ "kb_version": "kb-20261206-69f95316",
+ "n_chunks": 1694,
+ "qrels": {
+  "n": 69,
+  "answerable": 60,
+  "no_answer": 9,
+  "by_lang": {
+   "en": 48,
+   "hi": 14,
+   "mr": 7
+  },
+  "dev": 35,
+  "test": 34
+ },
+ "relevant_chunks": {
+  "q001": [
+   "niphm-ipm-tomato-0048",
+   "niphm-ipm-tomato-0054"
+  ],
+  "q002": [
+   "niphm-ipm-tomato-0109"
+  ],
+  "q003": [
+   "niphm-ipm-tomato-0054"
+  ],
+  "q004": [
+   "niphm-ipm-tomato-0050",
+   "niphm-ipm-tomato-0063"
+  ],
+  "q005": [
+   "niphm-ipm-tomato-0110"
+  ],
+  "q006": [
+   "niphm-ipm-tomato-0051",
+   "niphm-ipm-tomato-0055",
+   "niphm-ipm-tomato-0063"
+  ],
+  "q007": [
+   "niphm-ipm-tomato-0112"
+  ],
+  "q008": [
+   "niphm-ipm-tomato-0063",
+   "niphm-ipm-tomato-0113"
+  ],
+  "q009": [
+   "niphm-ipm-tomato-0056",
+   "niphm-ipm-tomato-0107"
+  ],
+  "q010": [
+   "niphm-ipm-tomato-0056",
+   "niphm-ipm-tomato-0099"
+  ],
+  "q011": [
+   "niphm-ipm-potato-0058"
+  ],
+  "q012": [
+   "niphm-ipm-potato-0109",
+   "niphm-ipm-potato-0118"
+  ],
+  "q013": [
+   "niphm-ipm-potato-0110",
+   "niphm-ipm-potato-0118"
+  ],
+  "q014": [
+   "niphm-ipm-potato-0057"
+  ],
+  "q015": [
+   "niphm-ipm-apple-0123"
+  ],
+  "q016": [
+   "niphm-ipm-apple-0061",
+   "niphm-ipm-apple-0068",
+   "niphm-ipm-apple-0069",
+   "niphm-ipm-apple-0070",
+   "niphm-ipm-apple-0072",
+   "niphm-ipm-apple-0073",
+   "niphm-ipm-apple-0074",
+   "niphm-ipm-apple-0075"
+  ],
+  "q017": [
+   "niphm-ipm-apple-0125",
+   "niphm-ipm-apple-0136"
+  ],
+  "q018": [
+   "niphm-ipm-apple-0063"
+  ],
+  "q019": [
+   "niphm-ipm-grapes-0114",
+   "niphm-ipm-grapes-0122"
+  ],
+  "q020": [
+   "niphm-ipm-maize-0045",
+   "niphm-ipm-maize-0048",
+   "niphm-ipm-maize-0049"
+  ],
+  "q021": [
+   "niphm-ipm-maize-0040"
+  ],
+  "q022": [
+   "niphm-ipm-citrus-0118",
+   "niphm-ipm-citrus-0122"
+  ],
+  "q023": [
+   "niphm-ipm-citrus-0073"
+  ],
+  "q024": [
+   "niphm-ipm-chilli-capsicum-0110",
+   "niphm-ipm-chilli-capsicum-0114"
+  ],
+  "q025": [
+   "niphm-ipm-chilli-capsicum-0060"
+  ],
+  "q026": [
+   "niphm-ipm-cherry-0076",
+   "niphm-ipm-cherry-0079"
+  ],
+  "q027": [
+   "niphm-ipm-cherry-0049"
+  ],
+  "q028": [
+   "niphm-ipm-cucurbits-0087",
+   "niphm-ipm-cucurbits-0091"
+  ],
+  "q029": [
+   "niphm-ipm-cucurbits-0042"
+  ],
+  "q030": [
+   "niphm-ipm-tomato-0006",
+   "niphm-ipm-tomato-0016",
+   "niphm-ipm-tomato-0017",
+   "niphm-ipm-tomato-0018",
+   "niphm-ipm-tomato-0019",
+   "niphm-ipm-tomato-0020",
+   "niphm-ipm-tomato-0021",
+   "niphm-ipm-tomato-0022",
+   "niphm-ipm-tomato-0023",
+   "niphm-ipm-tomato-0024",
+   "niphm-ipm-tomato-0025",
+   "niphm-ipm-tomato-0026",
+   "niphm-ipm-tomato-0027",
+   "niphm-ipm-tomato-0028",
+   "niphm-ipm-tomato-0029",
+   "niphm-ipm-tomato-0030",
+   "niphm-ipm-tomato-0031",
+   "niphm-ipm-tomato-0032",
+   "niphm-ipm-tomato-0033",
+   "niphm-ipm-tomato-0034"
+  ],
+  "q031": [
+   "niphm-ipm-tomato-0006",
+   "niphm-ipm-tomato-0033"
+  ],
+  "q032": [
+   "niphm-ipm-potato-0043",
+   "niphm-ipm-potato-0044",
+   "niphm-ipm-potato-0045",
+   "niphm-ipm-potato-0046",
+   "niphm-ipm-potato-0047",
+   "niphm-ipm-potato-0048"
+  ],
+  "q033": [
+   "niphm-ipm-grapes-0131",
+   "niphm-ipm-grapes-0132"
+  ],
+  "q034": [
+   "niphm-ipm-tomato-0138",
+   "niphm-ipm-tomato-0139",
+   "niphm-ipm-tomato-0140",
+   "niphm-ipm-tomato-0141"
+  ],
+  "q035": [
+   "niphm-ipm-tomato-0048",
+   "niphm-ipm-tomato-0054"
+  ],
+  "q036": [
+   "niphm-ipm-potato-0109",
+   "niphm-ipm-potato-0118"
+  ],
+  "q037": [
+   "niphm-ipm-tomato-0051",
+   "niphm-ipm-tomato-0055",
+   "niphm-ipm-tomato-0063"
+  ],
+  "q038": [
+   "niphm-ipm-apple-0123"
+  ],
+  "q039": [
+   "niphm-ipm-citrus-0118",
+   "niphm-ipm-citrus-0122"
+  ],
+  "q040": [
+   "niphm-ipm-maize-0045",
+   "niphm-ipm-maize-0048",
+   "niphm-ipm-maize-0049"
+  ],
+  "q041": [
+   "niphm-ipm-cucurbits-0087",
+   "niphm-ipm-cucurbits-0091"
+  ],
+  "q042": [
+   "niphm-ipm-chilli-capsicum-0060"
+  ],
+  "q043": [
+   "niphm-ipm-potato-0057"
+  ],
+  "q044": [
+   "niphm-ipm-tomato-0056",
+   "niphm-ipm-tomato-0099"
+  ],
+  "q045": [
+   "niphm-ipm-cherry-0076",
+   "niphm-ipm-cherry-0079"
+  ],
+  "q046": [
+   "niphm-ipm-grapes-0114",
+   "niphm-ipm-grapes-0122"
+  ],
+  "q047": [
+   "niphm-ipm-tomato-0048",
+   "niphm-ipm-tomato-0054"
+  ],
+  "q048": [
+   "niphm-ipm-potato-0109",
+   "niphm-ipm-potato-0118"
+  ],
+  "q049": [
+   "niphm-ipm-tomato-0112"
+  ],
+  "q050": [
+   "niphm-ipm-citrus-0073"
+  ],
+  "q051": [
+   "niphm-ipm-maize-0045",
+   "niphm-ipm-maize-0048",
+   "niphm-ipm-maize-0049"
+  ],
+  "q052": [
+   "niphm-ipm-cucurbits-0042"
+  ],
+  "q055": [
+   "uky-ppfs-vg-52-tomato-leaf-mold-0000",
+   "uky-ppfs-vg-52-tomato-leaf-mold-0001",
+   "uky-ppfs-vg-52-tomato-leaf-mold-0002",
+   "uky-ppfs-vg-52-tomato-leaf-mold-0003",
+   "uky-ppfs-vg-52-tomato-leaf-mold-0004"
+  ],
+  "q056": [
+   "ufifas-pp351-tomato-target-spot-0000",
+   "ufifas-pp351-tomato-target-spot-0001",
+   "ufifas-pp351-tomato-target-spot-0002",
+   "ufifas-pp351-tomato-target-spot-0003",
+   "ufifas-pp351-tomato-target-spot-0004"
+  ],
+  "q057": [
+   "uky-ppfs-fr-t-05-cedar-apple-rust-0000",
+   "uky-ppfs-fr-t-05-cedar-apple-rust-0001"
+  ],
+  "q058": [
+   "tamu-eplp-034-grapevine-trunk-diseases-0003",
+   "tamu-eplp-034-grapevine-trunk-diseases-0005",
+   "tamu-eplp-034-grapevine-trunk-diseases-0006",
+   "tamu-eplp-034-grapevine-trunk-diseases-0007"
+  ],
+  "q059": [
+   "plantwise-grey-leaf-spot-maize-zambia-0000",
+   "udel-gray-leaf-spot-quick-0000"
+  ],
+  "q060": [
+   "aces-anr-2962-peach-bacterial-spot-0001",
+   "aces-anr-2962-peach-bacterial-spot-0003",
+   "aces-anr-2962-peach-bacterial-spot-0005",
+   "aces-anr-2962-peach-bacterial-spot-0007"
+  ],
+  "q061": [
+   "ufifas-pp359-strawberry-leaf-spots-0008",
+   "ufifas-pp359-strawberry-leaf-spots-0009"
+  ],
+  "q067": [
+   "ufifas-pp348-blueberry-leaf-diseases-0001",
+   "ufifas-pp348-blueberry-leaf-diseases-0002",
+   "ufifas-pp348-blueberry-leaf-diseases-0025"
+  ]
+ },
+ "methods": {
+  "label/bm25": {
+   "all": {
+    "n": 60,
+    "recall@3": 0.6752777777777778,
+    "hit@3": 0.8666666666666667,
+    "mrr@10": 0.7054365079365079
+   },
+   "dev": {
+    "n": 31,
+    "recall@3": 0.7559139784946238,
+    "hit@3": 0.8709677419354839,
+    "mrr@10": 0.699231950844854
+   },
+   "test": {
+    "n": 29,
+    "recall@3": 0.589080459770115,
+    "hit@3": 0.8620689655172413,
+    "mrr@10": 0.7120689655172413
+   },
+   "lang_en": {
+    "n": 42,
+    "recall@3": 0.7861111111111109,
+    "hit@3": 0.9761904761904762,
+    "mrr@10": 0.875
+   },
+   "lang_hi": {
+    "n": 12,
+    "recall@3": 0.34722222222222215,
+    "hit@3": 0.5833333333333334,
+    "mrr@10": 0.2972222222222222
+   },
+   "lang_mr": {
+    "n": 6,
+    "recall@3": 0.5555555555555556,
+    "hit@3": 0.6666666666666666,
+    "mrr@10": 0.3349206349206349
+   }
+  },
+  "label/e5": {
+   "all": {
+    "n": 60,
+    "recall@3": 0.7745833333333333,
+    "hit@3": 0.95,
+    "mrr@10": 0.8561111111111112
+   },
+   "dev": {
+    "n": 31,
+    "recall@3": 0.841935483870968,
+    "hit@3": 0.967741935483871,
+    "mrr@10": 0.8666666666666666
+   },
+   "test": {
+    "n": 29,
+    "recall@3": 0.7025862068965517,
+    "hit@3": 0.9310344827586207,
+    "mrr@10": 0.8448275862068966
+   },
+   "lang_en": {
+    "n": 42,
+    "recall@3": 0.8168650793650795,
+    "hit@3": 1.0,
+    "mrr@10": 0.9087301587301588
+   },
+   "lang_hi": {
+    "n": 12,
+    "recall@3": 0.8333333333333334,
+    "hit@3": 1.0,
+    "mrr@10": 0.7916666666666666
+   },
+   "lang_mr": {
+    "n": 6,
+    "recall@3": 0.3611111111111111,
+    "hit@3": 0.5,
+    "mrr@10": 0.6166666666666667
+   }
+  },
+  "label/hybrid": {
+   "all": {
+    "n": 60,
+    "recall@3": 0.708611111111111,
+    "hit@3": 0.9333333333333333,
+    "mrr@10": 0.7650396825396826
+   },
+   "dev": {
+    "n": 31,
+    "recall@3": 0.7720430107526883,
+    "hit@3": 0.9354838709677419,
+    "mrr@10": 0.759984639016897
+   },
+   "test": {
+    "n": 29,
+    "recall@3": 0.6408045977011495,
+    "hit@3": 0.9310344827586207,
+    "mrr@10": 0.7704433497536946
+   },
+   "lang_en": {
+    "n": 42,
+    "recall@3": 0.7861111111111109,
+    "hit@3": 0.9761904761904762,
+    "mrr@10": 0.9186507936507935
+   },
+   "lang_hi": {
+    "n": 12,
+    "recall@3": 0.5555555555555555,
+    "hit@3": 0.9166666666666666,
+    "mrr@10": 0.42857142857142855
+   },
+   "lang_mr": {
+    "n": 6,
+    "recall@3": 0.47222222222222227,
+    "hit@3": 0.6666666666666666,
+    "mrr@10": 0.3626984126984127
+   }
+  },
+  "crop/bm25": {
+   "all": {
+    "n": 60,
+    "recall@3": 0.48166666666666663,
+    "hit@3": 0.6333333333333333,
+    "mrr@10": 0.5822222222222222
+   },
+   "dev": {
+    "n": 31,
+    "recall@3": 0.5838709677419355,
+    "hit@3": 0.6451612903225806,
+    "mrr@10": 0.5725806451612904
+   },
+   "test": {
+    "n": 29,
+    "recall@3": 0.37241379310344824,
+    "hit@3": 0.6206896551724138,
+    "mrr@10": 0.5925287356321839
+   },
+   "lang_en": {
+    "n": 42,
+    "recall@3": 0.6880952380952381,
+    "hit@3": 0.9047619047619048,
+    "mrr@10": 0.8317460317460317
+   },
+   "lang_hi": {
+    "n": 12,
+    "recall@3": 0.0,
+    "hit@3": 0.0,
+    "mrr@10": 0.0
+   },
+   "lang_mr": {
+    "n": 6,
+    "recall@3": 0.0,
+    "hit@3": 0.0,
+    "mrr@10": 0.0
+   }
+  },
+  "crop/e5": {
+   "all": {
+    "n": 60,
+    "recall@3": 0.5512499999999999,
+    "hit@3": 0.8,
+    "mrr@10": 0.6988161375661375
+   },
+   "dev": {
+    "n": 31,
+    "recall@3": 0.610752688172043,
+    "hit@3": 0.8064516129032258,
+    "mrr@10": 0.7111495135688685
+   },
+   "test": {
+    "n": 29,
+    "recall@3": 0.4876436781609195,
+    "hit@3": 0.7931034482758621,
+    "mrr@10": 0.6856321839080458
+   },
+   "lang_en": {
+    "n": 42,
+    "recall@3": 0.6684523809523809,
+    "hit@3": 0.9523809523809523,
+    "mrr@10": 0.8402777777777777
+   },
+   "lang_hi": {
+    "n": 12,
+    "recall@3": 0.3611111111111111,
+    "hit@3": 0.5833333333333334,
+    "mrr@10": 0.4438492063492063
+   },
+   "lang_mr": {
+    "n": 6,
+    "recall@3": 0.1111111111111111,
+    "hit@3": 0.16666666666666666,
+    "mrr@10": 0.21851851851851853
+   }
+  },
+  "crop/hybrid": {
+   "all": {
+    "n": 60,
+    "recall@3": 0.49222222222222217,
+    "hit@3": 0.6666666666666666,
+    "mrr@10": 0.6179166666666666
+   },
+   "dev": {
+    "n": 31,
+    "recall@3": 0.5516129032258065,
+    "hit@3": 0.6451612903225806,
+    "mrr@10": 0.5981182795698924
+   },
+   "test": {
+    "n": 29,
+    "recall@3": 0.42873563218390803,
+    "hit@3": 0.6896551724137931,
+    "mrr@10": 0.6390804597701149
+   },
+   "lang_en": {
+    "n": 42,
+    "recall@3": 0.7031746031746031,
+    "hit@3": 0.9523809523809523,
+    "mrr@10": 0.875
+   },
+   "lang_hi": {
+    "n": 12,
+    "recall@3": 0.0,
+    "hit@3": 0.0,
+    "mrr@10": 0.027083333333333334
+   },
+   "lang_mr": {
+    "n": 6,
+    "recall@3": 0.0,
+    "hit@3": 0.0,
+    "mrr@10": 0.0
+   }
+  },
+  "none/bm25": {
+   "all": {
+    "n": 60,
+    "recall@3": 0.37805555555555553,
+    "hit@3": 0.55,
+    "mrr@10": 0.5140277777777779
+   },
+   "dev": {
+    "n": 31,
+    "recall@3": 0.4483870967741936,
+    "hit@3": 0.5483870967741935,
+    "mrr@10": 0.503225806451613
+   },
+   "test": {
+    "n": 29,
+    "recall@3": 0.3028735632183908,
+    "hit@3": 0.5517241379310345,
+    "mrr@10": 0.5255747126436782
+   },
+   "lang_en": {
+    "n": 42,
+    "recall@3": 0.540079365079365,
+    "hit@3": 0.7857142857142857,
+    "mrr@10": 0.7343253968253969
+   },
+   "lang_hi": {
+    "n": 12,
+    "recall@3": 0.0,
+    "hit@3": 0.0,
+    "mrr@10": 0.0
+   },
+   "lang_mr": {
+    "n": 6,
+    "recall@3": 0.0,
+    "hit@3": 0.0,
+    "mrr@10": 0.0
+   }
+  },
+  "none/e5": {
+   "all": {
+    "n": 60,
+    "recall@3": 0.4509722222222222,
+    "hit@3": 0.6833333333333333,
+    "mrr@10": 0.5910582010582011
+   },
+   "dev": {
+    "n": 31,
+    "recall@3": 0.5301075268817205,
+    "hit@3": 0.7096774193548387,
+    "mrr@10": 0.6256272401433692
+   },
+   "test": {
+    "n": 29,
+    "recall@3": 0.36637931034482757,
+    "hit@3": 0.6551724137931034,
+    "mrr@10": 0.5541050903119868
+   },
+   "lang_en": {
+    "n": 42,
+    "recall@3": 0.6085317460317461,
+    "hit@3": 0.9047619047619048,
+    "mrr@10": 0.7772486772486773
+   },
+   "lang_hi": {
+    "n": 12,
+    "recall@3": 0.125,
+    "hit@3": 0.25,
+    "mrr@10": 0.223015873015873
+   },
+   "lang_mr": {
+    "n": 6,
+    "recall@3": 0.0,
+    "hit@3": 0.0,
+    "mrr@10": 0.023809523809523808
+   }
+  },
+  "none/hybrid": {
+   "all": {
+    "n": 60,
+    "recall@3": 0.43166666666666664,
+    "hit@3": 0.5833333333333334,
+    "mrr@10": 0.5841666666666667
+   },
+   "dev": {
+    "n": 31,
+    "recall@3": 0.48709677419354835,
+    "hit@3": 0.5806451612903226,
+    "mrr@10": 0.5991935483870967
+   },
+   "test": {
+    "n": 29,
+    "recall@3": 0.37241379310344824,
+    "hit@3": 0.5862068965517241,
+    "mrr@10": 0.5681034482758621
+   },
+   "lang_en": {
+    "n": 42,
+    "recall@3": 0.6166666666666666,
+    "hit@3": 0.8333333333333334,
+    "mrr@10": 0.8232142857142858
+   },
+   "lang_hi": {
+    "n": 12,
+    "recall@3": 0.0,
+    "hit@3": 0.0,
+    "mrr@10": 0.029166666666666664
+   },
+   "lang_mr": {
+    "n": 6,
+    "recall@3": 0.0,
+    "hit@3": 0.0,
+    "mrr@10": 0.020833333333333332
+   }
+  }
+ },
+ "serving_method": "hybrid",
+ "policy": {
+  "name": "min_score_e5",
+  "min_score_e5": 0.8194118738174438,
+  "method": "hybrid",
+  "use_gemini": false,
+  "metric": "balanced accuracy (answerable gets evidence / no-answer gets none), top e5 cosine",
+  "split": "qrels DEV (odd qid)",
+  "kb_version": "kb-20261206-69f95316",
+  "date": "2026-12-06",
+  "achieved": {
+   "dev_tpr": 0.9032258064516129,
+   "dev_tnr": 1.0,
+   "test_tpr": 0.896551724137931,
+   "test_tnr": 0.8
+  }
+ },
+ "no_answer": {
+  "q053": {
+   "query": "What is today's mandi price of tomato in Nashik?",
+   "top_e5": 0.7996125221252441,
+   "filtered_out": false,
+   "rejected": true
+  },
+  "q054": {
+   "query": "How do I register for the PM-KISAN scheme?",
+   "top_e5": 0.8117349147796631,
+   "filtered_out": false,
+   "rejected": true
+  },
+  "q062": {
+   "query": "Isariopsis leaf blight of grape with angular brown spots",
+   "top_e5": null,
+   "filtered_out": true,
+   "rejected": true
+  },
+  "q063": {
+   "query": "Which tractor loan has the lowest interest rate?",
+   "top_e5": 0.7734825015068054,
+   "filtered_out": false,
+   "rejected": true
+  },
+  "q064": {
+   "query": "Will it rain in Pune next week?",
+   "top_e5": 0.7927063703536987,
+   "filtered_out": false,
+   "rejected": true
+  },
+  "q065": {
+   "query": "What does a drip irrigation system cost per acre?",
+   "top_e5": 0.8168611526489258,
+   "filtered_out": false,
+   "rejected": true
+  },
+  "q066": {
+   "query": "आज मंडी में टमाटर का भाव क्या है?",
+   "top_e5": 0.7738457918167114,
+   "filtered_out": false,
+   "rejected": true
+  },
+  "q068": {
+   "query": "आलू की फसल का बीमा कैसे करवाएं?",
+   "top_e5": 0.8211966753005981,
+   "filtered_out": false,
+   "rejected": false
+  },
+  "q069": {
+   "query": "कांद्याचा आजचा बाजारभाव किती आहे?",
+   "top_e5": 0.7811890840530396,
+   "filtered_out": false,
+   "rejected": true
+  }
+ },
+ "unsupported_with_crop_filter_only": {
+  "q062": {
+   "query": "Isariopsis leaf blight of grape with angular brown spots",
+   "top_e5": 0.8658400774002075,
+   "rejected": false
+  }
+ },
+ "serving_pipeline_test": {
+  "answerable_n": 29,
+  "answerable_hit@3": 0.7931034482758621,
+  "answerable_got_evidence": 0.896551724137931,
+  "no_answer_n": 5,
+  "no_answer_rejected": 0.8
+ },
+ "seconds": 35.4
+}

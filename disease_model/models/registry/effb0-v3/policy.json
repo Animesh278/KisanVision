@@ -1,0 +1,242 @@
+{
+ "policy_version": "effb0-v3-policy-2026-12-06",
+ "run_id": "effb0-v3",
+ "gate_id": "plant_gate-v1",
+ "created": "2026-12-06 02:48:26",
+ "git_commit": "918c510ef8+dirty",
+ "thresholds": [
+  {
+   "name": "temperature",
+   "value": 1.0,
+   "metric": "NLL (temperature scaling, LBFGS)",
+   "target": "min NLL",
+   "split": "calib",
+   "run_id": "effb0-v3",
+   "date": "2026-12-06",
+   "achieved": {
+    "ece_15_before": 0.09445910720626235,
+    "ece_15_after": 0.09445910720626235
+   }
+  },
+  {
+   "name": "tau_energy",
+   "value": 3.95105242729187,
+   "metric": "in-distribution score T*logsumexp(z/T); TPR on val, each domain",
+   "target": 0.95,
+   "split": "val",
+   "run_id": "effb0-v3",
+   "date": "2026-12-06",
+   "achieved": {
+    "tpr_all": 0.997702368328031,
+    "tpr_field": 0.9515418502202643,
+    "tpr_lab": 0.9996317436936107
+   }
+  },
+  {
+   "name": "tau_select",
+   "value": 0.8450625538825989,
+   "metric": "selective error on calib[each] rows passing tau_energy",
+   "target": 0.1,
+   "split": "calib:each",
+   "run_id": "effb0-v3",
+   "date": "2026-12-06",
+   "achieved": {
+    "all": {
+     "n": 5643,
+     "threshold": 0.21218550205230713,
+     "coverage": 1.0,
+     "selective_error": 0.015062909799751905,
+     "error_at_full_coverage": 0.015062909799751889,
+     "at_chosen_threshold": {
+      "coverage": 0.8865851497430445,
+      "selective_error": 0.003397961223266077
+     }
+    },
+    "field": {
+     "n": 213,
+     "threshold": 0.8450625538825989,
+     "coverage": 0.49765258215962443,
+     "selective_error": 0.09433962264150944,
+     "error_at_full_coverage": 0.2676056338028169,
+     "at_chosen_threshold": {
+      "coverage": 0.49765258215962443,
+      "selective_error": 0.09433962264150941
+     }
+    },
+    "lab": {
+     "n": 5430,
+     "threshold": 0.42295053601264954,
+     "coverage": 1.0,
+     "selective_error": 0.005156537753222836,
+     "error_at_full_coverage": 0.0051565377532228895,
+     "at_chosen_threshold": {
+      "coverage": 0.901841620626151,
+      "selective_error": 0.0014294465999591388
+     }
+    }
+   }
+  },
+  {
+   "name": "tau_gate",
+   "value": 0.9239365041601812,
+   "metric": "plant-gate P(plant); FRR on validation leaves, each domain (plant_gate-v1)",
+   "target": 0.03,
+   "split": "val leaves + ood_gate_val",
+   "run_id": "effb0-v3",
+   "date": "2026-12-06",
+   "achieved": {
+    "frr_leaves": 0.009136212624584718,
+    "frr_field_leaves": 0.02643171806167401,
+    "frr_lab_leaves": 0.00511770726714432,
+    "frr_plantlike": 0.9791666666666666,
+    "far_negatives": 0.0
+   }
+  },
+  {
+   "name": "quality.min_side",
+   "value": 150.0,
+   "metric": "1.0th percentile per domain of train sample (n=4000, field rows all, lab sampled), most permissive domain",
+   "target": "p1",
+   "split": "train",
+   "run_id": "effb0-v3",
+   "date": "2026-12-06",
+   "achieved": null
+  },
+  {
+   "name": "quality.sharpness_min",
+   "value": 3.2044417855131906,
+   "metric": "1.0th percentile per domain of train sample (n=4000, field rows all, lab sampled), most permissive domain",
+   "target": "p1",
+   "split": "train",
+   "run_id": "effb0-v3",
+   "date": "2026-12-06",
+   "achieved": null
+  },
+  {
+   "name": "quality.brightness_min",
+   "value": 56.51323649088542,
+   "metric": "1.0th percentile per domain of train sample (n=4000, field rows all, lab sampled), most permissive domain",
+   "target": "p1",
+   "split": "train",
+   "run_id": "effb0-v3",
+   "date": "2026-12-06",
+   "achieved": null
+  },
+  {
+   "name": "quality.brightness_max",
+   "value": 230.26804682985735,
+   "metric": "99.0th percentile per domain of train sample (n=4000, field rows all, lab sampled), most permissive domain",
+   "target": "p99",
+   "split": "train",
+   "run_id": "effb0-v3",
+   "date": "2026-12-06",
+   "achieved": null
+  },
+  {
+   "name": "quality.frac_dark_max",
+   "value": 0.5106373493421553,
+   "metric": "99.0th percentile per domain of train sample (n=4000, field rows all, lab sampled), most permissive domain",
+   "target": "p99",
+   "split": "train",
+   "run_id": "effb0-v3",
+   "date": "2026-12-06",
+   "achieved": null
+  },
+  {
+   "name": "quality.frac_bright_max",
+   "value": 0.7683849140442892,
+   "metric": "99.0th percentile per domain of train sample (n=4000, field rows all, lab sampled), most permissive domain",
+   "target": "p99",
+   "split": "train",
+   "run_id": "effb0-v3",
+   "date": "2026-12-06",
+   "achieved": null
+  },
+  {
+   "name": "tau_gate_exposure",
+   "value": 0.06295085694734774,
+   "metric": "plant-gate P(plant) for exposure-only quality failures; fraction of exposure-degraded val leaves below it, each variant",
+   "target": 0.03,
+   "split": "quality_val (+ gate val set)",
+   "run_id": "effb0-v3",
+   "date": "2026-12-06",
+   "achieved": {
+    "per_variant_quantile": {
+     "dark_x0.15": 0.06838473069599443,
+     "overexposed_x3": 0.06295085694734774
+    },
+    "leaves_below_dark_x0.15": 0.025380710659898477,
+    "leaves_below_overexposed_x3": 0.02577319587628866,
+    "n_exposure_only_val_leaves": 7,
+    "val_leaves_exposure_only_below": 1,
+    "n_exposure_only_val_negatives": 23,
+    "val_negatives_exposure_only_below": 22
+   }
+  }
+ ],
+ "report": {
+  "selective": {
+   "all": {
+    "n": 5643,
+    "threshold": 0.21218550205230713,
+    "coverage": 1.0,
+    "selective_error": 0.015062909799751905,
+    "error_at_full_coverage": 0.015062909799751889,
+    "at_chosen_threshold": {
+     "coverage": 0.8865851497430445,
+     "selective_error": 0.003397961223266077
+    }
+   },
+   "field": {
+    "n": 213,
+    "threshold": 0.8450625538825989,
+    "coverage": 0.49765258215962443,
+    "selective_error": 0.09433962264150944,
+    "error_at_full_coverage": 0.2676056338028169,
+    "at_chosen_threshold": {
+     "coverage": 0.49765258215962443,
+     "selective_error": 0.09433962264150941
+    }
+   },
+   "lab": {
+    "n": 5430,
+    "threshold": 0.42295053601264954,
+    "coverage": 1.0,
+    "selective_error": 0.005156537753222836,
+    "error_at_full_coverage": 0.0051565377532228895,
+    "at_chosen_threshold": {
+     "coverage": 0.901841620626151,
+     "selective_error": 0.0014294465999591388
+    }
+   }
+  },
+  "quality": {
+   "train_sample_rejected": 0.022,
+   "train_sample_rejected_by_domain": {
+    "field": 0.03257868580894534,
+    "lab": 0.013248058474189127
+   },
+   "quality_val_rejection_rate": {
+    "blur_r4": 1.0,
+    "blur_r8": 1.0,
+    "dark_x0.15": 1.0,
+    "overexposed_x3": 0.6633333333333333,
+    "tiny_96px": 1.0,
+    "valid": 0.006666666666666667
+   },
+   "quality_size": 512
+  },
+  "exposure_gate": {
+   "per_variant_quantile": {
+    "dark_x0.15": 0.06838473069599443,
+    "overexposed_x3": 0.06295085694734774
+   },
+   "leaves_below_dark_x0.15": 0.025380710659898477,
+   "leaves_below_overexposed_x3": 0.02577319587628866,
+   "n_exposure_only_val_leaves": 7,
+   "val_leaves_exposure_only_below": 1,
+   "n_exposure_only_val_negatives": 23,
+   "val_negatives_exposure_only_below": 22
+  }
+ }
+}

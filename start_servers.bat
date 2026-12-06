@@ -20,7 +20,7 @@ if not exist "frontend\node_modules" (
 )
 
 echo [1/2] Starting FastAPI Backend on http://127.0.0.1:8000 ...
-start "KisanVision Backend" cmd /k "title KisanVision Backend && venv\Scripts\python.exe -m uvicorn ai_api.api:app --host 127.0.0.1 --port 8000 --reload"
+start "KisanVision Backend" cmd /k "title KisanVision Backend && venv\Scripts\python.exe -m uvicorn ai_api.main:app --host 127.0.0.1 --port 8000"
 
 echo [2/2] Starting React Frontend on http://localhost:3000 ...
 start "KisanVision Frontend" cmd /k "title KisanVision Frontend && cd frontend && npm.cmd start"

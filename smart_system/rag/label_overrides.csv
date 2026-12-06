@@ -1,0 +1,31 @@
+chunk_id,action,canonical_label,reason
+niphm-ipm-maize-0084,remove,maize__common_rust,restricted-pesticide annexure text + photo-plate captions; no rust content (manual review 2026-12-05)
+niphm-ipm-maize-0084,remove,maize__northern_leaf_blight,restricted-pesticide annexure text + photo-plate captions (manual review 2026-12-05)
+niphm-ipm-maize-0085,remove,maize__northern_leaf_blight,photo-plate captions (pathogen names only) (manual review 2026-12-05)
+niphm-ipm-citrus-0148,remove,orange__huanglongbing,reference list (URLs) only (manual review 2026-12-05)
+niphm-ipm-tomato-0054,add,tomato__late_blight,heading 'Alternaria blight and' wraps onto a non-bold line 'late blight'; management covers both (manual review 2026-12-05)
+tamu-eplp-034-grapevine-trunk-diseases-0005,remove,grape__esca,"Bot dieback section (other trunk disease) (manual review 2026-12-06, Phase 10)"
+tamu-eplp-034-grapevine-trunk-diseases-0007,remove,grape__esca,"Eutypa dieback section (other trunk disease) (manual review 2026-12-06, Phase 10)"
+tamu-eplp-034-grapevine-trunk-diseases-0008,add,grape__esca,"trunk-disease management (scouting, pruning, wound protection, surgery) that the document applies to esca and the other GTDs (manual review 2026-12-06, Phase 10)"
+tamu-eplp-034-grapevine-trunk-diseases-0009,add,grape__esca,"trunk-disease management (scouting, pruning, wound protection, surgery) that the document applies to esca and the other GTDs (manual review 2026-12-06, Phase 10)"
+tamu-eplp-034-grapevine-trunk-diseases-0010,add,grape__esca,"trunk-disease management (scouting, pruning, wound protection, surgery) that the document applies to esca and the other GTDs (manual review 2026-12-06, Phase 10)"
+tamu-eplp-034-grapevine-trunk-diseases-0011,add,grape__esca,"trunk-disease management (scouting, pruning, wound protection, surgery) that the document applies to esca and the other GTDs (manual review 2026-12-06, Phase 10)"
+tamu-eplp-034-grapevine-trunk-diseases-0012,add,grape__esca,"trunk-disease management (scouting, pruning, wound protection, surgery) that the document applies to esca and the other GTDs (manual review 2026-12-06, Phase 10)"
+ufifas-pp359-strawberry-leaf-spots-0003,remove,strawberry__leaf_scorch,"equal-opportunity boilerplate + figure caption (manual review 2026-12-06, Phase 10)"
+ufifas-pp359-strawberry-leaf-spots-0006,remove,strawberry__leaf_scorch,"Common leaf spot section; only says it can be confused with leaf scorch (manual review 2026-12-06, Phase 10)"
+plantwise-grey-leaf-spot-maize-zambia-0002,remove,maize__gray_leaf_spot,"photo captions + licence line (manual review 2026-12-06, Phase 10)"
+udel-gray-leaf-spot-quick-0001,remove,maize__gray_leaf_spot,"reference + institutional footer (manual review 2026-12-06, Phase 10)"
+aces-anr-2962-peach-bacterial-spot-0007,remove,peach__bacterial_spot,"reference list + footer (manual review 2026-12-06, Phase 10)"
+ufifas-pp351-tomato-target-spot-0009,remove,tomato__target_spot,"reference list (manual review 2026-12-06, Phase 10)"
+ufifas-pp351-tomato-target-spot-0010,remove,tomato__target_spot,"reference list (manual review 2026-12-06, Phase 10)"
+uky-ppfs-vg-52-tomato-leaf-mold-0004,add,tomato__leaf_mold,"Fungicides section of the leaf-mold fact sheet (heading names no disease) (manual review 2026-12-06, Phase 10)"
+uky-ppfs-fr-t-05-cedar-apple-rust-0012,add,apple__cedar_apple_rust,"first half of Table 1, disease-resistant apple cultivars (cedar rust column) (manual review 2026-12-06, Phase 10)"
+ufifas-pp348-blueberry-leaf-diseases-0001,add,blueberry__healthy,"introduction / general key for leaf symptoms / general leaf-disease management / disease calendar: monitoring for a HEALTHY blueberry leaf (manual review 2026-12-06, Phase 10)"
+ufifas-pp348-blueberry-leaf-diseases-0002,add,blueberry__healthy,"introduction / general key for leaf symptoms / general leaf-disease management / disease calendar: monitoring for a HEALTHY blueberry leaf (manual review 2026-12-06, Phase 10)"
+ufifas-pp348-blueberry-leaf-diseases-0003,add,blueberry__healthy,"introduction / general key for leaf symptoms / general leaf-disease management / disease calendar: monitoring for a HEALTHY blueberry leaf (manual review 2026-12-06, Phase 10)"
+ufifas-pp348-blueberry-leaf-diseases-0004,add,blueberry__healthy,"introduction / general key for leaf symptoms / general leaf-disease management / disease calendar: monitoring for a HEALTHY blueberry leaf (manual review 2026-12-06, Phase 10)"
+ufifas-pp348-blueberry-leaf-diseases-0005,add,blueberry__healthy,"introduction / general key for leaf symptoms / general leaf-disease management / disease calendar: monitoring for a HEALTHY blueberry leaf (manual review 2026-12-06, Phase 10)"
+ufifas-pp348-blueberry-leaf-diseases-0025,add,blueberry__healthy,"introduction / general key for leaf symptoms / general leaf-disease management / disease calendar: monitoring for a HEALTHY blueberry leaf (manual review 2026-12-06, Phase 10)"
+ufifas-pp348-blueberry-leaf-diseases-0036,add,blueberry__healthy,"introduction / general key for leaf symptoms / general leaf-disease management / disease calendar: monitoring for a HEALTHY blueberry leaf (manual review 2026-12-06, Phase 10)"
+uky-ppfs-fr-t-05-cedar-apple-rust-0008,add,apple__cedar_apple_rust,"disease cycle on apple (heading names no disease) (manual review 2026-12-06, Phase 10)"
+uky-ppfs-fr-t-05-cedar-apple-rust-0010,add,apple__cedar_apple_rust,"Fungicides section of the cedar-apple rust fact sheet (manual review 2026-12-06, Phase 10)"

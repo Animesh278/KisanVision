@@ -30,7 +30,9 @@ yarn-error.log
 *.bak
 *.log
 logs/
-reports/
+reports/*
+!reports/e2e_*.json
+!reports/demo_*.json
 
 # Google Auth & Secrets
 credentials.json
@@ -42,8 +44,6 @@ token.json
 data/
 datasets/
 disease_model/data/
-crop_model/data/
-yield_model/data/
 *.csv
 *.xlsx
 
@@ -52,15 +52,8 @@ yield_model/data/
 *.h5
 *.onnx
 
-# Explicitly ignore the large crop recommendation model
-crop_model/models/improved_crop_model.pkl
-
 # Allow tracking of specific small models
 !disease_model/models/disease_model.pth
-!yield_model/models/yield_model.pkl
-!yield_model/models/area_encoder.pkl
-!yield_model/models/crop_encoder.pkl
-!crop_model/models/label_encoder.pkl
 
 # Specific Debug / Old / Test files
 debug_*.py
@@ -79,3 +72,45 @@ tmp/
 err.txt
 models.txt
 fix_paths.py
+
+# Rebuild: local backups of model/index artifacts (never commit)
+_backup_*/
+
+# Rebuild: split manifests (relative paths, no images) are tracked
+!disease_model/splits/*.csv
+
+# Rebuild: model registry (weights never committed; cards/policies are)
+disease_model/models/registry/*/*.pth
+disease_model/models/registry/*/*.joblib
+# Rebuild: evaluation reports (small text reports tracked; logits .npz and plots are not)
+!disease_model/reports/
+disease_model/reports/*
+!disease_model/reports/*/
+disease_model/reports/*/*
+!disease_model/reports/*/summary.md
+!disease_model/reports/*/metrics.json
+!disease_model/reports/*/*.md
+!disease_model/reports/*/rejection.json
+!disease_model/reports/*/genai_validation.json
+!disease_model/reports/*/*.csv
+disease_model/models/registry/*/*.npz
+disease_model/models/registry/*/*.pt
+
+# Knowledge base (rebuild Phase 6): derived text and indexes are rebuilt by fetch_sources + ingest; manifest and policy stay tracked
+smart_system/rag/kb/chunks.jsonl
+smart_system/rag/kb/*.faiss
+smart_system/rag/kb/label_review.tsv
+# Hand-made label mapping / overrides and the parsed CIB&RC table (350 KB, derived from public PDFs) are source files
+!smart_system/rag/label_terms.csv
+!smart_system/rag/label_overrides.csv
+!smart_system/rag/cibrc_uses.csv
+# Retrieval evaluation report
+!disease_model/reports/retrieval-*/retrieval_eval.md
+!disease_model/reports/retrieval-*/retrieval_eval.json
+# !tests/** above re-includes nested caches
+tests/**/__pycache__/
+
+# Demo samples and e2e fixtures (rebuild Phases 8-9): images are rebuilt by execution/build_field_samples.py;
+# manifest.json and SOURCES.md stay tracked
+samples/field/*.jpg
+tests/fixtures/images/*.jpg
