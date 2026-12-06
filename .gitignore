@@ -44,8 +44,6 @@ token.json
 data/
 datasets/
 disease_model/data/
-crop_model/data/
-yield_model/data/
 *.csv
 *.xlsx
 
@@ -54,15 +52,8 @@ yield_model/data/
 *.h5
 *.onnx
 
-# Explicitly ignore the large crop recommendation model
-crop_model/models/improved_crop_model.pkl
-
 # Allow tracking of specific small models
 !disease_model/models/disease_model.pth
-!yield_model/models/yield_model.pkl
-!yield_model/models/area_encoder.pkl
-!yield_model/models/crop_encoder.pkl
-!crop_model/models/label_encoder.pkl
 
 # Specific Debug / Old / Test files
 debug_*.py

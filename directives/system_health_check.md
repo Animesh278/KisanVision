@@ -3,7 +3,7 @@
 ## 1. Goal
 Diagnose and report the operational status of Kisan Vision:
 1. Verify Python virtual environment and required dependencies.
-2. Check presence and integrity of ML models and label encoders (`disease_model.pth`, `yield_model.pkl`, `improved_crop_model.pkl`, etc.).
+2. Check presence and integrity of ML models and label encoders (the served classifier in `disease_model/models/registry/<KV_RUN_ID>/`, the plant gate, the knowledge-base index).
 3. Verify environment variables and API keys (`GEMINI_API_KEY`).
 4. Check network port availability for FastAPI (8000) and Frontend (3000 / 5173).
 
@@ -34,7 +34,7 @@ Optional flags:
 
 ## 5. Edge Cases & Handling
 - **Windows Console Encoding (cp1252)**: On Windows terminals without UTF-8 codepage (default `cp1252`), stdout can throw `UnicodeEncodeError` when printing symbols or emojis. Resolved by calling `sys.stdout.reconfigure(encoding='utf-8', errors='replace')`.
-- **Missing Models**: If large `.pkl` or `.pth` models are absent, note whether they need to be trained via respective model scripts (`crop_model/train.py`, `yield_model/train.py`) or downloaded.
+- **Missing Models**: If large `.pkl` or `.pth` models are absent, see README "Files that are not in git" for how to train or build each one. (Crop and yield models were removed on 2026-12-06.)
 - **Missing GEMINI_API_KEY**: Alert user to copy `.env.example` to `.env` and set the key.
 
 ## 6. Self-Annealing Log (Learnings)

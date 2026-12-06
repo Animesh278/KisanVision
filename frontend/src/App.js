@@ -5,8 +5,6 @@ import Footer from './components/Footer';
 
 import Home from './pages/Home.jsx';
 import CropDoctor from './pages/CropDoctor.jsx';
-import HowItWorks from './pages/HowItWorks.jsx';
-import About from './pages/About.jsx';
 
 function App() {
   return (
@@ -19,8 +17,9 @@ function App() {
             <Route path="/crop-doctor" element={<CropDoctor />} />
             {/* Backward-compatible alias for legacy /disease route */}
             <Route path="/disease" element={<Navigate to="/crop-doctor" replace />} />
-            <Route path="/how-it-works" element={<HowItWorks />} />
-            <Route path="/about" element={<About />} />
+            {/* the RAG architecture and research pages were removed on 2026-12-06 (user request) */}
+            <Route path="/how-it-works" element={<Navigate to="/" replace />} />
+            <Route path="/about" element={<Navigate to="/" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

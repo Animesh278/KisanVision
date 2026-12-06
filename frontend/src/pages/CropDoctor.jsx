@@ -6,7 +6,7 @@ import {
   ChevronDown, ChevronUp, HelpCircle, BarChart3, Activity, X, Info, ExternalLink, Leaf, Ban,
 } from 'lucide-react';
 import {
-  apiUrl, getHealth, getSupported, getSamples, createCase, postMessage, ApiError,
+  apiUrl, getSupported, getSamples, createCase, postMessage, ApiError,
 } from '../api/client';
 
 /*
@@ -19,6 +19,12 @@ import {
  * - UNCERTAIN (and DISEASE_DETECTED confirmation) questions answered by the farmer and sent as a follow-up;
  * - coverage from /supported; samples from /samples with their source and licence.
  * No text is generated in the browser: when the server has no answer, the page says so.
+ *
+ * Simplified 2026-12-06 (user request: less clutter, an answer for any leaf photo):
+ * - the answer comes first; measured accuracy, raw scores, validation counts, versions and the "can't do" list
+ *   moved under "Technical details"; growth stage / location / symptoms are behind "Add more details";
+ * - UNCERTAIN / OUT_OF_SCOPE show the model's top class as a labelled best guess;
+ * - the AI second opinion (Gemini looking at the photo, server-side) is shown when the model gives no answer.
  */
 
 const REJECTED = new Set(['INVALID_FILE', 'POOR_QUALITY', 'NOT_PLANT']);
@@ -174,11 +180,9 @@ const SourcesPanel = ({ evidence, retrieval, prefix = 'src' }) => {
   );
 };
 
-const ProbabilityBlock = ({ topK, measured, showCandidates }) => {
+const ProbabilityBlock = ({ topK, showCandidates }) => {
   const { t } = useTranslation();
   if (!topK || topK.length === 0) return null;
-  const lab = measured?.sets?.test;
-  const field = measured?.sets?.field_test;
   const rows = showCandidates ? topK : topK.slice(0, 1);
   return (
     <div className="space-y-2" data-testid="probability">
@@ -196,18 +200,93 @@ const ProbabilityBlock = ({ topK, measured, showCandidates }) => {
           </div>
         </div>
       ))}
-      <p className="font-mono text-[10px] text-[#788A7C]">
-        {t('cd_not_verified')}.
-        {measured && ` ${t('cd_probability_band', { tau: measured.tau_select.toFixed(2) })}`}
-      </p>
+      <p className="font-mono text-[10px] text-[#788A7C]">{t('cd_not_verified')}.</p>
+    </div>
+  );
+};
+
+/* measured accuracy of the served model and policy (from /supported); shown under "Technical details" */
+const MeasuredText = ({ measured }) => {
+  const { t } = useTranslation();
+  const lab = measured?.sets?.test;
+  const field = measured?.sets?.field_test;
+  if (!measured) return null;
+  return (
+    <div className="font-mono text-[10px] text-[#788A7C] space-y-1">
+      <p>{t('cd_probability_band', { tau: measured.tau_select.toFixed(2) })}</p>
       {lab && field && (
-        <p className="font-mono text-[10px] text-[#788A7C]" data-testid="measured">
+        <p data-testid="measured">
           {t('cd_measured', {
             lab: pct(lab.answered_accuracy), labN: lab.n.toLocaleString(), labCov: pct(lab.answered_coverage),
             field: pct(field.answered_accuracy), fieldN: field.n.toLocaleString(), fieldCov: pct(field.answered_coverage),
           })}
         </p>
       )}
+    </div>
+  );
+};
+
+/* the trained model's top class when it gives no answer (UNCERTAIN / OUT_OF_SCOPE): a hint, clearly labelled */
+const BestGuess = ({ decision, top }) => {
+  const { t } = useTranslation();
+  if (!top || (decision !== 'UNCERTAIN' && decision !== 'OUT_OF_SCOPE')) return null;
+  return (
+    <div className="mt-4 p-3 rounded-lg bg-[#132E20] border border-[#235036] text-[#E4EDE7]" data-testid="best-guess">
+      <div className="text-sm sm:text-base">
+        {t(decision === 'UNCERTAIN' ? 'cd_best_guess' : 'cd_closest_match', { name: top.display_name })}
+        <span className="ml-2 font-mono text-[11px] text-[#A6BFB0]">
+          {t('cd_model_probability')} {top.probability.toFixed(2)}
+        </span>
+      </div>
+      <div className="font-mono text-[11px] text-[#A6BFB0] mt-0.5">
+        {t(decision === 'UNCERTAIN' ? 'cd_low_confidence_note' : 'cd_ood_guess_note')}
+      </div>
+    </div>
+  );
+};
+
+/* Gemini's look at the photo when the trained model gives no answer (server: smart_system/rag/second_opinion.py) */
+const SecondOpinionCard = ({ opinion, status }) => {
+  const { t } = useTranslation();
+  if (!opinion) {
+    if (!status || status.status === 'skipped') return null;
+    return (
+      <p className="font-mono text-[11px] text-[#8F3E10]" data-testid="second-opinion-unavailable">
+        {t('cd_so_unavailable')}{status.reason ? `: ${status.reason}` : ''}
+      </p>
+    );
+  }
+  const List = ({ title, items }) => (items && items.length > 0 ? (
+    <div>
+      <Label>{title}</Label>
+      <ul className="mt-1 space-y-0.5 text-sm text-[#2F4436] list-disc ml-4">{items.map((x, i) => <li key={i}>{x}</li>)}</ul>
+    </div>
+  ) : null);
+  const known = opinion.is_plant_leaf && opinion.condition && opinion.condition.toLowerCase() !== 'unknown';
+  return (
+    <div className="p-5 rounded-xl border border-[#CFC0EA] bg-[#F7F4FC] space-y-3" data-testid="second-opinion">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Label className="text-[#4B3A73]">{t('cd_so_title')}</Label>
+        <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-white border border-[#CFC0EA] text-[#4B3A73]">
+          {t(`cd_conf_${opinion.confidence}`)}
+        </span>
+      </div>
+      {opinion.is_plant_leaf ? (
+        <p className="font-editorial text-2xl text-[#241A3A] leading-snug">
+          {known ? opinion.condition : t('cd_so_unknown')}
+          {opinion.crop && opinion.crop.toLowerCase() !== 'unknown' && (
+            <span className="text-base text-[#5B4E78]"> · {opinion.crop}</span>
+          )}
+        </p>
+      ) : (
+        <p className="text-sm text-[#241A3A]">{t('cd_so_not_leaf')}</p>
+      )}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <List title={t('cd_so_signs')} items={opinion.visible_signs} />
+        <List title={t('cd_so_other')} items={opinion.other_possibilities} />
+        <List title={t('cd_so_steps')} items={opinion.next_steps} />
+      </div>
+      <p className="text-[11px] text-[#5B4E78]">{opinion.note}</p>
     </div>
   );
 };
@@ -294,7 +373,6 @@ const CropDoctor = () => {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
 
-  const [health, setHealth] = useState(null);
   const [supported, setSupported] = useState(null);
   const [samples, setSamples] = useState([]);
   const [selectedSample, setSelectedSample] = useState(null);
@@ -310,7 +388,8 @@ const CropDoctor = () => {
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
   const [showHeatmap, setShowHeatmap] = useState(false);
-  const [activeDebugTab, setActiveDebugTab] = useState('cv');
+  const [showMore, setShowMore] = useState(false);
+  const [showCandidateAdvice, setShowCandidateAdvice] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [coverageOpen, setCoverageOpen] = useState(false);
 
@@ -333,7 +412,6 @@ const CropDoctor = () => {
   }, []);
 
   useEffect(() => {
-    getHealth().then(setHealth).catch((e) => setHealth(e instanceof ApiError ? e.body : null));
     getSupported().then(setSupported).catch(() => setSupported(null));
     getSamples()
       .then((res) => {
@@ -376,6 +454,7 @@ const CropDoctor = () => {
     setResult(null);
     setChat([]);
     setShowHeatmap(false);
+    setShowCandidateAdvice(false);
     try {
       const r = await createCase({ file, sampleId: selectedSample?.id, crop, growthStage, symptoms, location });
       setResult(r);
@@ -416,199 +495,161 @@ const CropDoctor = () => {
   const top = result?.top_k?.[0];
   const a = result?.assessment;
   const nClasses = supported?.classes?.length ?? '';
-  const gm = health?.genai_model;
+  const answered = decision === 'HEALTHY' || decision === 'DISEASE_DETECTED';
+  const hasAdvice = decision === 'HEALTHY' || decision === 'DISEASE_DETECTED' || decision === 'UNCERTAIN';
+  // UNCERTAIN with an AI second opinion: the guide advice is about the model's candidates, which the photo may not
+  // show at all (seen in the browser check: a rice photo got advice on maize and strawberry), so it starts collapsed
+  const collapseAdvice = decision === 'UNCERTAIN' && !!result?.second_opinion;
+  const adviceOpen = !collapseAdvice || showCandidateAdvice;
+  const inputCls = 'w-full px-3 py-2 text-sm rounded border border-[#E2D9C8] focus:border-botanical-700 outline-none bg-white text-botanical-950 font-sans';
+  const labelCls = 'block font-mono text-[10px] tracking-wider uppercase text-[#556B5B] mb-1';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-      {/* ── 1. HEADER ───────────────────────────────── */}
-      <div className="border-b border-[#E7E0D2] pb-6 text-left">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-2 font-mono text-[10px] tracking-widest uppercase text-[#556B5B]">
-              <span>{t('cd_notice_title')}</span>
+      {/* ── 1. HEADER ── */}
+      <div className="text-left">
+        <h1 className="font-editorial text-4xl sm:text-5xl font-normal text-botanical-950 tracking-tight">Crop Doctor</h1>
+        <p className="text-sm text-[#4A5D50] mt-1 max-w-2xl">{t('cd_subtitle')}</p>
+      </div>
+
+      {/* ── 2. UPLOAD ── */}
+      <form onSubmit={handleAnalyze} className="grid grid-cols-1 lg:grid-cols-12 gap-6 text-left">
+        <div className="lg:col-span-7">
+          {previewUrl ? (
+            <div className="relative rounded-xl overflow-hidden border border-[#D9CFC0] bg-[#112419] aspect-[4/3] flex items-center justify-center">
+              <img src={previewUrl} alt="Leaf to analyse" className="w-full h-full object-contain" />
+              <button type="button" onClick={handleClearImage}
+                      className="absolute top-2.5 right-2.5 bg-[#09170F]/80 text-[#E1EBE4] px-2.5 py-1 rounded font-mono text-[11px] border border-[#234B33] flex items-center gap-1">
+                <X className="w-3.5 h-3.5" /> Clear
+              </button>
+              {selectedSample && (
+                <div className="absolute bottom-2.5 left-2.5 bg-[#09170F]/80 text-[#E1EBE4] px-2 py-0.5 rounded font-mono text-[10px] border border-[#234B33]">
+                  SAMPLE: {selectedSample.title}
+                </div>
+              )}
             </div>
-            <h1 className="font-editorial text-4xl sm:text-5xl font-normal text-botanical-950 tracking-tight">
-              Crop Doctor
-            </h1>
-            <p className="text-xs sm:text-sm text-[#4A5D50] mt-1 max-w-2xl font-sans leading-relaxed">
-              Leaf photo → photo and plant checks → disease classifier with abstention → passages from extension
-              documents (NIPHM IPM packages first) → an AI explanation that may only cite those passages.
-            </p>
-          </div>
-          {health && (
-            <div className="flex items-center gap-2.5 self-start md:self-auto bg-[#F4EFE6] border border-[#E0D7C5] px-3 py-1.5 rounded font-mono text-[11px] text-botanical-950" data-testid="health-badge">
-              <span className={`w-2 h-2 rounded-full ${health.status === 'ok' ? 'bg-botanical-leaf' : 'bg-[#C9531E]'}`}></span>
-              <span>
-                {health.model_versions ? `${health.model_versions.classifier} · ${health.model_versions.index || 'no KB'}` : health.status}
-                {' · '}{gm ? `GenAI ${gm}` : 'GenAI off'}
-              </span>
+          ) : (
+            <div onClick={() => fileInputRef.current?.click()}
+                 className="border-2 border-dashed border-[#CFC5B4] hover:border-botanical-600 hover:bg-[#F9F7F2] rounded-xl p-8 text-center cursor-pointer transition-all aspect-[4/3] flex flex-col items-center justify-center space-y-3 bg-white">
+              <div className="w-12 h-12 rounded-md bg-[#F4EFE6] text-[#556B5B] flex items-center justify-center border border-[#E0D7C5]">
+                <Upload className="w-6 h-6 stroke-[1.8]" />
+              </div>
+              <p className="font-editorial text-xl text-botanical-950">Upload a photo of one leaf</p>
+              <p className="font-mono text-[11px] text-[#788A7C]">JPEG, PNG or WEBP, up to 10 MB</p>
+            </div>
+          )}
+          <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" data-testid="file-input" />
+          {error && (
+            <div role="alert" className="mt-3 p-3 rounded-lg bg-[#FEF4EE] border border-[#F6D0BA] text-xs text-[#8A360F] flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 text-[#C9531E] flex-shrink-0 mt-0.5" />
+              <span>{error}</span>
             </div>
           )}
         </div>
 
-        {/* ── SAMPLES ─────────────────── */}
-        {samples.length > 0 && (
-          <div className="mt-6 pt-5 border-t border-[#E7E0D2]">
-            <div className="text-[11px] font-mono tracking-wider uppercase text-[#6B7D70] mb-1">{t('cd_samples_title')}</div>
-            <p className="text-[11px] text-[#788A7C] mb-3">{t('cd_samples_note')}</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {samples.map((s) => {
-                const isSelected = selectedSample?.id === s.id;
-                return (
-                  <button key={s.id} type="button" onClick={() => selectSample(s)} title={`${s.source || ''} · ${s.licence || ''}${s.original_file ? ` · ${s.original_file}` : ''}`}
-                          className={`p-2.5 rounded-lg border text-left flex items-center gap-3 transition-all ${
-                            isSelected ? 'bg-[#F2ECE0] border-botanical-800 ring-1 ring-botanical-800 shadow-xs'
-                                       : 'bg-white border-[#E7E0D2] hover:border-botanical-400 hover:bg-[#FAF7F0]'}`}>
-                    <img src={apiUrl(s.url)} alt={s.title}
-                         className="w-12 h-12 rounded object-cover bg-[#F4EFE6] flex-shrink-0 border border-[#E0D7C5]" />
-                    <div className="min-w-0 flex-1">
-                      <div className="font-mono text-[9px] text-[#7A8C7F] uppercase tracking-wider truncate">{s.licence}</div>
-                      <div className="font-editorial text-sm font-medium text-botanical-950 leading-snug">{s.title}</div>
-                      <div className="font-mono text-[10px] text-[#647769] truncate">{s.source}</div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* ── 2. UPLOAD + CONTEXT ───────────────── */}
-      <form onSubmit={handleAnalyze} className="grid grid-cols-1 lg:grid-cols-12 gap-8 text-left">
-        <div className="lg:col-span-5 space-y-3">
-          <div className="p-5 rounded-xl bg-white border border-[#E7E0D2] space-y-4 shadow-xs">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-semibold text-botanical-900 uppercase tracking-wide">1. Leaf photo</span>
-              {previewUrl && (
-                <button type="button" onClick={handleClearImage}
-                        className="font-mono text-[11px] text-[#A63F15] hover:text-[#7A2805] flex items-center gap-1">
-                  <X className="w-3.5 h-3.5" /> Clear
-                </button>
-              )}
-            </div>
-            {previewUrl ? (
-              <div className="relative rounded-lg overflow-hidden border border-[#D9CFC0] bg-[#112419] aspect-[4/3] flex items-center justify-center">
-                <img src={previewUrl} alt="Leaf to analyse" className="w-full h-full object-contain" />
-                <div className="absolute top-2.5 left-2.5 bg-[#09170F]/80 text-[#E1EBE4] px-2 py-0.5 rounded font-mono text-[10px] border border-[#234B33]">
-                  {selectedSample ? `SAMPLE: ${selectedSample.title}` : 'YOUR UPLOAD'}
-                </div>
-              </div>
-            ) : (
-              <div onClick={() => fileInputRef.current?.click()}
-                   className="border border-dashed border-[#CFC5B4] hover:border-botanical-600 hover:bg-[#F9F7F2] rounded-lg p-8 text-center cursor-pointer transition-all aspect-[4/3] flex flex-col items-center justify-center space-y-2.5 group">
-                <div className="w-10 h-10 rounded-md bg-[#F4EFE6] group-hover:bg-[#E8EFEA] text-[#556B5B] group-hover:text-botanical-800 flex items-center justify-center border border-[#E0D7C5] transition-colors">
-                  <Upload className="w-5 h-5 stroke-[1.8]" />
-                </div>
-                <div>
-                  <p className="font-editorial text-lg text-botanical-950 font-medium">Upload a photo of one leaf</p>
-                  <p className="font-mono text-[11px] text-[#788A7C] mt-0.5">JPEG, PNG or WEBP, up to 10 MB</p>
-                </div>
-              </div>
-            )}
-            <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" data-testid="file-input" />
-            {error && (
-              <div role="alert" className="p-3 rounded-lg bg-[#FEF4EE] border border-[#F6D0BA] text-xs text-[#8A360F] flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-[#C9531E] flex-shrink-0 mt-0.5" />
-                <span>{error}</span>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="lg:col-span-7 space-y-4">
-          <div className="p-6 rounded-xl bg-white border border-[#E7E0D2] space-y-5 shadow-xs">
+        <div className="lg:col-span-5 space-y-4">
+          <div className="p-5 rounded-xl bg-white border border-[#E7E0D2] space-y-4">
             <div>
-              <span className="font-mono text-xs font-semibold text-botanical-900 uppercase tracking-wide">2. Field context (optional)</span>
-              <p className="text-xs text-[#5A6D60] mt-1 font-sans">
-                The crop restricts the model to that crop's classes; the symptoms are added to the knowledge-base search.
-              </p>
+              <label htmlFor="cd-crop" className={labelCls}>Crop (optional)</label>
+              <input id="cd-crop" type="text" list="cd-crops" placeholder="e.g. tomato, potato, maize" value={crop}
+                     onChange={(e) => setCrop(e.target.value)} className={inputCls} />
+              <datalist id="cd-crops">
+                {(supported?.crops || []).map((c) => <option key={c} value={pretty(c)} />)}
+              </datalist>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="cd-crop" className="block font-mono text-[10px] tracking-wider uppercase text-[#556B5B] mb-1">Crop</label>
-                <input id="cd-crop" type="text" list="cd-crops" placeholder="e.g. tomato, potato, maize" value={crop}
-                       onChange={(e) => setCrop(e.target.value)}
-                       className="w-full px-3 py-2 text-xs rounded border border-[#E2D9C8] focus:border-botanical-700 outline-none bg-white text-botanical-950 font-sans" />
-                <datalist id="cd-crops">
-                  {(supported?.crops || []).map((c) => <option key={c} value={pretty(c)} />)}
-                </datalist>
+            <button type="button" onClick={() => setShowMore(!showMore)}
+                    className="font-mono text-[11px] text-botanical-800 hover:text-botanical-950 flex items-center gap-1">
+              {showMore ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />} {t('cd_more_details')}
+            </button>
+            {showMore && (
+              <div className="space-y-3">
+                <div>
+                  <label htmlFor="cd-sym" className={labelCls}>Symptoms you see</label>
+                  <input id="cd-sym" type="text" placeholder="e.g. brown rings on lower leaves" value={symptoms}
+                         onChange={(e) => setSymptoms(e.target.value)} className={inputCls} />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="cd-stage" className={labelCls}>Growth stage</label>
+                    <select id="cd-stage" value={growthStage} onChange={(e) => setGrowthStage(e.target.value)} className={inputCls}>
+                      <option value="">Select...</option>
+                      <option value="Seedling / Nursery">Seedling / Nursery</option>
+                      <option value="Vegetative">Vegetative</option>
+                      <option value="Flowering">Flowering</option>
+                      <option value="Fruiting / Grain filling">Fruiting / Grain filling</option>
+                      <option value="Maturity / Pre-harvest">Maturity / Pre-harvest</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="cd-loc" className={labelCls}>Location</label>
+                    <input id="cd-loc" type="text" placeholder="district, state" value={location}
+                           onChange={(e) => setLocation(e.target.value)} className={inputCls} />
+                  </div>
+                </div>
               </div>
-              <div>
-                <label htmlFor="cd-stage" className="block font-mono text-[10px] tracking-wider uppercase text-[#556B5B] mb-1">Growth stage</label>
-                <select id="cd-stage" value={growthStage} onChange={(e) => setGrowthStage(e.target.value)}
-                        className="w-full px-3 py-2 text-xs rounded border border-[#E2D9C8] focus:border-botanical-700 outline-none bg-white text-botanical-950 font-sans">
-                  <option value="">Select growth stage...</option>
-                  <option value="Seedling / Nursery">Seedling / Nursery</option>
-                  <option value="Vegetative">Vegetative</option>
-                  <option value="Flowering">Flowering</option>
-                  <option value="Fruiting / Grain filling">Fruiting / Grain filling</option>
-                  <option value="Maturity / Pre-harvest">Maturity / Pre-harvest</option>
-                </select>
-              </div>
-              <div>
-                <label htmlFor="cd-loc" className="block font-mono text-[10px] tracking-wider uppercase text-[#556B5B] mb-1">Location</label>
-                <input id="cd-loc" type="text" placeholder="e.g. district, state" value={location}
-                       onChange={(e) => setLocation(e.target.value)}
-                       className="w-full px-3 py-2 text-xs rounded border border-[#E2D9C8] focus:border-botanical-700 outline-none bg-white text-botanical-950 font-sans" />
-              </div>
-              <div>
-                <label htmlFor="cd-sym" className="block font-mono text-[10px] tracking-wider uppercase text-[#556B5B] mb-1">Symptoms you see</label>
-                <input id="cd-sym" type="text" placeholder="e.g. brown rings on lower leaves" value={symptoms}
-                       onChange={(e) => setSymptoms(e.target.value)}
-                       className="w-full px-3 py-2 text-xs rounded border border-[#E2D9C8] focus:border-botanical-700 outline-none bg-white text-botanical-950 font-sans" />
-              </div>
-            </div>
-            <div className="pt-4 border-t border-[#F0EAE0] flex justify-end">
-              <button type="submit" disabled={loading || (!file && !selectedSample)}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-md bg-botanical-950 text-paper-50 font-medium text-xs font-mono tracking-wide border border-botanical-800 hover:bg-botanical-900 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-xs">
-                <Stethoscope className="w-4 h-4 text-botanical-300" />
-                <span>{loading ? t('cd_analysing') : t('cd_analyse')}</span>
-              </button>
-            </div>
+            )}
+            <button type="submit" disabled={loading || (!file && !selectedSample)}
+                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-botanical-950 text-paper-50 font-medium text-sm border border-botanical-800 hover:bg-botanical-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+              {loading ? <RefreshCw className="w-4 h-4 animate-spin text-botanical-300" /> : <Stethoscope className="w-4 h-4 text-botanical-300" />}
+              <span>{loading ? t('cd_analysing') : t('cd_analyse')}</span>
+            </button>
           </div>
 
-          {loading && (
-            <div className="p-5 rounded-xl bg-[#0A1B12] text-[#F3EFE6] border border-[#1A3827] space-y-2 font-mono text-xs">
-              {['cd_stage_1', 'cd_stage_2', 'cd_stage_3'].map((k) => (
-                <div key={k} className="flex items-center gap-2">
-                  <RefreshCw className="w-3.5 h-3.5 text-[#7EE7A6] animate-spin flex-shrink-0" />
-                  <span>{t(k)}</span>
-                </div>
-              ))}
+          {/* samples: compact, licence kept on each card (CC BY attribution) */}
+          {samples.length > 0 && (
+            <div>
+              <div className="text-[11px] font-mono tracking-wider uppercase text-[#6B7D70] mb-2">{t('cd_samples_title')}</div>
+              <div className="grid grid-cols-2 gap-2">
+                {samples.map((s) => {
+                  const isSelected = selectedSample?.id === s.id;
+                  return (
+                    <button key={s.id} type="button" onClick={() => selectSample(s)}
+                            title={`${s.source || ''} · ${s.licence || ''}${s.original_file ? ` · ${s.original_file}` : ''}`}
+                            className={`p-1.5 rounded-lg border text-left flex items-center gap-2 transition-all ${
+                              isSelected ? 'bg-[#F2ECE0] border-botanical-800 ring-1 ring-botanical-800'
+                                         : 'bg-white border-[#E7E0D2] hover:border-botanical-400'}`}>
+                      <img src={apiUrl(s.url)} alt={s.title} className="w-10 h-10 rounded object-cover bg-[#F4EFE6] flex-shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-[11px] leading-tight text-botanical-950">{s.title}</div>
+                        <div className="font-mono text-[9px] text-[#7A8C7F]">{s.licence}</div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>
       </form>
 
-      {/* ── 3. RESULT ─────────────────────── */}
+      {/* ── 3. RESULT ── */}
       {result && (
-        <div className="space-y-8 pt-4 text-left">
+        <div className="space-y-6 text-left">
           <div className="rounded-xl overflow-hidden border border-[#DFD6C4] bg-white shadow-sm">
-
             {/* Decision header */}
-            <div className="bg-[#0A1B12] text-white p-6 sm:p-8 border-b border-[#1A3827]">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="bg-[#0A1B12] text-white p-6 sm:p-7">
+              <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                 <div>
-                  <div className="font-mono text-[10px] tracking-widest uppercase text-[#8BA594] mb-1.5" data-testid="decision-code">
+                  <div className="font-mono text-[10px] tracking-widest uppercase text-[#8BA594] mb-1" data-testid="decision-code">
                     {decision}
                   </div>
-                  <h2 className="font-editorial text-3xl sm:text-5xl font-normal text-[#FAF7F0] tracking-tight" data-testid="decision-title">
+                  <h2 className="font-editorial text-3xl sm:text-4xl font-normal text-[#FAF7F0] tracking-tight" data-testid="decision-title">
                     {t(`cd_dec_${decision}_title`)}
-                    {(decision === 'DISEASE_DETECTED' || decision === 'HEALTHY') && top ? `: ${top.display_name}` : ''}
+                    {answered && top ? `: ${top.display_name}` : ''}
                   </h2>
                 </div>
                 {result.gradcam && (
                   <button type="button" onClick={() => setShowHeatmap(!showHeatmap)}
-                          className="px-4 py-3 rounded-lg bg-[#1B432D] hover:bg-[#23583C] text-[#E4EDE7] font-mono text-xs border border-[#2E6B4A] flex items-center gap-2 transition-all self-start">
+                          className="px-3 py-2 rounded-lg bg-[#1B432D] hover:bg-[#23583C] text-[#E4EDE7] font-mono text-[11px] border border-[#2E6B4A] flex items-center gap-2 self-start">
                     <Layers className="w-4 h-4 text-[#7EE7A6]" />
                     <span>{showHeatmap ? t('cd_gradcam_hide') : t('cd_gradcam_show')}</span>
                   </button>
                 )}
               </div>
+              <BestGuess decision={decision} top={top} />
               {showHeatmap && result.gradcam && (
-                <div className="mt-6 pt-6 border-t border-[#1C3E2B] grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="h-52 rounded-lg overflow-hidden bg-black/60 border border-[#1E4330]">
                     <img src={previewUrl} alt="Original leaf" className="w-full h-full object-contain" />
                   </div>
@@ -624,194 +665,172 @@ const CropDoctor = () => {
               )}
             </div>
 
-            <div className="p-6 sm:p-8 space-y-7">
+            <div className="p-6 sm:p-7 space-y-6">
               {/* What the decision means */}
-              <div className={`p-4 rounded-lg border space-y-1.5 ${TONE[DECISION_TONE[decision]] || TONE.warn}`} data-testid="decision-panel">
+              <div className={`p-4 rounded-lg border space-y-1 ${TONE[DECISION_TONE[decision]] || TONE.warn}`} data-testid="decision-panel">
                 <p className="text-sm leading-relaxed">{t(`cd_dec_${decision}_help`)}</p>
                 {(result.messages || []).map((m, i) => <p key={i} className="text-xs">{m}</p>)}
                 {result.quality && !result.quality.passed && result.quality.messages?.length > 0 && (
-                  <div className="pt-1">
-                    <div className="font-mono text-[10px] uppercase tracking-wider">{t('cd_quality_issues')}</div>
-                    <ul className="text-xs list-disc ml-4">{result.quality.messages.map((m, i) => <li key={i}>{m}</li>)}</ul>
-                  </div>
+                  <ul className="text-xs list-disc ml-4 pt-1">{result.quality.messages.map((m, i) => <li key={i}>{m}</li>)}</ul>
                 )}
                 {REJECTED.has(decision) && (
-                  <button type="button" onClick={handleClearImage}
-                          className="mt-2 font-mono text-[11px] underline">{t('cd_retake')}</button>
+                  <button type="button" onClick={handleClearImage} className="mt-1 font-mono text-[11px] underline">{t('cd_retake')}</button>
                 )}
               </div>
 
-              {/* Model probabilities (never for rejected images) */}
+              {/* AI second opinion when the trained model gives no answer */}
+              <SecondOpinionCard opinion={result.second_opinion} status={result.second_opinion_status} />
+
+              {/* Model probabilities (never for rejected or out-of-scope images) */}
               {!REJECTED.has(decision) && decision !== 'OUT_OF_SCOPE' && (
-                <ProbabilityBlock topK={result.top_k} measured={supported?.measured} showCandidates={decision === 'UNCERTAIN'} />
+                <ProbabilityBlock topK={result.top_k} showCandidates={decision === 'UNCERTAIN'} />
               )}
 
-              {!REJECTED.has(decision) && <GenAIBanner genai={result.genai} />}
+              {collapseAdvice && (
+                <button type="button" onClick={() => setShowCandidateAdvice(!showCandidateAdvice)} data-testid="candidate-advice-toggle"
+                        className="w-full px-4 py-3 rounded-lg border border-[#E7E0D2] bg-[#FAF7F0] hover:bg-[#F2ECE0] flex items-center justify-between font-mono text-xs text-botanical-950">
+                  <span>{t('cd_candidate_advice')}</span>
+                  {showCandidateAdvice ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </button>
+              )}
+
+              {adviceOpen && (<>
+              {hasAdvice && <GenAIBanner genai={result.genai} />}
 
               {/* Validated AI assessment */}
               {a && (
-                <div className="space-y-6" data-testid="assessment">
+                <div className="space-y-5" data-testid="assessment">
                   {a.summary && (
-                    <div className="p-4 rounded-lg bg-[#F7F3EA] border border-[#E2D9C8] space-y-1.5">
-                      <Label className="flex items-center gap-1.5"><Stethoscope className="w-3.5 h-3.5 text-botanical-700" />{t('cd_summary')}</Label>
-                      <p className="font-editorial text-lg text-botanical-950 leading-relaxed">{a.summary}</p>
-                    </div>
+                    <p className="font-editorial text-lg sm:text-xl text-botanical-950 leading-relaxed">{a.summary}</p>
                   )}
-                  <CitedList title={t('cd_claims')} items={a.claims} />
                   <CitedList title={t('cd_actions')} items={a.immediate_actions} />
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <CitedList title={t('cd_monitoring')} items={a.monitoring} />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <CitedList title={t('cd_prevention')} items={a.prevention} icon={<ShieldCheck className="w-3.5 h-3.5 text-botanical-700" />} />
+                    <CitedList title={t('cd_monitoring')} items={a.monitoring} />
                   </div>
+                  <CitedList title={t('cd_claims')} items={a.claims} />
                   {(a.uncertainty_and_limits || a.when_to_contact_expert) && (
-                    <div className="p-4 rounded-lg bg-[#FEF6EE] border border-[#F5D8C3] space-y-2 text-xs text-[#70300C]">
-                      {a.uncertainty_and_limits && (<><Label className="text-[#8F3E10]">{t('cd_limits')}</Label><p>{a.uncertainty_and_limits}</p></>)}
-                      {a.when_to_contact_expert && (<><Label className="text-[#8F3E10]">{t('cd_contact')}</Label><p>{a.when_to_contact_expert}</p></>)}
+                    <div className="text-xs text-[#70300C] space-y-1">
+                      {a.uncertainty_and_limits && <p><span className="font-semibold">{t('cd_limits')}: </span>{a.uncertainty_and_limits}</p>}
+                      {a.when_to_contact_expert && <p><span className="font-semibold">{t('cd_contact')}: </span>{a.when_to_contact_expert}</p>}
                     </div>
                   )}
                   <div className="p-3 rounded-lg border border-[#F5D8C3] bg-[#FEF6EE] text-[11px] text-[#70300C]" data-testid="safety-note">
                     <span className="font-semibold">{t('cd_safety')}: </span>{a.safety_note}
                   </div>
-                  <p className="font-mono text-[10px] text-[#788A7C]">
-                    {t('cd_validation', { kept: a.validation.items_kept, returned: a.validation.items_returned })}
-                  </p>
                 </div>
               )}
 
-              {/* Questions: differential flow for UNCERTAIN, confirmation for a diagnosis */}
-              {a && result.case_id && (decision === 'UNCERTAIN' || decision === 'DISEASE_DETECTED') && (
+              {/* Questions to narrow down an uncertain result */}
+              {a && result.case_id && decision === 'UNCERTAIN' && (
                 <QuestionsForm questions={a.questions_for_farmer} disabled={chatLoading} onSend={sendFollowUp}
-                               title={decision === 'UNCERTAIN' ? t('cd_questions_uncertain') : t('cd_questions_confirm')} />
+                               title={t('cd_questions_uncertain')} />
               )}
 
               <SourcesPanel evidence={result.evidence} retrieval={result.retrieval} />
+              </>)}
 
               {decision === 'OUT_OF_SCOPE' && <Coverage supported={supported} open={coverageOpen} setOpen={setCoverageOpen} />}
-
-              <CantDo n={nClasses} />
-              {result.notice && <p className="font-mono text-[10px] text-[#788A7C]">{result.notice}</p>}
             </div>
 
-            {/* Details: model probabilities, passages, raw validation and versions */}
-            {result.case_id && (
-              <div className="border-t border-[#E7E0D2] bg-[#FAF7F0]">
-                <button type="button" onClick={() => setShowDetails(!showDetails)}
-                        className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-[#F2ECE0] transition-colors">
-                  <span className="flex items-center gap-2 font-mono text-xs text-botanical-950 font-medium">
-                    <BarChart3 className="w-4 h-4 text-botanical-700" /> HOW THIS RESULT WAS PRODUCED
-                  </span>
-                  {showDetails ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                </button>
-                {showDetails && (
-                  <div className="p-6 border-t border-[#E7E0D2] bg-white space-y-5">
-                    <div className="flex border-b border-[#E7E0D2] gap-4 font-mono text-xs">
-                      {[['cv', '1. Model probabilities (top 3)'], ['rag', '2. Retrieved passages'], ['json', '3. Validation and versions']].map(([k, label]) => (
-                        <button key={k} type="button" onClick={() => setActiveDebugTab(k)}
-                                className={`pb-2 border-b-2 transition-colors ${activeDebugTab === k ? 'border-botanical-900 text-botanical-950 font-semibold' : 'border-transparent text-[#788A7C] hover:text-botanical-950'}`}>
-                          {label}
-                        </button>
+            {/* Technical details: probabilities, scores, measured accuracy, validation, versions, limits */}
+            <div className="border-t border-[#E7E0D2] bg-[#FAF7F0]">
+              <button type="button" onClick={() => setShowDetails(!showDetails)}
+                      className="w-full px-6 py-3 flex items-center justify-between text-left hover:bg-[#F2ECE0] transition-colors">
+                <span className="flex items-center gap-2 font-mono text-xs text-botanical-950">
+                  <BarChart3 className="w-4 h-4 text-botanical-700" /> {t('cd_details')}
+                </span>
+                {showDetails ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              </button>
+              {showDetails && (
+                <div className="p-6 border-t border-[#E7E0D2] bg-white space-y-4 text-xs" data-testid="details">
+                  {(result.top_k || []).length > 0 && (
+                    <div className="space-y-1 font-mono">
+                      {result.top_k.map((p) => (
+                        <div key={p.label} className="flex justify-between"><span>{p.label}</span><span>{p.probability.toFixed(4)}</span></div>
                       ))}
+                      <div className="text-[#788A7C]">
+                        plant check score {result.gate_score?.toFixed?.(3) ?? '–'} · similarity score {result.in_dist_score?.toFixed?.(3) ?? '–'}
+                        {result.crop_restricted ? ' · restricted to the stated crop' : ''}
+                      </div>
                     </div>
-                    {activeDebugTab === 'cv' && (
-                      <div className="space-y-2 font-mono text-xs">
-                        {(result.top_k || []).map((p) => (
-                          <div key={p.label} className="flex justify-between"><span>{p.label}</span><span>{p.probability.toFixed(4)}</span></div>
-                        ))}
-                        <div className="text-[#788A7C]">
-                          plant gate score {result.gate_score?.toFixed?.(3) ?? '–'} · in-distribution score {result.in_dist_score?.toFixed?.(3) ?? '–'}
-                          {result.crop_restricted ? ' · restricted to the stated crop' : ''}
-                        </div>
-                      </div>
-                    )}
-                    {activeDebugTab === 'rag' && (
-                      <div className="space-y-3 max-h-80 overflow-y-auto pr-2">
-                        {(result.evidence || []).map((e) => (
-                          <div key={e.chunk_id} className="p-3 rounded-lg border border-[#E2D9C8] bg-[#FAF7F0]">
-                            <div className="font-mono text-[11px] font-semibold text-botanical-900">[{e.chunk_id}] {e.section}</div>
-                            <p className="text-[#3E5244] font-mono text-[11px] leading-relaxed whitespace-pre-line pt-1">{e.text}</p>
-                          </div>
-                        ))}
-                        {(!result.evidence || result.evidence.length === 0) && <p className="text-xs">{result.retrieval?.reason}</p>}
-                      </div>
-                    )}
-                    {activeDebugTab === 'json' && (
-                      <pre className="p-3.5 rounded-lg bg-[#0A1B12] text-[#7EE7A6] text-xs font-mono overflow-x-auto max-h-60">
-                        {JSON.stringify({ genai: result.genai, retrieval: result.retrieval, validation: a?.validation,
-                                          prompt_version: a?.prompt_version, model_versions: result.model_versions,
-                                          latency_ms: result.latency_ms }, null, 2)}
-                      </pre>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
+                  )}
+                  <MeasuredText measured={supported?.measured} />
+                  {a && (
+                    <p className="font-mono text-[10px] text-[#788A7C]">
+                      {t('cd_validation', { kept: a.validation.items_kept, returned: a.validation.items_returned })}
+                    </p>
+                  )}
+                  <CantDo n={nClasses} />
+                  <pre className="p-3 rounded-lg bg-[#0A1B12] text-[#7EE7A6] text-[11px] font-mono overflow-x-auto max-h-60">
+                    {JSON.stringify({ model_versions: result.model_versions, genai: result.genai,
+                                      second_opinion: result.second_opinion_status, retrieval: result.retrieval,
+                                      prompt_version: a?.prompt_version, latency_ms: result.latency_ms }, null, 2)}
+                  </pre>
+                  {result.notice && <p className="font-mono text-[10px] text-[#788A7C]">{result.notice}</p>}
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* ── 4. FOLLOW-UP ────── */}
-          {result.case_id && (
-            <div className="p-6 sm:p-8 rounded-xl bg-white border border-[#E7E0D2] space-y-6 shadow-xs" data-testid="follow-up">
-              <div className="border-b border-[#F0EAE0] pb-4 flex items-center gap-3">
-                <div className="w-8 h-8 rounded-md bg-botanical-950 text-[#D8E6DC] flex items-center justify-center border border-botanical-800">
-                  <Stethoscope className="w-4 h-4 stroke-[1.8] text-botanical-300" />
-                </div>
-                <h3 className="font-editorial text-2xl text-botanical-950 font-normal">{t('cd_followup_title')}</h3>
-              </div>
-
-              <div className="space-y-4 max-h-[32rem] overflow-y-auto pr-2">
-                {chat.map((m, i) => {
-                  if (m.role === 'user') {
+          {/* ── 4. FOLLOW-UP (only where the knowledge base is searched) ── */}
+          {result.case_id && hasAdvice && (
+            <div className="p-6 rounded-xl bg-white border border-[#E7E0D2] space-y-4" data-testid="follow-up">
+              <h3 className="font-editorial text-2xl text-botanical-950">{t('cd_followup_title')}</h3>
+              {chat.length > 0 && (
+                <div className="space-y-3 max-h-[32rem] overflow-y-auto pr-2">
+                  {chat.map((m, i) => {
+                    if (m.role === 'user') {
+                      return (
+                        <div key={i} className="flex justify-end">
+                          <div className="max-w-2xl rounded-lg p-3 text-sm bg-botanical-950 text-paper-50 whitespace-pre-line">{m.text}</div>
+                        </div>
+                      );
+                    }
+                    if (m.role === 'error') {
+                      return <div key={i} role="alert" className={`p-3 rounded-lg border text-xs ${TONE.stop}`}>{m.text}</div>;
+                    }
+                    const res = m.res;
+                    const d = res.answer_detail;
                     return (
-                      <div key={i} className="flex justify-end">
-                        <div className="max-w-2xl rounded-lg p-4 text-xs sm:text-sm bg-botanical-950 text-paper-50 whitespace-pre-line">{m.text}</div>
+                      <div key={i} className="flex justify-start" data-testid="assistant-message">
+                        <div className="max-w-2xl w-full rounded-lg p-4 text-sm bg-[#FAF7F0] border border-[#E2D9C8] text-[#223528] space-y-2.5">
+                          <GenAIBanner genai={res.genai} />
+                          {d?.answer?.length > 0 ? (
+                            <div className="space-y-1">
+                              {d.answer.map((c, j) => (
+                                <p key={j}>{c.text}<Cites nums={c.citations} prefix={`m${i}`} /><ChemicalNotes chemicals={c.chemicals} /></p>
+                              ))}
+                            </div>
+                          ) : (
+                            res.genai?.status === 'ok' && <p>{t('cd_followup_no_answer')}</p>
+                          )}
+                          {d?.uncertainty_and_limits && <p className="text-xs text-[#70300C]">{d.uncertainty_and_limits}</p>}
+                          {d?.questions_for_farmer?.length > 0 && (
+                            <ul className="text-xs list-disc ml-4 text-[#4A5D50]">{d.questions_for_farmer.map((q, j) => <li key={j}>{q}</li>)}</ul>
+                          )}
+                          {d?.answer?.length > 0 && d.safety_note && (
+                            <div className="text-[11px] text-[#70300C] bg-[#FEF6EE] p-2 rounded border border-[#F5D8C3]">{d.safety_note}</div>
+                          )}
+                          <SourcesPanel evidence={res.evidence} retrieval={res.retrieval} prefix={`m${i}`} />
+                        </div>
                       </div>
                     );
-                  }
-                  if (m.role === 'error') {
-                    return <div key={i} role="alert" className={`p-3 rounded-lg border text-xs ${TONE.stop}`}>{m.text}</div>;
-                  }
-                  const res = m.res;
-                  const d = res.answer_detail;
-                  return (
-                    <div key={i} className="flex justify-start" data-testid="assistant-message">
-                      <div className="max-w-2xl w-full rounded-lg p-4 text-xs sm:text-sm bg-white border border-[#E2D9C8] text-[#223528] space-y-2.5">
-                        <GenAIBanner genai={res.genai} />
-                        {d?.answer?.length > 0 ? (
-                          <div className="space-y-1">
-                            {d.answer.map((c, j) => (
-                              <p key={j}>{c.text}<Cites nums={c.citations} prefix={`m${i}`} /><ChemicalNotes chemicals={c.chemicals} /></p>
-                            ))}
-                          </div>
-                        ) : (
-                          res.genai?.status === 'ok' && <p>{t('cd_followup_no_answer')}</p>
-                        )}
-                        {d?.uncertainty_and_limits && <p className="text-xs text-[#70300C]">{d.uncertainty_and_limits}</p>}
-                        {d?.questions_for_farmer?.length > 0 && (
-                          <ul className="text-xs list-disc ml-4 text-[#4A5D50]">{d.questions_for_farmer.map((q, j) => <li key={j}>{q}</li>)}</ul>
-                        )}
-                        {d?.answer?.length > 0 && d.safety_note && (
-                          <div className="text-[11px] text-[#70300C] bg-[#FEF6EE] p-2 rounded border border-[#F5D8C3]">{d.safety_note}</div>
-                        )}
-                        <SourcesPanel evidence={res.evidence} retrieval={res.retrieval} prefix={`m${i}`} />
-                      </div>
+                  })}
+                  {chatLoading && (
+                    <div className="font-mono text-xs text-[#556B5B] flex items-center gap-2">
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin text-botanical-700" /> <span>{t('cd_analysing')}</span>
                     </div>
-                  );
-                })}
-                {chatLoading && (
-                  <div className="flex justify-start">
-                    <div className="bg-[#FAF7F0] text-[#556B5B] font-mono text-xs px-4 py-2.5 rounded-lg flex items-center gap-2 border border-[#E7E0D2]">
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin text-botanical-700" /> <span>{t('cd_stage_2')}</span>
-                    </div>
-                  </div>
-                )}
-                <div ref={chatBottomRef} />
-              </div>
-
-              <form onSubmit={(e) => { e.preventDefault(); sendFollowUp(); }} className="flex items-center gap-2 pt-2">
+                  )}
+                  <div ref={chatBottomRef} />
+                </div>
+              )}
+              <form onSubmit={(e) => { e.preventDefault(); sendFollowUp(); }} className="flex items-center gap-2">
                 <input type="text" aria-label={t('cd_followup_placeholder')} placeholder={t('cd_followup_placeholder')}
                        value={chatInput} onChange={(e) => setChatInput(e.target.value)} disabled={chatLoading} maxLength={1000}
-                       className="w-full px-3.5 py-2.5 text-xs rounded-md border border-[#E2D9C8] focus:border-botanical-700 outline-none bg-white text-botanical-950 font-sans" />
+                       className="w-full px-3.5 py-2.5 text-sm rounded-md border border-[#E2D9C8] focus:border-botanical-700 outline-none bg-white text-botanical-950" />
                 <button type="submit" disabled={chatLoading || !chatInput.trim()}
-                        className="px-4 py-2.5 rounded-md bg-botanical-950 text-paper-50 font-mono text-xs font-medium border border-botanical-800 hover:bg-botanical-900 disabled:opacity-50 transition-all flex items-center gap-1.5">
+                        className="px-4 py-2.5 rounded-md bg-botanical-950 text-paper-50 font-mono text-xs border border-botanical-800 hover:bg-botanical-900 disabled:opacity-50 flex items-center gap-1.5">
                   <Send className="w-3.5 h-3.5" /> <span className="hidden sm:inline">{t('cd_send')}</span>
                 </button>
               </form>

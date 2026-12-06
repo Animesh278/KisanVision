@@ -9,9 +9,12 @@ You upload a photo of one leaf, with an optional crop name, growth stage, sympto
 3. decides whether the model is sure enough to answer;
 4. finds passages about that disease in extension documents (13 NIPHM AESA-based IPM packages from India, plus 9 US
    university and CABI fact sheets for 7 diseases and blueberry that NIPHM does not cover);
-5. optionally asks Gemini to explain the decision using only those passages.
+5. optionally asks Gemini to explain the decision using only those passages;
+6. when the model gives no answer (`UNCERTAIN`, `OUT_OF_SCOPE`, `NOT_PLANT`), shows the model's closest class as a
+   labelled best guess and asks Gemini to look at the photo itself as an **AI second opinion**. The second opinion
+   can name any crop or disease, carries no chemicals or doses, and has no measured accuracy.
 
-The server checks Gemini's text before it is shown. Every statement must cite a passage retrieved for this request. A chemical name or dose must appear in the cited passage, or the statement or dose is removed. Gemini never makes or changes the diagnosis. The app works without Gemini; it then says so and shows the decision and passages only.
+The server checks Gemini's text before it is shown. Every statement must cite a passage retrieved for this request. A chemical name or dose must appear in the cited passage, or the statement or dose is removed. Gemini never makes or changes the trained model's decision; its second opinion is shown beside it and labelled as Gemini's. The app works without Gemini; it then says so and shows the decision and passages only.
 
 Every response carries one of seven decisions:
 
@@ -26,6 +29,24 @@ Every response carries one of seven decisions:
 | `DISEASE_DETECTED` | classified as a supported disease |
 
 Each response also carries the version of every model, the decision policy and the knowledge base it used.
+
+## The app
+
+The web app has two pages: **Home** and **Crop Doctor**.
+
+On the Crop Doctor page you upload a leaf photo (or pick a sample) and optionally type the crop. Growth stage,
+location and symptoms are behind "Add more details". The result shows, in this order:
+
+1. the decision, with the model's answer, or for an unsure photo its **best guess** labelled as low confidence;
+2. the **AI second opinion** (Gemini looking at the photo) when the trained model gave no answer;
+3. advice from the extension guides (what to do now, prevention, what to watch) with numbered sources and a safety
+   note; for an unsure photo that has a second opinion, this advice starts collapsed, because it is about the
+   model's candidates, which the photo may not show;
+4. **Technical details** (collapsed): raw probabilities and scores, measured accuracy, how many AI statements were
+   kept after checking, model versions, and what the tool cannot do;
+5. follow-up questions about the case.
+
+The interface is in English and Hindi.
 
 ## Results
 
@@ -71,7 +92,21 @@ What these numbers mean for a user:
 | [docs/CHANGELOG_REBUILD.md](docs/CHANGELOG_REBUILD.md) | every rebuild phase: commands run, outputs, decisions, what is blocked |
 | [documentation/WORKING_OF_THE_PROJECT.md](documentation/WORKING_OF_THE_PROJECT.md) | the working of the project in prose, for a report |
 
-Documents that describe the system before the rebuild are kept in `docs/legacy/` and `documentation/legacy/`. Their figures were not re-measured.
+## Project layout
+
+| folder | contents |
+|---|---|
+| `ai_api/` | FastAPI backend: routes, schemas, settings |
+| `smart_system/vision/` | photo checks, plant gate, classifier, decision policy, Grad-CAM |
+| `smart_system/rag/` | knowledge base build and search, Gemini client, answer checks, AI second opinion |
+| `disease_model/` | data preparation, training, calibration, thresholds, evaluation; model registry and reports |
+| `frontend/` | React app (Home and Crop Doctor) |
+| `samples/` | demo photos with their sources and licences |
+| `tests/` | unit, integration, data and end-to-end tests |
+| `execution/` | helper scripts: health check, API probe, sample builder, docs generator, browser check |
+| `directives/` | how-to notes for running and checking the services |
+| `docs/`, `documentation/` | the documents listed above |
+| `reports/` | end-to-end and demo run reports |
 
 ## Setup
 
@@ -101,7 +136,8 @@ All keys are listed in `.env.example`.
 
 - **`GEMINI_API_KEY`** is optional. Without it the app runs and every response has `genai.status = "skipped"`.
 - **`KV_GENAI=false`** stops all Gemini calls, even when a key is set.
-- **`GEMINI_MODEL` and `GEMINI_FALLBACK_MODELS`** set the model order. When one model's daily free quota is used up, the next one is tried.
+- **`KV_SECOND_OPINION=false`** stops only the AI second opinion (one extra Gemini call per unanswered photo, cached by image).
+- **`GEMINI_MODEL` and `GEMINI_FALLBACK_MODELS`** set the model order (default `gemini-3.6-flash`, then `gemini-3.7-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite`). When one model's daily free quota is used up, the next one is tried.
 - **`KV_GENAI_CACHE` and `KV_GENAI_CACHE_DAYS`** control the reply cache. A repeated identical prompt is answered from the cache and uses no quota.
 - **`KV_DATA_ROOT`** is the folder with the raw datasets. It is needed only for training, evaluation and building samples, not for serving.
 
@@ -191,16 +227,12 @@ python execution/build_field_samples.py --profile fixtures --out tests/fixtures/
 
 The demo samples were chosen to show each decision: the script records the decision the pipeline gave each one. That makes them illustrations, not an evaluation. The e2e fixtures were chosen by dataset label only.
 
-## Archived: crop recommendation and yield prediction
+## Removed parts
 
-Both features were removed from the app during the rebuild. The code is kept in `smart_system/legacy/`, and the training folders are kept as they were in `crop_model/` and `yield_model/`. These are the figures from each model's own metadata file, recorded in the Phase 0 audit:
-
-| feature | why it was archived |
-|---|---|
-| Crop recommendation | Trained on 2,200 rows (22 crops) of a public dataset that needs laboratory NPK values. The metadata reports test accuracy 0.9955 on 440 rows of that same dataset, which says nothing about farm use. The model file is git-ignored, so it is missing on a clean clone. |
-| Yield prediction | XGBoost. Its own metadata reports test MAPE 286.29 %. `yield_trends.csv` is missing. |
-
-Neither feature was reachable from the app's navigation before the rebuild.
+- **Crop recommendation and yield prediction** were archived during the rebuild and deleted on 2026-12-06, together
+  with the other pre-rebuild code, documents and pages (`smart_system/legacy/`, `crop_model/`, `yield_model/`, the
+  old frontend pages, and the "RAG Architecture" and "Research & About" pages). They are still in the git history
+  (commit `f26a073`). The reasons they were archived are in docs/CHANGELOG_REBUILD.md (Phase 0 and Phase 5).
 
 ## Limitations
 
@@ -212,6 +244,9 @@ Neither feature was reachable from the app's navigation before the rebuild.
   - On the free tier, each model allows a small number of requests per day.
   - When the quota is used up, the app answers without an explanation and says why.
   - Citation and chemical checks reduce, but do not remove, the risk of a wrong explanation.
+  - The AI second opinion is not checked against documents and has not been evaluated on a test set. In a live
+    check on 4 photos of diseases outside the 38 classes it named 2 correctly (rice brown spot, tomato powdery
+    mildew) and 2 wrongly (apple Alternaria called powdery mildew; a whitefly-damaged tomato leaf called healthy).
 - **Doses.** Doses are shown only when they appear in the cited passage. Always follow the product label and your local KVK or agriculture officer.
 - **Languages.** The interface is in English and Hindi. The Hindi text was machine-written and has not been reviewed by a native speaker.
 - **Data licences.** Dataset and document licences are listed in DATASET_CARD.md and KNOWLEDGE_BASE.md. Some of them restrict redistribution. Do not publish images or documents from them without checking.

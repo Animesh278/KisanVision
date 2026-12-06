@@ -49,7 +49,7 @@ REQUIRED_PACKAGES = [
 ]
 
 # Serving artifacts of the Crop Doctor (rebuild Phase 5): registry/<KV_RUN_ID>/ and the plant gate named in policy.json.
-# Crop recommendation and yield models were archived (smart_system/legacy/) and are no longer checked.
+# Crop recommendation and yield models were removed (2026-12-06) and are no longer checked.
 REGISTRY = BASE_DIR / "disease_model" / "models" / "registry"
 
 

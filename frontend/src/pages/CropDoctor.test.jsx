@@ -119,6 +119,50 @@ test('OUT_OF_SCOPE shows the coverage list from /supported and no probabilities'
   const cov = screen.getByTestId('coverage');
   expect(within(cov).getByText(/3 classes/)).toBeInTheDocument();
   expect(within(cov).getByText(/early blight, healthy/)).toBeInTheDocument();
+  // the model's closest class is still shown, labelled as a weak hint
+  expect(screen.getByTestId('best-guess')).toHaveTextContent('Closest known disease: Tomato: Early blight');
+  expect(screen.queryByTestId('genai-banner')).toBeNull();
+});
+
+test('a photo the model cannot answer shows the AI second opinion, without changing the decision', async () => {
+  await runSample(caseOf('OUT_OF_SCOPE', {
+    second_opinion: { is_plant_leaf: true, crop: 'chilli', condition: 'Leaf curl virus', confidence: 'medium',
+                      visible_signs: ['Leaves curl upward.'], other_possibilities: ['Thrips damage'],
+                      next_steps: ['Remove badly curled plants.'], removed_sentences: 1,
+                      note: 'AI second opinion from Gemini. It is not the trained model.', prompt_version: 'so-v1' },
+    second_opinion_status: { status: 'ok', model: 'g' } }));
+  expect(screen.getByTestId('decision-code')).toHaveTextContent('OUT_OF_SCOPE');
+  const so = screen.getByTestId('second-opinion');
+  expect(so).toHaveTextContent('AI second opinion (Gemini)');
+  expect(so).toHaveTextContent('Leaf curl virus');
+  expect(so).toHaveTextContent('chilli');
+  expect(so).toHaveTextContent('medium confidence');
+  expect(so).toHaveTextContent('Remove badly curled plants.');
+  expect(so).toHaveTextContent('It is not the trained model.');
+});
+
+test('a failed second opinion is stated, not hidden', async () => {
+  await runSample(caseOf('UNCERTAIN', { second_opinion: null,
+                                        second_opinion_status: { status: 'degraded', reason: 'The AI second opinion failed (timeout).' } }));
+  expect(screen.getByTestId('second-opinion-unavailable')).toHaveTextContent('timeout');
+  expect(screen.queryByTestId('candidate-advice-toggle')).toBeNull();   // no second opinion: advice stays open
+});
+
+test('UNCERTAIN with a second opinion collapses the advice about the model candidates', async () => {
+  await runSample(caseOf('UNCERTAIN', {
+    assessment: { ...ASSESSMENT, immediate_actions: [] }, evidence: EVIDENCE, retrieval: { status: 'ok' },
+    genai: { status: 'ok', model: 'g' },
+    second_opinion: { is_plant_leaf: true, crop: 'rice', condition: 'brown spot', confidence: 'high',
+                      visible_signs: [], other_possibilities: [], next_steps: [], removed_sentences: 0,
+                      note: 'AI second opinion.', prompt_version: 'so-v1' },
+    second_opinion_status: { status: 'ok', model: 'g' } }));
+  expect(screen.getByTestId('second-opinion')).toHaveTextContent('brown spot');
+  expect(screen.queryByTestId('assessment')).toBeNull();
+  expect(screen.queryByTestId('sources')).toBeNull();
+  fireEvent.click(screen.getByTestId('candidate-advice-toggle'));
+  expect(screen.getByTestId('assessment')).toBeInTheDocument();
+  expect(screen.getByTestId('sources')).toBeInTheDocument();
+  expect(screen.getByTestId('best-guess')).toHaveTextContent('Best guess: Tomato: Early blight');
 });
 
 test('UNCERTAIN lists candidates as model probabilities and sends the farmer answers as a follow-up', async () => {
@@ -154,6 +198,9 @@ test('DISEASE_DETECTED shows the validated assessment, citations, CIB&RC note, s
   expect(screen.getByText('The top class is early blight.')).toBeInTheDocument();
   expect(screen.getByText(/CIB&RC: registered for tomato/)).toBeInTheDocument();
   expect(screen.getByTestId('safety-note')).toHaveTextContent('Use only registered pesticides.');
+  // measured accuracy, threshold and validation counts sit under "Technical details"
+  expect(screen.queryByTestId('measured')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /technical details/i }));
   expect(screen.getByText(/2 of 3 AI statements kept/)).toBeInTheDocument();
   const link = within(screen.getByTestId('sources')).getByRole('link', { name: /open document/i });
   expect(link).toHaveAttribute('href', 'https://niphm.gov.in/IPMPackages/Tomato.pdf#page=29');

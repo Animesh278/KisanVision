@@ -44,7 +44,7 @@ def main() -> int:
             def overflow():
                 return page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
 
-            for route in ("/", "/how-it-works", "/about", "/crop-doctor"):
+            for route in ("/", "/crop-doctor"):        # /how-it-works and /about were removed on 2026-12-06
                 errors.clear(); failed.clear()
                 page.goto(args.base + route, wait_until="networkidle")
                 page.wait_for_timeout(800)

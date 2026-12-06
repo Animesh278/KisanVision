@@ -13,7 +13,7 @@ from smart_system.vision.preprocessing import EVAL_SPEC, eval_transform, load_rg
 
 REPO = Path(__file__).resolve().parents[2]
 CARD = REPO / "disease_model" / "models" / "registry" / "baseline-v1" / "model_card.json"
-SAMPLE = REPO / "samples" / "legacy" / "tomato_early_blight.jpg"   # tracked lab image (moved in Phase 8)
+SAMPLE = REPO / "tests" / "fixtures" / "images" / "known_disease_lab.jpg"   # PlantVillage lab photo (fixtures)
 
 
 def _card():
@@ -39,15 +39,6 @@ def test_eval_transform_matches_spec():
 
 def test_card_records_shared_spec():
     assert _card()["preprocessing"] == EVAL_SPEC
-
-
-def test_legacy_serving_transform_is_identical_to_shared_eval():
-    """The old DiseaseEngine transform (without its flip-TTA) produces the same tensor as the shared one."""
-    from smart_system.legacy.disease_engine import DiseaseEngine  # archived in Phase 5
-    eng = DiseaseEngine()
-    assert eng.load()
-    im = load_rgb(SAMPLE)
-    assert torch.equal(eng.transform(im), eval_transform()(im))
 
 
 def test_strict_load_and_single_forward():

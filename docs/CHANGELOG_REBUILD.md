@@ -1092,3 +1092,85 @@ User request: "this is very serious issue ... try to fix it. You can do browser 
 - Gemini embedding index not rebuilt. The open-set experiment was not rerun with the v3 recipe.
 - **Field photos are still mostly UNCERTAIN** (0.458 of field_test). The lab early-blight e2e photo is now UNCERTAIN.
 - Nothing committed or pushed.
+
+## Simplification and AI second opinion (2026-12-06, after Phase 10)
+
+The user found the UI cluttered, asked to remove the RAG architecture and research pages, and wanted an answer for
+any leaf photo from the web. Choices made by the user (asked): "Both" (best guess from the model + Gemini second
+opinion) and "the 2 pages only" (keep the treatment advice; collapse sources and technical details). This changes
+the Phase 0 rule "Gemini never replaces computer vision" at the user's request: the trained model's decision is
+unchanged, and Gemini's opinion is shown beside it, labelled.
+
+Backend
+- `smart_system/rag/second_opinion.py` (new): for UNCERTAIN, OUT_OF_SCOPE and NOT_PLANT, one Gemini call with the
+  photo (1024 px JPEG); schema `SecondOpinionLLM` (is_plant_leaf, crop, condition, confidence, visible_signs,
+  other_possibilities, next_steps). Sentences with a CIB&RC chemical, a formulation or a dose are removed
+  (`check_free_text`, chemicals disallowed); empty items ("none") dropped.
+- `gemini_client.py`: `generate(..., image=, image_mime=)`; the image sha256 is part of the cache key.
+- `ai_api/schemas.py`: `SecondOpinion`, `CaseResponse.second_opinion` / `second_opinion_status`.
+  `ai_api/routes/crop_doctor.py` calls it in `build_case`; `ai_api/settings.py`: `kv_second_opinion` (default on).
+- `GEMINI_FALLBACK_MODELS` default now `gemini-3.7-flash,gemini-3.5-flash,gemini-3.5-flash-lite`: both 3.6 and 3.7
+  were blocked by their daily quota until 13:30 local (genai cache), and `models.list` showed 3.5-flash and
+  3.5-flash-lite available to the key.
+
+Frontend
+- Removed `pages/HowItWorks.jsx` and `pages/About.jsx` (in git at f26a073); `/how-it-works` and `/about` redirect
+  to `/`. Navbar: Home and Crop Doctor only. Footer and Home page shortened (hero, 3 steps, samples).
+- Crop Doctor: answer first; best guess for UNCERTAIN / OUT_OF_SCOPE (`best-guess`); second-opinion card;
+  growth stage / location / symptoms behind "Add more details"; measured accuracy, raw scores, validation counts,
+  versions and the "can't do" list under "Technical details"; GenAI banner only where an explanation is attempted;
+  follow-up chat only for HEALTHY / DISEASE_DETECTED / UNCERTAIN; for UNCERTAIN with a second opinion the guide
+  advice about the model's candidates starts collapsed (the browser check showed maize and strawberry advice for a
+  rice photo). New en / hi strings.
+- `execution/browser_check.py` visits `/` and `/crop-doctor` only.
+
+Commands and outputs
+- `venv\Scripts\python.exe -m pytest -q` -> 131 passed, 13 deselected (new: tests/unit/test_second_opinion.py 3,
+  API tests 6 for the second opinion; `test_no_evidence_means_no_genai_call` now expects the photo call).
+- `CI=true npx react-scripts test --watchAll=false` -> 27 passed; `CI=true npm run build` -> compiled, main.js 158.25 kB.
+- Live API (`uvicorn ai_api.main:app`), 4 photos copied from the unseen folders (a qualitative smoke check, not an
+  evaluation; nothing was tuned on them). First run: all 4 UNCERTAIN, second opinion `degraded` with
+  "ClientError 429 daily quota on every configured model" (shown in the UI, best guess kept). Then
+  `second_opinion()` with gemini-3.5-flash-lite (1.3-2.5 s per call):
+
+  | photo (folder label) | trained model top-1 (p) | second opinion |
+  |---|---|---|
+  | rice Brown_spot | Maize: Common rust (0.42) | rice, brown spot, high |
+  | tomato PowderyMildew | Tomato: Healthy (0.62) | tomato, powdery mildew, medium |
+  | apple Alternaria | Apple: Apple scab (0.34) | apple, powdery mildew, low (wrong) |
+  | tomato WhiteFly | Tomato: Healthy (0.81) | tomato, healthy, high (wrong) |
+
+- Browser check (`.tmp/browser_venv`, Edge headless, served build + live API with the new fallback list): 9 cases
+  incl. the rice upload, `problems: none`; the GenAI banner was absent in every case (explanations generated).
+
+Not done
+- The second opinion has no measured accuracy; a run over the locked unseen set would cost about 2,209 Gemini calls
+  (far beyond the free quota) and was not attempted.
+- The second opinion does not retrieve guide passages for the disease it names, so it gives no treatment advice
+  beyond non-chemical steps.
+
+## Clean-up of unused files (2026-12-06)
+
+At the user's request ("remove unnecessary files that are not required") this replaces the master prompt's
+"move retired code to smart_system/legacy/" rule: retired code is now deleted. Everything deleted that was tracked
+is in git history at commit f26a073.
+
+Deleted (tracked): `smart_system/legacy/` (pre-rebuild code), `crop_model/`, `yield_model/` (archived crop
+recommendation and yield prediction), `samples/legacy/`, `docs/legacy/`, `documentation/legacy/`, unrouted frontend
+pages (`Crop.js`, `Disease.js`, `FarmAssistant.js`, `Home.js`, `Report.js`, `Yield.js`), `frontend/public/samples/`
+(old PlantVillage samples, not used), `frontend-design/` (a design-skill file, not project code),
+`tmp/plant_doctor_output/` (old Grad-CAM outputs), `probe_results_existing_model.json` and
+`execution/probe_existing_model.py` (Phase 0 probe of the old system), `execution/test_inference.py` and
+`directives/test_inference_pipeline.md` (tested only the crop and yield engines), and an empty stray file `uvicorn`.
+Deleted (untracked, regenerable): `logs/`, `.tmp/freshvenv` (1.6 GB), old `.tmp` logs and patch scripts,
+`.pytest_cache`, `__pycache__`. Kept in `.tmp`: the GenAI reply cache (saves quota), the browser-check venv, the case
+stores and the phase evidence folders.
+
+Follow-ups: README rewritten for the current app (two pages, result order, project layout, removed parts);
+references updated in ARCHITECTURE, DEMO, PRESENTATION_OUTLINE, KNOWLEDGE_BASE, WORKING_OF_THE_PROJECT,
+`directives/`, `execution/README.md`, `.gitignore`; `xgboost`, `lightgbm` and `scikit-image` removed from the
+requirements (no remaining import). `tests/unit/test_vision_preprocessing_classifier.py` now uses
+`tests/fixtures/images/known_disease_lab.jpg`; its comparison with the deleted pre-rebuild transform was removed.
+
+Checks: pytest 130 passed, 13 deselected; frontend 27 passed; `npm run build` compiled; `generate_evaluation.py
+--check` up to date; `health_check.py` against the running API: HTTP 200 ok.

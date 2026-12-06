@@ -31,9 +31,14 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.6-flash"     # Stable; chosen over 3.8 on measured latency (gemini_client.py)
     gemini_timeout_s: float = 30.0             # per call; see gemini_client.py for the retry rule
     kv_genai: bool = True                      # False: never call Gemini even with a key (genai.status "skipped")
+    # AI second opinion: Gemini looks at the photo when the trained model gives no answer (UNCERTAIN, OUT_OF_SCOPE,
+    # NOT_PLANT). One extra Gemini call per such photo, cached by image hash. Needs kv_genai and a key.
+    kv_second_opinion: bool = True
     # Quota saving (free tier: 20 generate requests per day per model). Comma-separated model ids tried in order when
     # the previous model's daily quota is used up; each model has its own free quota. "" = no fall-over.
-    gemini_fallback_models: str = "gemini-3.7-flash"   # verified live 2026-12-05 (CHANGELOG Phase 7)
+    # 3.7-flash verified live 2026-12-05 (CHANGELOG Phase 7); 3.5-flash and 3.5-flash-lite added 2026-12-06 after
+    # both 3.6 and 3.7 hit their daily quota (3.5-flash-lite answered 4 second-opinion calls live, 1.3-2.5 s each)
+    gemini_fallback_models: str = "gemini-3.7-flash,gemini-3.5-flash,gemini-3.5-flash-lite"
     kv_genai_cache: Path = REPO_ROOT / ".tmp" / "genai_cache.sqlite3"   # reply cache + quota cooldowns
     kv_genai_cache_days: float = 30.0          # reuse a stored reply to the same prompt for this long; <= 0: no cache
 
