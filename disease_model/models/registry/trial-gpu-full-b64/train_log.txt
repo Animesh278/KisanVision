@@ -1,6 +1,0 @@
-[00:49:24] run trial-gpu-full-b64 | device cuda (NVIDIA GeForce RTX 3050 Laptop GPU) | torch 2.14.1+cu130 | train 39,824 val 5,658 classes 38 | batch 64 | steps/epoch 622 | amp True
-[00:50:02] epoch 0 step 100 loss 3.5065 170 img/s
-[00:50:26] epoch 0 step 200 loss 2.9387 208 img/s
-[00:50:50] epoch 0 step 300 loss 2.3962 224 img/s
-[00:51:08] {"epoch": 0, "phase": "full", "train_loss": 2.3962447361151376, "val_loss": 0.4405731046187157, "val_acc": 0.9146341463414634, "val_macro_f1": 0.8885796238900187, "val_field_macro_f1": 0.30334940021049933, "lr_head": 0.00048231511254019296, "train_seconds": 86.7, "val_seconds": 16.6, "images": 19200}
-[00:51:08] done: best val macro-F1 0.8886 at epoch 0; card C:\Users\user\Desktop\Kisan Vision\disease_model\models\registry\trial-gpu-full-b64\model_card.json
