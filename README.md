@@ -282,3 +282,10 @@ The demo samples were chosen to show each decision: the script records the decis
 - **Doses.** Doses are shown only when they appear in the cited passage. Always follow the product label and your local KVK or agriculture officer.
 - **Languages.** The interface is in English and Hindi. The Hindi text was machine-written and has not been reviewed by a native speaker.
 - **Data licences.** Dataset and document licences are listed in DATASET_CARD.md and KNOWLEDGE_BASE.md. Some of them restrict redistribution. Do not publish images or documents from them without checking.
+
+## Licence
+
+The code is released under the [MIT License](LICENSE). The MIT licence does not cover the data:
+- the training datasets, demo photos and knowledge-base documents keep their own licences (DATASET_CARD.md,
+  KNOWLEDGE_BASE.md, `samples/field/SOURCES.md`);
+- the released model weights were trained partly on PlantVillage, whose licence is not stated.
