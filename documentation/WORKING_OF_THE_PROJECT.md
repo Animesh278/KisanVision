@@ -6,7 +6,7 @@ KisanVision Crop Doctor is a **research prototype**. A farmer uploads a photo of
 - if it can, which disease (or "healthy") an image model sees;
 - what Indian extension documents say about that disease.
 
-Google Gemini may explain the result in plain language, but only from those documents, and the server checks the explanation before showing it.
+Google Gemini may explain the result in plain language, but only from those documents, and the server checks the explanation before showing it. When the image model gives no answer, Gemini may also look at the photo itself and give a clearly labelled **AI second opinion** (section 6).
 
 This document explains how a request is handled, step by step. Diagrams are in `docs/ARCHITECTURE.md`. Every measured figure quoted here comes from the generated `docs/EVALUATION.md` (2026-12-06 generation), which also says which report file each figure was read from. The pre-rebuild version of this document, which described crop recommendation and yield prediction, was deleted on 2026-12-06 (in git history, commit f26a073).
 
@@ -28,9 +28,18 @@ The interface is available in English and Hindi.
 - **a Grad-CAM heat map** showing where the model looked;
 - **the extension passages found**, with document, page and link;
 - **an explanation from Gemini, if there is one**, plus a status saying whether one was produced: ok, cached, skipped or degraded, with the reason;
+- **an AI second opinion**, only for `UNCERTAIN`, `OUT_OF_SCOPE` and `NOT_PLANT`, with its own status;
 - **the version of every component used.**
 
 The farmer can then ask follow-up questions about the same case.
+
+**What the Crop Doctor page shows, in order:**
+
+1. the decision. For `UNCERTAIN` the model's top class is shown as a **best guess** with a low-confidence note; for `OUT_OF_SCOPE` as the closest known disease, with a note that it may well be wrong. A button switches the photo to the Grad-CAM heat map;
+2. the AI second opinion, when there is one;
+3. the advice from the extension guides, with numbered sources and a safety note. For an `UNCERTAIN` photo that has a second opinion, this advice starts collapsed, because it is about the model's candidates, which the photo may not show;
+4. **Technical details** (collapsed): the probabilities, plant-check and similarity scores, the measured answer rate and accuracy, how many Gemini statements were kept after checking, what the tool cannot do, and the versions and statuses as JSON;
+5. follow-up questions, for the decisions that search the knowledge base.
 
 ## 2. Checking the upload
 
@@ -131,6 +140,15 @@ When Gemini is used (`advisor.py`, `gemini_client.py`):
 
 Cases and messages are stored in SQLite (`case_store.py`). Images are not stored.
 
+**AI second opinion** (`second_opinion.py`, added after Phase 10):
+
+- **When.** Only when the image model gives no answer: `UNCERTAIN`, `OUT_OF_SCOPE` or `NOT_PLANT`. Never for a diagnosis, a healthy leaf or a photo that failed the file or quality checks.
+- **What Gemini gets.** The photo, shrunk to 1024 px on its longer side and sent as JPEG, plus the farmer's crop and symptoms as data. It does not get the passages, because the photo may show a disease outside the knowledge base.
+- **What it returns.** A fixed JSON schema: whether it sees a plant leaf, crop, condition, confidence (low / medium / high), visible signs, other possibilities and next steps.
+- **Checks.** Every sentence that names a CIB&RC chemical, a formulation or a dose is removed (`check_free_text`), so the next steps are cultural only. Empty items such as "none" are dropped.
+- **What it cannot do.** It is shown beside the decision and labelled as Gemini's. It never changes the decision, and the follow-up questions still use the stored decision.
+- **Cost.** One extra Gemini call per unanswered photo, cached by the image's sha256. `KV_SECOND_OPINION=false` switches it off; without Gemini the status is `skipped` and nothing is shown.
+
 ## 7. How the model was built
 
 1. **Data.**
@@ -175,6 +193,7 @@ From `docs/EVALUATION.md` (the README has the summary table):
 - Pest damage that is not one of the 38 classes (whitefly, leaf miner) is often called healthy (`EVALUATION.md` §6b).
 - The plant gate learned "leaf close-up". Other plant photos are usually `NOT_PLANT`.
 - A disease the model has not seen can look like one it knows and get a confident wrong label (maize gray leaf spot in the open-set experiment, `EVALUATION.md` §5).
-- Free-tier Gemini quota is small. Explanations can be unavailable for a day.
+- Free-tier Gemini quota is small. Explanations and second opinions can be unavailable for a day.
+- The AI second opinion is not checked against documents. On 50 photos of problems the model does not know, it named the crop for 43 and the condition for 20; whitefly damage was mostly called healthy, often with "high" confidence. With the app's 30 s timeout only 25 of 50 got an answer on the first try (README, Limitations; `reports/second_opinion_eval_2026-12-06.json`).
 - The Hindi interface text was machine-written and has not been reviewed by a native speaker.
 - This is not a substitute for a field visit by an agronomist. Product labels and local agriculture officers take precedence.

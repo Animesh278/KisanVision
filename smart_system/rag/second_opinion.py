@@ -5,7 +5,8 @@ and the most likely problem, which may be outside the model's 38 classes.
 
 What it is and is not:
 - It does NOT replace or change the trained model's decision; it is returned beside it, labelled as Gemini's opinion.
-- It has no measured accuracy and cites no document, so it carries no chemical names and no doses: every sentence
+- It cites no document and is often wrong (execution/eval_second_opinion.py: condition right for 20 of 50 unseen
+  photos), so it carries no chemical names and no doses: every sentence
   that names a pesticide from the CIB&RC list or a formulation, or gives a dose, is removed by the server
   (`safety.check_free_text` with chemicals disallowed), and the count of removed sentences is returned.
 - One Gemini call per photo; the reply is cached by image hash (gemini_client.py), so the same photo costs nothing
@@ -25,9 +26,10 @@ TRIGGER_DECISIONS = {"UNCERTAIN", "OUT_OF_SCOPE", "NOT_PLANT"}
 EMPTY = {"none", "n/a", "na", "nothing", "unknown", ""}   # list items that say nothing (seen live: "none")
 MAX_SIDE = 1024         # the photo is downscaled to this before sending (fewer tokens, one JPEG format)
 
-NOTE = ("AI second opinion from Gemini, which looked at the photo. It is not the trained model, has no measured "
-        "accuracy and is not checked against extension documents. Confirm with your local KVK or agriculture officer "
-        "before acting; ask them which product, if any, to use.")
+NOTE = ("AI second opinion from Gemini, which looked at the photo. It is not the trained model and is often wrong: "
+        "in a test on 50 photos of problems the model does not know, it named the right condition for 20. It is not "
+        "checked against extension documents. Confirm with your local KVK or agriculture officer before acting; ask "
+        "them which product, if any, to use.")
 
 SYSTEM = (
     "You are a plant pathologist looking at one photo sent by a farmer in India. Say what crop it is and the most "

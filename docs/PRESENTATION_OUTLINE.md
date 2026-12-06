@@ -34,13 +34,19 @@ Say "research prototype" on the title slide and the last slide.
 9. **Gemini's role.** Explains, never decides: read-only facts, cited statements only, chemicals and doses only from
    the cited text, CIB&RC annotation. Live validation: citation validity 0.980 over 98 items (EVALUATION §8).
    Quota handling: reply cache, model fall-over.
-10. **Live demo** (DEMO.md): one diagnosis, one uncertain case, three refusals, one follow-up.
+9b. **AI second opinion.** When the image model gives no answer (UNCERTAIN, OUT_OF_SCOPE, NOT_PLANT), Gemini looks at
+   the photo itself and names crop and condition, with its own confidence and non-chemical next steps. It sits beside
+   the decision, labelled as Gemini's, and never changes it; chemical and dose sentences are removed. Measured on 50
+   unseen photos (README, Limitations): crop right 43, condition right 20; whitefly called healthy; "high
+   confidence" right for 8 of 14. Useful as a hint, not a diagnosis.
+10. **Live demo** (DEMO.md): one diagnosis, one uncertain case with its best guess and AI second opinion, three
+    refusals, one follow-up. Show "Technical details" once for the probabilities, measured accuracy and versions.
 11. **End-to-end test, including failures.** 8 of 12 blueprint cases match with effb0-v3, 6 with effb0-v2
     (EVALUATION §9). Fixed in Phase 10: the dark dog and the bright document are NOT_PLANT, the field healthy leaf is
     HEALTHY. Still failing: a field early-blight leaf is OUT_OF_SCOPE; field potato late blight is UNCERTAIN
     (top guess early blight); the lab early-blight leaf is now UNCERTAIN (0.769, below the 0.845 threshold); an
     unseen pepper disease ends up UNCERTAIN instead of OUT_OF_SCOPE.
 12. **Limits and next steps.** 14 crops only, no rice / wheat / cotton; field accuracy; pests outside the taxonomy
-    called healthy; plant gate learned "leaf close-up"; free-tier Gemini quota; Hindi text not reviewed by a
-    native speaker. Next: field photos of
-    Indian crops, a reviewed translation, a billed Gemini project or a local explainer. Research prototype.
+    called healthy; plant gate learned "leaf close-up"; free-tier Gemini quota; AI second opinion right for 20 of 50 unseen photos and often slow;
+    Hindi text not reviewed by a native speaker. Next: field photos of Indian crops, a larger test of the second
+    opinion with the primary Gemini model, a reviewed translation, a billed Gemini project or a local explainer. Research prototype.

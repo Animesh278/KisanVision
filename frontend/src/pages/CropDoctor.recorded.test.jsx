@@ -1,8 +1,10 @@
 /**
  * The Crop Doctor page rendered from REAL backend responses (rebuild Phase 8).
  * The files in src/__fixtures__/api were recorded from the running API with
- *   python execution/probe_api_cases.py --samples --save-raw frontend/src/__fixtures__/api --case too_small.jpg --case not_an_image.jpg
- * (Grad-CAM image bytes blanked). Re-record them after a model, policy or API change.
+ *   python execution/probe_api_cases.py --samples --save-raw frontend/src/__fixtures__/api --out .tmp/fixtures_run.json
+ *     --case too_small.jpg --case not_an_image.jpg
+ * (too_small.jpg: a 100x100 photo; not_an_image.jpg: a text file; Grad-CAM image bytes blanked; server started with
+ * KV_GENAI=false so no quota is spent). Last recorded 2026-12-06 after two demo samples were replaced. Re-record them after a model, policy or API change.
  */
 import React from 'react';
 import { render, screen, fireEvent, within } from '@testing-library/react';

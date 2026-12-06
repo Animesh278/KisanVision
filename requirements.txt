@@ -24,6 +24,11 @@ python-dotenv>=1.0.0
 ftfy
 clip @ git+https://github.com/openai/CLIP.git
 
+# Knowledge base: PDF text, BM25 and multilingual-e5 retrieval (smart_system/rag/ingest.py, retriever.py)
+pymupdf>=1.24
+rank-bm25>=0.2.2
+sentence-transformers>=3.0
+
 # Data pipeline (rebuild Phase 1)
 pyyaml>=6.0
 imagehash>=4.3

@@ -1,8 +1,8 @@
 {
  "http": 200,
  "body": {
-  "case_id": "434dc9bb89fd486a93ef81d898b9e692",
-  "created_at": "2026-12-06T03:08:32+0530",
+  "case_id": "94ff9d2ab93543678c21988340b75813",
+  "created_at": "2026-12-06T15:56:44+0530",
   "decision": "UNCERTAIN",
   "reasons": [
    "crop_conflict"
@@ -95,6 +95,14 @@
    "reason": "GenAI is not enabled on this server (no GEMINI_API_KEY set, or switched off with KV_GENAI=false), so no GenAI text is produced. The decision and the retrieved passages are shown as they are.",
    "cached": false
   },
+  "second_opinion": null,
+  "second_opinion_status": {
+   "status": "skipped",
+   "model": null,
+   "latency_ms": null,
+   "reason": "GenAI is not enabled on this server, so no AI second opinion.",
+   "cached": false
+  },
   "model_versions": {
    "classifier": "effb0-v3",
    "gate": "plant_gate-v1",
@@ -102,7 +110,7 @@
    "preprocessing": "kv-eval-v1",
    "index": "kb-20261206-69f95316"
   },
-  "latency_ms": 131.1,
+  "latency_ms": 109.7,
   "notice": "Research prototype. The result comes from an image model with measured error rates and is not a verified diagnosis. Confirm with a local agricultural extension officer before acting."
  }
 }

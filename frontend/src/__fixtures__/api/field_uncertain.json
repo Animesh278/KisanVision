@@ -1,8 +1,8 @@
 {
  "http": 200,
  "body": {
-  "case_id": "f95ac825ee174d7597d3b3026edc1edc",
-  "created_at": "2026-12-06T03:08:32+0530",
+  "case_id": "4bc327ae2df14032b0ec93d479396b21",
+  "created_at": "2026-12-06T15:56:44+0530",
   "decision": "UNCERTAIN",
   "reasons": [
    "below_selective_threshold"
@@ -17,36 +17,36 @@
     "crop": "potato",
     "condition": "late_blight",
     "display_name": "Potato: Late blight",
-    "probability": 0.73751
+    "probability": 0.797558
    },
    {
     "label": "potato__early_blight",
     "crop": "potato",
     "condition": "early_blight",
     "display_name": "Potato: Early blight",
-    "probability": 0.084602
+    "probability": 0.021021
    },
    {
-    "label": "soybean__healthy",
-    "crop": "soybean",
-    "condition": "healthy",
-    "display_name": "Soybean: Healthy",
-    "probability": 0.03179
+    "label": "tomato__mosaic_virus",
+    "crop": "tomato",
+    "condition": "mosaic_virus",
+    "display_name": "Tomato: Mosaic virus",
+    "probability": 0.008984
    }
   ],
   "crop_restricted": false,
-  "gate_score": 0.9998929018066142,
-  "in_dist_score": 6.509859796366281,
+  "gate_score": 0.9994372582480244,
+  "in_dist_score": 6.711687366232596,
   "quality": {
    "passed": true,
    "reasons": [],
    "messages": [],
    "metrics": {
     "min_side": 768.0,
-    "sharpness": 558.1064077423006,
-    "brightness": 127.08642069498698,
-    "frac_dark": 0.00042724609375,
-    "frac_bright": 1.0172526041666666e-05
+    "sharpness": 363.8471207146584,
+    "brightness": 93.95011901855469,
+    "frac_dark": 0.22546895345052084,
+    "frac_bright": 0.0021616617838541665
    }
   },
   "context": {
@@ -63,15 +63,6 @@
   },
   "evidence": [
    {
-    "chunk_id": "niphm-ipm-potato-0118",
-    "title": "AESA based IPM Package: Potato",
-    "publisher": "National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage (DPPQS), Ministry of Agriculture, Government of India",
-    "url": "https://niphm.gov.in/IPMPackages/Potato.pdf",
-    "page": 59,
-    "section": "X. DESCRIPTION OF DISEASES > 1. Bacterial wilt: 3. Early blight: 4. Common scab: 2. Late blight: 5. Black leg and soft rot: 6. Pink rot:",
-    "text": "1. Bacterial wilt:\n3. Early blight:\n4. Common scab:\n2. Late blight:\n5. Black leg and soft rot:\n6. Pink rot:"
-   },
-   {
     "chunk_id": "niphm-ipm-potato-0110",
     "title": "AESA based IPM Package: Potato",
     "publisher": "National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage (DPPQS), Ministry of Agriculture, Government of India",
@@ -81,13 +72,22 @@
     "text": "4) Early blight:\nDisease symptoms:\n•\nThis is a common disease of potato occurring on the foliage at any stage of the growth and causes\ncharacteristic leaf spots and blight.\n•\nNormally the disease symptoms become apparent during tuber bulking stage and develop leading to\nthe harvest.\n•\nThe early blight is first observed on the plants as small, black lesions mostly on the older foliage.\n•\nSpots enlarge, and by the time they are one-fourth inch in diameter or larger, concentric rings in a bull's\neye pattern can be seen in the center of the diseased area.\n•\nTissue surrounding the spots may turn yellow. If high temperature and humidity occur at this time, much\nof the foliage is killed.\n•\nLesions on the stems are similar to those on leaves, sometimes girdling the plant if they occur near the\nsoil line.\nLeaves showing disease symptoms Tuber showing disease symptoms\nSurvival and spread:\n•\nPrimary: The pathogen overwinters in infected plant debris in or on the soil where it can survive at least\none and perhaps several years. It can also be seed borne.\n•\nSecondary: The spores are transported by water, wind, insects, other animals including man, and\nmachinery.\nFavourable conditions:\n•\nWarm, rainy and wet weather\n*For management refer to page number 17\nLeaves showing disease\nsymptoms\nTubers showing disease symptoms"
    },
    {
-    "chunk_id": "niphm-ipm-potato-0109",
+    "chunk_id": "niphm-ipm-potato-0118",
     "title": "AESA based IPM Package: Potato",
     "publisher": "National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage (DPPQS), Ministry of Agriculture, Government of India",
     "url": "https://niphm.gov.in/IPMPackages/Potato.pdf",
-    "page": 53,
-    "section": "X. DESCRIPTION OF DISEASES > 3) Late blight:",
-    "text": "3) Late blight:\nDisease symptoms:\n•\nThis disease damages leaves, stems and tubers. Affected leaves appear blistered as if scalded by hot\nwater and eventually rot and dry out.\n•\nWhen drying out, leaves turn brown or black in color. When infections are still active, spots appear on the\nunderside of leaves blanketed in what looks like flour.\n•\nAffected stems begin to blacken from their tips, and eventually dry out.\n•\nSevere infections cause all foliage to rot, dry out and fall to the ground, stems to dry out and plants to\ndie.\n•\nAffected tubers display dry brown-colored spots on their skins and flesh. This disease acts very quickly. If\nit is not controlled, infected plants will die within two or three days.\nLeaves showing disease\nsymptoms\nSurvival and spread:\n•\nThe pathogen survives in plant debris in the soil.\n•\nIt spreads through soil and infected seed tubers.\nFavourable condition:\n•\nHigh humidity\n•\nLow temperature and leaf wetness\n*For management refer to page numbers 17, 18"
+    "page": 59,
+    "section": "X. DESCRIPTION OF DISEASES > 1. Bacterial wilt: 3. Early blight: 4. Common scab: 2. Late blight: 5. Black leg and soft rot: 6. Pink rot:",
+    "text": "1. Bacterial wilt:\n3. Early blight:\n4. Common scab:\n2. Late blight:\n5. Black leg and soft rot:\n6. Pink rot:"
+   },
+   {
+    "chunk_id": "niphm-ipm-potato-0021",
+    "title": "AESA based IPM Package: Potato",
+    "publisher": "National Institute of Plant Health Management (NIPHM) and Directorate of Plant Protection, Quarantine & Storage (DPPQS), Ministry of Agriculture, Government of India",
+    "url": "https://niphm.gov.in/IPMPackages/Potato.pdf",
+    "page": 14,
+    "section": "I. PESTS > A. Pests of National Significance 1. Insect pests 1.1 Aphids: Myzus persicae Sulzerand, Aphis gossypiiGlover (Hemiptera: Aphididae) 1.2 Potato tuber moth: Phthorimaea operculella Zeller (Lepidoptera: Gelechiidae) 1.3 Jassids/ leaf hoppers: Amrasca devastansDist. and Empoasca fabaeHarris (",
+    "text": "A. Pests of National Significance\n1. Insect pests\n1.1 Aphids: Myzus persicae Sulzerand, Aphis gossypiiGlover (Hemiptera: Aphididae)\n1.2 Potato tuber moth: Phthorimaea operculella Zeller (Lepidoptera: Gelechiidae)\n1.3 Jassids/ leaf hoppers: Amrasca devastansDist. and Empoasca fabaeHarris\n(Hemiptera: Cicadellidae)\n1.4 Whitefly: Bemisia tabaci Gennadius (Hemiptera: Aleyrodidae)\n2. Nematode\n2.1 Root-knot nematode: Meloidogynesp.\n3. Diseases\n3.1 Late blight: Phytophthora infestans (Mont.) de Bary\n3.2 Black scurf: Rhizoctonia solani J.G. Kühn\n3.3 Leaf spot complex: Alternaria sp, Phoma sp.\n3.4 Septoria leaf spot: Septoria lycopersici var. malagutii Ciccarone & Boerema\n3.5 Early blight: Alterneria solani Sorauer\n3.6 Common scab: Streptomyces scabies Lambert and Loria\n3.7 Bacterial wilt: Ralstonia solanacearum Smith\n3.6 Viral diseses (Potato virus X, S, Y and Potato leaf roll virus)\n4. Weeds\nKharif\nBroadleaf\n4.1 Pigweed: Amaranthus viridis Hook. F. (Amaranthaceae)\n4.2 Swine cress: Coronopus didymus (L.) Sm. (Brassicaceae)\n4.3 Black nightshade: Solanum nigrum L. (Solanaceae)\n4.4 Common purselane: Portulaca oleracea L. (Portulacaceae)\n4.5 False amaranth: Digera arvensis Forsk. (Amaranthaceae)\nGrasses"
    }
   ],
   "retrieval": {
@@ -102,6 +102,14 @@
    "reason": "GenAI is not enabled on this server (no GEMINI_API_KEY set, or switched off with KV_GENAI=false), so no GenAI text is produced. The decision and the retrieved passages are shown as they are.",
    "cached": false
   },
+  "second_opinion": null,
+  "second_opinion_status": {
+   "status": "skipped",
+   "model": null,
+   "latency_ms": null,
+   "reason": "GenAI is not enabled on this server, so no AI second opinion.",
+   "cached": false
+  },
   "model_versions": {
    "classifier": "effb0-v3",
    "gate": "plant_gate-v1",
@@ -109,7 +117,7 @@
    "preprocessing": "kv-eval-v1",
    "index": "kb-20261206-69f95316"
   },
-  "latency_ms": 124.8,
+  "latency_ms": 128.5,
   "notice": "Research prototype. The result comes from an image model with measured error rates and is not a verified diagnosis. Confirm with a local agricultural extension officer before acting."
  }
 }

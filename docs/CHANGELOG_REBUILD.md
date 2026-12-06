@@ -1091,7 +1091,8 @@ User request: "this is very serious issue ... try to fix it. You can do browser 
   with a live Gemini answer.
 - Gemini embedding index not rebuilt. The open-set experiment was not rerun with the v3 recipe.
 - **Field photos are still mostly UNCERTAIN** (0.458 of field_test). The lab early-blight e2e photo is now UNCERTAIN.
-- Nothing committed or pushed.
+- At the end of this phase nothing was committed; Phases 0–10 were committed later as f26a073 and merged to `main` in
+  pull request #2.
 
 ## Simplification and AI second opinion (2026-12-06, after Phase 10)
 
@@ -1190,3 +1191,82 @@ old browser screenshots, `.pytest_cache`, `__pycache__`. Kept: baseline-v1 (`dis
 the EVALUATION baseline), effb0-v2, effb0-v2-openset, effb0-v3, plant_gate-v1, feature caches in `.tmp`.
 
 Checks: pytest 130 passed; frontend 27 passed; build compiled; `generate_evaluation.py --check` up to date.
+
+## Running from a fresh clone (2026-12-06)
+
+Model weights, the plant gate and the demo photos are not in git, and the knowledge-base passages may not be
+redistributed. A fresh clone now gets everything with one command.
+
+- `execution/fetch_assets.py` (new), pinned by `execution/assets.json` (new; release `assets-v1`):
+  - downloads `effb0-v3-model.pth`, `plant_gate-v1-gate.joblib` and `samples-field.zip` from the GitHub release;
+  - writes each file only if its sha256 matches; the samples zip may contain only flat `.jpg` names;
+  - rebuilds the knowledge base from the original documents (`fetch_sources --verify`, then `ingest`), and installs
+    it only if `chunks.jsonl` has the sha256 in the tracked `kb/manifest.json`;
+  - `--from DIR` uses a local folder; `--package DIR` (maintainer) writes the release files.
+- `smart_system/rag/fetch_sources.py`: `--verify` downloads missing documents, requires the sha256 recorded in
+  `sources.yaml`, and never rewrites it.
+- Demo samples: `build_field_samples.py` now excludes watermarked or stock-site PlantDoc files (3 named files and a
+  filename rule; 36 excluded). Two samples changed:
+  - `field_tomato_potato_disease`: now LateBlight04.jpg, DISEASE_DETECTED potato__late_blight 0.937;
+  - `field_uncertain`: now backus-056-potato-blight.jpg, UNCERTAIN potato__late_blight 0.798;
+  - `blurred_leaf` is now derived from LateBlight04.jpg.
+
+  All 8 were checked by eye.
+- Re-recorded with `KV_GENAI=false`: `reports/demo_2026-12-06_effb0-v3.json` (10 cases, all HTTP 200, same decisions
+  as at build time) and `frontend/src/__fixtures__/api` (the fixtures now include `second_opinion_status`). The
+  DEMO.md table was updated from that report.
+- `test_strict_load_and_single_forward` uses the lab fixture when it exists. Otherwise it uses a generated image and
+  checks shapes only, so the unit tests pass without the untracked e2e images.
+- Tests: `tests/unit/test_fetch_assets.py` (4 tests: hash refused, zip with a path rejected, manifest complete).
+
+Fresh-clone test (a clean `git clone` plus these changes, empty `KV_DATA_ROOT`):
+- `fetch_assets --from .tmp/release` installed all three files (sha256 ok).
+- 25 source documents were downloaded (sha256 ok). The rebuilt knowledge base is identical to
+  `kb-20261206-69f95316` (chunks and e5 index), and no tracked file changed.
+- pytest: 133 passed, 1 skipped (`test_splits` needs `KV_DATA_ROOT`).
+- `npm ci` and the build succeeded.
+- The API returned `/health` 200 with all versions, and all 8 samples gave their build decisions.
+
+Checks in the working repo: pytest 134 passed, 13 deselected; frontend 27 passed; build compiled.
+
+## Release, clean-install check, docs and CI (2026-12-06)
+
+- **GitHub release `assets-v1`** created on the public repository, with `effb0-v3-model.pth`,
+  `plant_gate-v1-gate.joblib` and `samples-field.zip`. On a fresh clone, `fetch_assets.py --no-kb` downloaded all
+  three from GitHub (sha256 ok, exit 0).
+- **Missing requirements fixed.** `pymupdf` (knowledge-base build), `rank-bm25` and `sentence-transformers` (retrieval)
+  were imported but not in `requirements.txt`, so a clean install could not start the API. The earlier fresh-clone
+  test had reused the project venv and missed this. All three are now listed.
+- **Clean-install check.** An empty venv was installed with `pip install -r requirements-dev.txt` (1.8 GB). On a fresh
+  clone with that venv:
+  - pytest: 136 passed, 1 skipped;
+  - `fetch_assets.py` rebuilt `kb-20261206-69f95316` with identical passages and an identical e5 index;
+  - the API served `/health` 200 with all versions, and three samples gave their expected decisions.
+
+  `requirements.lock.txt` was regenerated from that venv.
+- **Docs.** DEMO.md, PRESENTATION_OUTLINE.md and WORKING_OF_THE_PROJECT.md now describe the current page: the best
+  guess, the AI second opinion card, the collapsed guide advice, Technical details, and which decisions get a second
+  opinion. The README setup line had a form-feed byte in `execution\fetch_assets.py` (from a shell edit); fixed. The
+  stale "Nothing committed" line at the end of Phase 10 was corrected.
+- **CI.** `.github/workflows/tests.yml` runs pytest (CPU-only torch, no model files or key needed), a download check of
+  the release files, and the frontend tests and build, on every push and pull request. Not yet run on GitHub.
+- **AI second opinion measured** (`execution/eval_second_opinion.py`, new; `tests/unit/test_eval_second_opinion.py`,
+  3 tests). Photos: 5 per class from the 10 classes of the locked unseen set, seed 42, only photos the served model
+  does not answer, no crop stated. Scoring: keyword rules written in the script before the run. Results, from
+  `reports/second_opinion_eval_2026-12-06.json`:
+  - 50/50 answered (gemini-3.5-flash-lite 42, gemini-3.6-flash 8);
+  - crop right 43; condition right 20 (26 counting "could also be");
+  - by group: unseen diseases and pests 9/25, rice 6/15, known classes in new photo styles 5/10;
+  - whitefly 0/5, with 4 of 5 called healthy; "high confidence" right for 8 of 14;
+  - no sentence needed removing for chemicals or doses.
+
+  Availability: the first run, with the app's 30 s timeout, answered only 25/50. There were 20 timeouts on
+  gemini-3.6-flash and 3.7-flash, 3 server errors 503 and 2 per-minute limits
+  (`reports/second_opinion_eval_2026-12-06_run1.json`). The rerun answered the rest from the cache or with
+  3.5-flash-lite, the only model with quota left that day. A longer timeout for the image call is untested.
+
+  The 4-photo check quoted before is replaced in the README, DEMO, PRESENTATION_OUTLINE and WORKING_OF_THE_PROJECT.
+  The note shown under every second opinion now states the measured rate instead of "no measured accuracy".
+
+Checks: pytest 137 passed, 13 deselected; frontend 27 passed; build compiled; `generate_evaluation.py --check` up to
+date.

@@ -1,8 +1,8 @@
 {
  "http": 200,
  "body": {
-  "case_id": "5030ec1b2d7944058913c8bbe569e84d",
-  "created_at": "2026-12-06T03:08:32+0530",
+  "case_id": "b4b035cad5cc43588ab853702ba852ab",
+  "created_at": "2026-12-06T15:56:44+0530",
   "decision": "OUT_OF_SCOPE",
   "reasons": [
    "ood_energy_below_threshold"
@@ -70,6 +70,14 @@
    "reason": "No GenAI assessment for this decision (no diagnosis was made).",
    "cached": false
   },
+  "second_opinion": null,
+  "second_opinion_status": {
+   "status": "skipped",
+   "model": null,
+   "latency_ms": null,
+   "reason": "GenAI is not enabled on this server, so no AI second opinion.",
+   "cached": false
+  },
   "model_versions": {
    "classifier": "effb0-v3",
    "gate": "plant_gate-v1",
@@ -77,7 +85,7 @@
    "preprocessing": "kv-eval-v1",
    "index": "kb-20261206-69f95316"
   },
-  "latency_ms": 107.7,
+  "latency_ms": 107.9,
   "notice": "Research prototype. The result comes from an image model with measured error rates and is not a verified diagnosis. Confirm with a local agricultural extension officer before acting."
  }
 }

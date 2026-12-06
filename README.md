@@ -12,7 +12,7 @@ You upload a photo of one leaf, with an optional crop name, growth stage, sympto
 5. optionally asks Gemini to explain the decision using only those passages;
 6. when the model gives no answer (`UNCERTAIN`, `OUT_OF_SCOPE`, `NOT_PLANT`), shows the model's closest class as a
    labelled best guess and asks Gemini to look at the photo itself as an **AI second opinion**. The second opinion
-   can name any crop or disease, carries no chemicals or doses, and has no measured accuracy.
+   can name any crop or disease and carries no chemicals or doses. It is often wrong (Limitations).
 
 The server checks Gemini's text before it is shown. Every statement must cite a passage retrieved for this request. A chemical name or dose must appear in the cited passage, or the statement or dose is removed. Gemini never makes or changes the trained model's decision; its second opinion is shown beside it and labelled as Gemini's. The app works without Gemini; it then says so and shows the decision and passages only.
 
@@ -125,6 +125,7 @@ python -m venv venv
 venv\Scripts\python.exe -m pip install -r requirements.txt
 venv\Scripts\python.exe -m pip install -r requirements-dev.txt     & rem tests only
 copy .env.example .env                                              & rem then edit .env
+venv\Scripts\python.exe execution\fetch_assets.py                  & rem model files, demo photos, knowledge base (below)
 cd frontend && npm install
 ```
 
@@ -145,14 +146,30 @@ All keys are listed in `.env.example`.
 
 ### Files that are not in git
 
-A clean clone does not contain these, so the backend's `/api/v1/health` returns 503 until they are present:
+A clean clone does not contain these, so the backend's `/api/v1/health` returns 503 until they are present.
+`python execution/fetch_assets.py` gets all the files the app needs, in about 5–10 minutes:
+
+| file | where it comes from |
+|---|---|
+| `disease_model/models/registry/effb0-v3/model.pth` (served classifier) | GitHub release `assets-v1` |
+| `disease_model/models/registry/plant_gate-v1/gate.joblib` (plant gate) | GitHub release `assets-v1` |
+| `samples/field/*.jpg` (demo photos; attribution in `samples/field/SOURCES.md`) | GitHub release `assets-v1` |
+| `smart_system/rag/kb/chunks.jsonl`, `e5.faiss` (knowledge base) | rebuilt from the original documents (below) |
+
+Every release file is checked against the SHA-256 pinned in `execution/assets.json`, and a file that does not match is
+refused. The knowledge base is not published, because its passages are the text of government and university
+documents this project may cite but not redistribute. The script downloads those documents from their original
+URLs, checks each one against `smart_system/rag/sources.yaml`, and chunks and embeds them again. It installs the
+result only if the passages are identical to the evaluated knowledge base in the tracked `kb/manifest.json`. If a
+publisher has changed a document since 2026-12-06, the script says so and stops. On first use, the plant gate
+downloads the CLIP ViT-B/32 weights and retrieval downloads `intfloat/multilingual-e5-small`.
+
+Not covered by the script:
 
 | file | how to produce it |
 |---|---|
-| `disease_model/models/registry/effb0-v3/model.pth` (served) and `effb0-v2/model.pth` (previous) | train (below); model card, policy and calibration JSON are tracked |
-| `disease_model/models/registry/plant_gate-v1/gate.joblib` | `python disease_model/scripts/fit_plant_gate.py` |
-| `smart_system/rag/kb/chunks.jsonl`, `e5.faiss` | `python -m smart_system.rag.fetch_sources` then `python -m smart_system.rag.ingest` |
-| `samples/field/*.jpg`, `tests/fixtures/images/*.jpg` | `python execution/build_field_samples.py` (below) |
+| `effb0-v2/model.pth` (previous model, for comparison only) | train it (below) |
+| `tests/fixtures/images/*.jpg` (optional `pytest -m slow` e2e tests) | `python execution/build_field_samples.py --profile fixtures` with the datasets (below); some of these images may not be redistributed |
 
 The old `disease_model/models/disease_model.pth` is kept unchanged and is not served. Its evaluation as `baseline-v1` is in EVALUATION.md.
 
@@ -214,11 +231,15 @@ venv\Scripts\python.exe -m pytest -m slow tests\e2e -q    & rem real models, rea
 cd frontend && npm test -- --watchAll=false               & rem Crop Doctor states, incl. recorded real API responses
 ```
 
+The first and third commands need no model files, knowledge base, datasets or Gemini key. GitHub Actions
+(`.github/workflows/tests.yml`) runs them, plus the frontend build and a download check of the release files, on
+every push and pull request (Linux, CPU-only PyTorch).
+
 The e2e expectations come from the test plan in the original project blueprint (`KisanVision_Blueprint.md`, removed on 2026-12-06 and still in git history) and were not adjusted to the model. Some of them fail. The failures and the reasons are listed in EVALUATION.md.
 
 ### Demo samples and e2e fixtures
 
-The demo samples and the e2e fixtures are images from PlantDoc's official test split and COCO val2017. Each one's source and licence is recorded in a `SOURCES.md` file next to it.
+The demo samples and the e2e fixtures are images from PlantDoc's official test split and COCO val2017. Each one's source and licence is recorded in a `SOURCES.md` file next to it. PlantDoc was collected from the web, so the builder skips files whose names mark a stock-photo agency, and files found by eye to carry a watermark or a third-party credit (`EXCLUDE_PLANTDOC` in the script). After a rebuild, look at the samples again before you publish them. Then run `python execution/fetch_assets.py --package <dir>` and upload the files to the release.
 
 ```bash
 MSYS_NO_PATHCONV=1 python execution/build_field_samples.py --profile samples --out samples/field --url-prefix /samples/field
@@ -244,9 +265,20 @@ The demo samples were chosen to show each decision: the script records the decis
   - On the free tier, each model allows a small number of requests per day.
   - When the quota is used up, the app answers without an explanation and says why.
   - Citation and chemical checks reduce, but do not remove, the risk of a wrong explanation.
-  - The AI second opinion is not checked against documents and has not been evaluated on a test set. In a live
-    check on 4 photos of diseases outside the 38 classes it named 2 correctly (rice brown spot, tomato powdery
-    mildew) and 2 wrongly (apple Alternaria called powdery mildew; a whitefly-damaged tomato leaf called healthy).
+  - The AI second opinion is not checked against documents. Measured on 50 photos from the locked unseen set that
+    the model did not answer (`execution/eval_second_opinion.py`, `reports/second_opinion_eval_2026-12-06.json`;
+    5 per class, keyword scoring fixed before the run; Gemini 3.5-flash-lite for 42 photos, 3.6-flash for 8):
+    - crop right 43/50; condition right 20/50, or 26/50 counting its "could also be" list;
+    - unseen diseases and pests 9/25: apple mosaic 5/5, tomato powdery mildew 3/5, leaf miner 1/5, apple
+      Alternaria 0/5 (called scab or rust), whitefly 0/5 (4 of 5 called healthy);
+    - rice, a crop the model does not cover, 6/15: brown spot 5/5, bacterial leaf blight 1/5, leaf smut 0/5
+      (4 of 5 called a wheat disease);
+    - known classes in new photo styles 5/10: healthy apple 5/5, greenhouse tomato bacterial spot 0/5;
+    - "high confidence" was right for 8 of 14 photos, so the label is not a reliable signal.
+  - The second opinion is often slow. In the first run, with the app's 30 s Gemini timeout, only 25 of the 50 photos
+    got an answer: 20 calls to gemini-3.6-flash / 3.7-flash timed out, 3 got a server error 503 and 2 hit the
+    per-minute limit (`reports/second_opinion_eval_2026-12-06_run1.json`). The app then shows "AI second opinion
+    unavailable".
 - **Doses.** Doses are shown only when they appear in the cited passage. Always follow the product label and your local KVK or agriculture officer.
 - **Languages.** The interface is in English and Hindi. The Hindi text was machine-written and has not been reviewed by a native speaker.
 - **Data licences.** Dataset and document licences are listed in DATASET_CARD.md and KNOWLEDGE_BASE.md. Some of them restrict redistribution. Do not publish images or documents from them without checking.

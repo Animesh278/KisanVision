@@ -1,0 +1,24 @@
+{
+ "release": "assets-v1",
+ "base_url": "https://github.com/Animesh278/KisanVision/releases/download/assets-v1/",
+ "assets": [
+  {
+   "file": "effb0-v3-model.pth",
+   "dest": "disease_model/models/registry/effb0-v3/model.pth",
+   "bytes": 16504531,
+   "sha256": "ee27d7156fc2d24c39c94736baca5b49e5fdd64e7bbf8d8e51c952bfacbfff74"
+  },
+  {
+   "file": "plant_gate-v1-gate.joblib",
+   "dest": "disease_model/models/registry/plant_gate-v1/gate.joblib",
+   "bytes": 12731,
+   "sha256": "861a4aa43db0538a16739b42dfff0a280c28dc4bb51feea7eb28f546aa2720d1"
+  },
+  {
+   "file": "samples-field.zip",
+   "unzip_to": "samples/field",
+   "bytes": 647872,
+   "sha256": "92f565dc31a8776b6ff10188049f5f7b92a2dd33e221704ddc43849d7836a128"
+  }
+ ]
+}

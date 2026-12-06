@@ -19,6 +19,9 @@ The pre-rebuild demo script was deleted on 2026-12-06 (in git history, commit f2
    python execution/probe_api_cases.py --out .tmp/demo_warmup.json --samples
    ```
 
+   This also asks for the AI second opinion on the samples that get no answer (one call each, cached by image), so
+   clicking them later costs nothing either.
+
    Replies are cached by exact prompt for `KV_GENAI_CACHE_DAYS` (30) days. Clicking the same sample in the UI with
    only the pre-filled crop sends the same fields as the probe, so it should be answered from the cache; the
    banner then says the reply is cached. This was verified for repeated probe runs (Phase 7b: second run fully
@@ -35,19 +38,20 @@ All rows below were recorded against the live backend on 2026-12-06 (Phase 10) w
 `kv-eval-v1`, `kb-20261206-69f95316`). Gemini was switched off for this recording (`KV_GENAI=false`, to spend no
 quota), so every case shows GenAI "skipped" with the reason. The Phase 9 recording with effb0-v2 was deleted
 on 2026-12-06 (in git history). The samples were rebuilt for effb0-v3 with the same selection rule, so five of the
-eight images differ from Phase 9 (`samples/field/SOURCES.md`). Latency is the server's own measurement, on CPU, with
+eight images differ from Phase 9 (`samples/field/SOURCES.md`). Two of them were replaced again on 2026-12-06
+(watermarked or credit-line photos excluded) and the rows were recorded again the same day. Latency is the server's own measurement, on CPU, with
 Grad-CAM.
 
 | # | in the UI | recorded decision | top-1 (model probability) | evidence passages | server ms |
 |---|---|---|---|---|---|
-| 1 | sample "Field photo: disease (potato)" | DISEASE_DETECTED | potato__early_blight (0.978) | 3 | 124.1 |
-| 2 | sample "Field photo: healthy leaf (apple)" | HEALTHY | apple__healthy (0.886) | 3 | 119.5 |
-| 3 | sample "Field photo: uncertain (potato)" | UNCERTAIN, below_selective_threshold | potato__late_blight (0.738) | 3 | 117.9 |
-| 4 | sample "Field photo: uncertain (pepper bell)" (PlantDoc label: a pepper disease) | UNCERTAIN, crop_conflict | pepper_bell__healthy (0.731, restricted to pepper) | 3 | 97.3 |
-| 5 | sample "Field photo: out of scope (apple)" | OUT_OF_SCOPE, ood_energy_below_threshold | – | 0 | 104.2 |
-| 6 | sample "Blurred photo (potato)" | POOR_QUALITY, blurry | – | 0 | 7.8 |
-| 7 | sample "Not a plant" (person, COCO) | NOT_PLANT, plant_gate_below_threshold | – | 0 | 72.6 |
-| 8 | upload `tests/fixtures/images/healthy_leaf_lab.jpg`, crop **rice** | OUT_OF_SCOPE, stated_crop_not_supported:rice | – | 0 | 112.5 |
+| 1 | sample "Field photo: disease (potato)" | DISEASE_DETECTED | potato__late_blight (0.937) | 3 | 102.5 |
+| 2 | sample "Field photo: healthy leaf (apple)" | HEALTHY | apple__healthy (0.886) | 3 | 112.6 |
+| 3 | sample "Field photo: uncertain (potato)" | UNCERTAIN, below_selective_threshold | potato__late_blight (0.798) | 3 | 118.2 |
+| 4 | sample "Field photo: uncertain (pepper bell)" (PlantDoc label: a pepper disease) | UNCERTAIN, crop_conflict | pepper_bell__healthy (0.731, restricted to pepper) | 3 | 108.6 |
+| 5 | sample "Field photo: out of scope (apple)" | OUT_OF_SCOPE, ood_energy_below_threshold | – | 0 | 118.1 |
+| 6 | sample "Blurred photo (potato)" | POOR_QUALITY, blurry | – | 0 | 3.9 |
+| 7 | sample "Not a plant" (person, COCO) | NOT_PLANT, plant_gate_below_threshold | – | 0 | 75.3 |
+| 8 | upload `tests/fixtures/images/healthy_leaf_lab.jpg`, crop **rice** | OUT_OF_SCOPE, stated_crop_not_supported:rice | – | 0 | 162.0 |
 
 Not in the table: sample "Field photo: disease (apple)" (DISEASE_DETECTED, apple__apple_scab 0.923) and a lab photo of
 tomato early blight with symptoms typed in. That one is now UNCERTAIN (tomato__early_blight 0.769, below the 0.845
@@ -59,31 +63,40 @@ each), so they are illustrations. They say nothing about how often the model is 
 
 What to point at, case by case:
 
-1. **Disease (1).** Decision panel; "model probability" with the measured answer rate and accuracy for field photos
-   (from `/supported`); Grad-CAM; the three passages with document, page and link. With Gemini: every statement has
-   a citation marker; chemicals appear only if they are in the cited passage, with the CIB&RC note.
+1. **Disease (1).** The decision with the model probability; "Show where the model looked" switches the photo to the
+   Grad-CAM heat map; the advice with numbered sources (document, page, link) and the safety note. With Gemini: every
+   statement has a citation marker; chemicals appear only if they are in the cited passage, with the CIB&RC note.
+   Open **Technical details** for the raw probabilities, the measured answer rate and accuracy for field photos
+   (from `/supported`), how many Gemini statements were kept, and the versions.
 2. **Healthy (2).** Same layout; no treatment, no chemicals.
-3. **Uncertain (3, 4).** The model's top guesses are shown as guesses, with passages that help tell the candidates
-   apart (and, with Gemini, questions for the farmer and no chemicals). In (4) the farmer said "pepper"; the model is restricted to pepper classes and
+3. **Uncertain (3, 4).** The model's top class is shown as a **best guess** with a low-confidence note, and the
+   passages help tell the candidates apart (with Gemini: questions for the farmer, no chemicals). With Gemini, the
+   **AI second opinion** card appears: Gemini looked at the photo itself and gives crop, condition, its own confidence,
+   visible signs and non-chemical next steps. The guide advice then starts collapsed, because it is about the model's
+   candidates. Say clearly that the second opinion is Gemini's, was right about the condition for 20 of 50 unseen
+   photos (README Limitations), and never changes the decision. It can take longer than 30 s and then shows as
+   unavailable. In (4) the farmer said "pepper"; the model is restricted to pepper classes and
    its best pepper class is "healthy" at 0.731, but the system still refuses to diagnose because the full model
    preferred another crop. Point out that a high probability alone does not produce an answer.
-4. **Refusals (5–8).** No diagnosis, no evidence lookup, no Gemini call: the page says what to do instead (retake the
-   photo, photograph one leaf, the crop is not covered). For (8) the leaf is a real tomato leaf; the farmer's stated
+4. **Refusals (5–8).** No diagnosis and no evidence lookup: the page says what to do instead (retake the photo,
+   photograph one leaf, the crop is not covered). For the OUT_OF_SCOPE cases (5, 8) the model's closest class is shown
+   as a hint with a "may well be wrong" note. With Gemini, (5), (7) and (8) also get the AI second opinion (for (8)
+   Gemini sees the photo, a tomato leaf, whatever crop was typed); the blurred photo (6) gets no Gemini call. For (8) the leaf is a real tomato leaf; the farmer's stated
    crop decides, and rice is not covered.
 5. **Follow-up.** On case 1 ask "How do I manage this in my field?". The answer uses the case's stored decision,
    never what the browser sends; a new retrieval is run within the case's crop and disease. Without quota the answer
    is empty and the banner says so (recorded with Gemini off: GenAI skipped, 3 passages retrieved). Since Phase 10 the
    server puts the stored diagnosis in front of the question when it searches, so a question that names no disease,
    or one asked in Hindi, still finds the disease's passages (KNOWLEDGE_BASE.md, Retrieval).
-6. **Versions.** The health badge at the top shows classifier and knowledge-base version; open "How this result was
-   produced" → "3. Validation and versions" for all of them, the GenAI status and the validation report.
+6. **Versions.** Open **Technical details**: the JSON block lists every model version, the GenAI and second-opinion
+   statuses, retrieval and latency. `/api/v1/health` (step 2 above) shows the same versions.
 
 ## Questions examiners are likely to ask
 
 | question | answer, with where it is measured |
 |---|---|
 | How accurate is it? | Lab and field are very different; give both from the README table. Field photos are answered 0.414 of the time by the served model (0.313 by effb0-v2). |
-| Why not just ask Gemini to look at the photo? | Gemini never sees a decision field it can change; the image model decides and Gemini explains from cited passages. Validation report: EVALUATION.md §8 (citation validity, dropped items, blocked chemicals). |
+| Why not just ask Gemini to look at the photo? | Gemini never sees a decision field it can change; the image model decides and Gemini explains from cited passages. Validation report: EVALUATION.md §8 (citation validity, dropped items, blocked chemicals). Gemini does look at the photo for the AI second opinion, but only when the model gives no answer; it is labelled as Gemini's, has no chemicals or doses, never changes the decision, and it is often wrong: on 50 photos of problems the model does not know it named the crop for 43 and the condition for 20 (README Limitations; `reports/second_opinion_eval_2026-12-06.json`). |
 | What if the disease is not in the training set? | Energy-score OOD check; open-set experiment in EVALUATION.md §5: some unseen diseases are flagged, one look-alike (maize gray leaf spot) is not. On real photos of unseen diseases and pests (EVALUATION.md §6b) the served model wrongly answers 0.200 of them, mostly whitefly and leaf-miner tomato leaves called healthy. |
 | Why does a photo of a person not get a disease? | Plant gate (CLIP embedding + logistic regression), rejection rates in EVALUATION.md. |
 | Why did the dog or the document come back as "poor quality"? | With effb0-v2 they did: the quality check runs first. Since Phase 10, a photo that fails only for darkness or brightness is also checked by the plant gate, and is NOT_PLANT if the gate scores it very low (EVALUATION.md §6). Other quality failures still stop at the quality check. |

@@ -9,7 +9,7 @@
   "source": "PlantDoc (official test split)",
   "licence": "CC-BY-4.0",
   "attribution": "https://github.com/pratikkayal/PlantDoc-Dataset",
-  "original_file": "test/Potato leaf early blight/early-blight-alternaria-alternata-leaf-spotting-on-potato-leaf-X91XJE.jpg"
+  "original_file": "test/Potato leaf late blight/LateBlight04.jpg"
  },
  {
   "id": "field_other_crop_disease",
@@ -45,7 +45,7 @@
   "source": "PlantDoc (official test split)",
   "licence": "CC-BY-4.0",
   "attribution": "https://github.com/pratikkayal/PlantDoc-Dataset",
-  "original_file": "test/Potato leaf early blight/3023.jpg"
+  "original_file": "test/Potato leaf early blight/backus-056-potato-blight.jpg"
  },
  {
   "id": "field_out_of_scope",
@@ -81,7 +81,7 @@
   "source": "PlantDoc (official test split)",
   "licence": "CC-BY-4.0",
   "attribution": "https://github.com/pratikkayal/PlantDoc-Dataset",
-  "original_file": "test/Potato leaf early blight/early-blight-alternaria-alternata-leaf-spotting-on-potato-leaf-X91XJE.jpg"
+  "original_file": "test/Potato leaf late blight/LateBlight04.jpg"
  },
  {
   "id": "person",

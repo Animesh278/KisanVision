@@ -29,6 +29,7 @@ import argparse
 import io
 import json
 import os
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -45,6 +46,26 @@ PLANTDOC = {"name": "PlantDoc (official test split)", "licence": "CC-BY-4.0",
 COCO_OK_LICENCES = {4, 5, 7, 8}             # BY, BY-SA, no known copyright restrictions, US Government work
 COCO_CATS = {"person": 1, "dog": 18, "cat": 17, "laptop": 73, "chair": 62, "car": 3}
 MAX_SIDE = 1024
+# PlantDoc images were collected from the web, so its CC BY 4.0 label does not prove the photographer's rights. Files
+# found by eye to carry a stock-photo watermark are never used (they would be published with the samples).
+# Add to this list when a check finds another; paths are relative to PlantDoc's test/ folder.
+EXCLUDE_PLANTDOC = {
+    # "alamy stock photo" watermark, Alamy image id X91XJE (found 2026-12-06 in the browser check)
+    "Potato leaf early blight/early-blight-alternaria-alternata-leaf-spotting-on-potato-leaf-X91XJE.jpg",
+    # "SCIENCEPHOTOLIBRARY" watermark (seen 2026-12-06 on the rebuilt sample)
+    "Potato leaf late blight/B2750109-Late_blight_on_a_potato_plant-SPL.jpg",
+    # EPPO Global Database credit line; EPPO's reuse terms were not confirmed (2026-12-06)
+    "Potato leaf early blight/3023.jpg",
+}
+# File names of stock-photo agencies (2026-12-06 scan of the 236 PlantDoc test names): 'stock', Depositphotos, SPL,
+# and Alamy's '<at least 3 hyphenated words>-<6-character id>.jpg'. Over-matching only skips an image.
+STOCK_NAME = re.compile(r"stock|depositphotos|shutterstock|dreamstime|alamy|[-_]SPL\.|(?:[a-z]+-){3,}[a-z0-9]{6}\.jpe?g$",
+                        re.I)
+
+
+def excluded_plantdoc(path_rel: str) -> bool:
+    name = path_rel.split("/")[-1]
+    return any(path_rel.endswith("/" + e) for e in EXCLUDE_PLANTDOC) or bool(STOCK_NAME.search(name))
 
 PROFILES = {
     "samples": [
@@ -106,7 +127,10 @@ def plantdoc_rows(data_root: Path):
     import pandas as pd
     m = pd.read_parquet(data_root / "derived" / "manifest_canonical.parquet")
     t = m[(m.source == "plantdoc_test") & m.decodable].sort_values("path_rel")
-    return t
+    excluded = t.path_rel.map(excluded_plantdoc)
+    if excluded.any():
+        print(f"[samples] {int(excluded.sum())} PlantDoc file(s) excluded (watermark list / stock-photo names)")
+    return t[~excluded]
 
 
 def plantdoc_path(data_root: Path, path_rel: str) -> Path:
