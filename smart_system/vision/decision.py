@@ -8,6 +8,13 @@ Exposure refinement (Phase 10, only if policy.json has tau_gate_exposure): an im
 it is too dark or overexposed is still scored by the plant gate; if that score is below tau_gate_exposure (chosen so
 that at most 3 % of exposure-degraded validation leaves fall below it) the decision is NOT_PLANT, with the exposure
 reasons kept. Blurry or too-small images stay POOR_QUALITY: the gate is not trusted on them.
+
+Low energy on a leaf (2026-12-06b): `ood_energy_action` in policy.json says what a low in-distribution score does to
+a photo that passed the plant gate. "OUT_OF_SCOPE" (the default, and the effb0-v2 / first effb0-v3 behaviour) refuses
+it. "UNCERTAIN" gives the labelled best guess instead, with reason ood_energy_below_threshold. tau_energy is chosen
+for 95 % TPR per domain, so about 1 in 20 field photos of SUPPORTED crops fell below it and were told they were out of
+scope. Either way such a photo never gets HEALTHY or DISEASE_DETECTED, so the answered set, its accuracy and its risk
+do not change. A stated crop the model does not cover is still OUT_OF_SCOPE.
 """
 from __future__ import annotations
 
@@ -39,6 +46,7 @@ class Policy:
     quality: dict
     version: str = "unknown"
     tau_gate_exposure: float | None = None
+    ood_energy_action: str = "OUT_OF_SCOPE"          # or "UNCERTAIN": see the module docstring
 
     @classmethod
     def from_json(cls, d: dict) -> "Policy":
@@ -47,7 +55,12 @@ class Policy:
         return cls(temperature=float(t["temperature"]), tau_gate=float(t["tau_gate"]),
                    tau_energy=float(t["tau_energy"]), tau_select=float(t["tau_select"]), quality=q,
                    version=d.get("policy_version", "unknown"),
-                   tau_gate_exposure=float(t["tau_gate_exposure"]) if "tau_gate_exposure" in t else None)
+                   tau_gate_exposure=float(t["tau_gate_exposure"]) if "tau_gate_exposure" in t else None,
+                   ood_energy_action=d.get("ood_energy_action", "OUT_OF_SCOPE"))
+
+    def __post_init__(self):
+        if self.ood_energy_action not in ("OUT_OF_SCOPE", "UNCERTAIN"):
+            raise ValueError(f"ood_energy_action must be OUT_OF_SCOPE or UNCERTAIN, not {self.ood_energy_action!r}")
 
 
 @dataclass
@@ -86,8 +99,10 @@ def decide(*, quality_passed: bool, quality_reasons: list, gate_score: float | N
     p = softmax(z, policy.temperature)[0]
     order = np.argsort(-p)
     top = [(classes[i], float(p[i])) for i in order[:k]]
-    if s < policy.tau_energy:
+    low = s < policy.tau_energy
+    if low and policy.ood_energy_action == "OUT_OF_SCOPE":
         return Outcome(Decision.OUT_OF_SCOPE, ["ood_energy_below_threshold"], top, s)
+    ood = ["ood_energy_below_threshold"] if low else []
     if stated_crop:
         crop = stated_crop.strip().lower()
         if crop_of(classes[order[0]]) != crop:
@@ -96,7 +111,9 @@ def decide(*, quality_passed: bool, quality_reasons: list, gate_score: float | N
                 return Outcome(Decision.OUT_OF_SCOPE, [f"stated_crop_not_supported:{crop}"], top, s)
             mass = float(p[idx].sum())
             restricted = [(classes[i], float(p[i] / mass)) for i in idx[:k]]
-            return Outcome(Decision.UNCERTAIN, ["crop_conflict"], restricted, s, crop_restricted=True)
+            return Outcome(Decision.UNCERTAIN, ["crop_conflict", *ood], restricted, s, crop_restricted=True)
+    if low:                                          # a leaf, but unlike the training photos: best guess only
+        return Outcome(Decision.UNCERTAIN, ood, top, s)
     if top[0][1] < policy.tau_select:
         return Outcome(Decision.UNCERTAIN, ["below_selective_threshold"], top, s)
     return Outcome(Decision.HEALTHY if healthy[top[0][0]] else Decision.DISEASE_DETECTED, [], top, s)

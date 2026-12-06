@@ -145,15 +145,17 @@ Open-set experiment (`disease_model/reports/effb0-v2/rejection.json` → `opense
 
 ## 6. Decision policy on the locked sets (effb0-v3)
 
-Source: `disease_model/reports/effb0-v3/rejection.json`, policy `effb0-v3-policy-2026-12-06`, gate `plant_gate-v1`. Fractions of each set; no stated crop.
+Source: `disease_model/reports/effb0-v3/rejection.json`, policy `effb0-v3-policy-2026-12-06b`, gate `plant_gate-v1`. Fractions of each set; no stated crop.
 
 | set | n | INVALID_FILE | POOR_QUALITY | NOT_PLANT | OUT_OF_SCOPE | UNCERTAIN | HEALTHY | DISEASE_DETECTED |
 |---|---|---|---|---|---|---|---|---|
 | test | 5431 | 0.000 | 0.012 | 0.005 | 0.000 | 0.099 | 0.260 | 0.624 |
-| field_test | 227 | 0.000 | 0.079 | 0.004 | 0.044 | 0.458 | 0.172 | 0.242 |
-| ood_test | 1465 | 0.000 | 0.036 | 0.963 | 0.001 | 0.000 | 0.000 | 0.000 |
-| gate_pos_test | 75 | 0.000 | 0.000 | 0.947 | 0.040 | 0.013 | 0.000 | 0.000 |
-| unseen_test | 2209 | 0.000 | 0.005 | 0.020 | 0.121 | 0.689 | 0.110 | 0.055 |
+| field_test | 227 | 0.000 | 0.079 | 0.004 | 0.000 | 0.502 | 0.172 | 0.242 |
+| ood_test | 1465 | 0.000 | 0.036 | 0.963 | 0.000 | 0.001 | 0.000 | 0.000 |
+| gate_pos_test | 75 | 0.000 | 0.000 | 0.947 | 0.000 | 0.053 | 0.000 | 0.000 |
+| unseen_test | 2209 | 0.000 | 0.005 | 0.020 | 0.000 | 0.810 | 0.110 | 0.055 |
+
+With this policy (`ood_energy_action` UNCERTAIN) a leaf that passes the plant gate but scores below tau_energy is UNCERTAIN with a labelled best guess, not OUT_OF_SCOPE, so OUT_OF_SCOPE only comes from a stated crop the model does not cover (no crop is stated here). The HEALTHY and DISEASE_DETECTED columns are the same as with OUT_OF_SCOPE: such a leaf is never answered either way.
 
 | measure | value |
 |---|---|
@@ -172,7 +174,7 @@ Risk–coverage plot: `disease_model/reports/effb0-v3/risk_coverage.png`.
 
 ### 6a. effb0-v2 against effb0-v3 on the same locked sets
 
-Sources: `disease_model/reports/effb0-v2/rejection.json` (policy `effb0-v2-policy-2026-12-05`), `disease_model/reports/effb0-v3/rejection.json` (policy `effb0-v3-policy-2026-12-06`). No stated crop.
+Sources: `disease_model/reports/effb0-v2/rejection.json` (policy `effb0-v2-policy-2026-12-05`), `disease_model/reports/effb0-v3/rejection.json` (policy `effb0-v3-policy-2026-12-06b`). No stated crop.
 
 | measure | effb0-v2 | effb0-v3 |
 |---|---|---|
@@ -261,7 +263,7 @@ Source: `reports/e2e_2026-12-06_effb0-v3.json` (`pytest -m slow tests/e2e`; imag
 | document | – | NOT_PLANT | NOT_PLANT | – | plant_gate_below_threshold, overexposed | yes |
 | healthy_leaf_field | tomato | HEALTHY (tomato__healthy) | HEALTHY | tomato__healthy (0.917) | – | yes |
 | healthy_leaf_lab | tomato | HEALTHY (tomato__healthy) | HEALTHY | tomato__healthy (0.951) | – | yes |
-| known_disease_field | tomato | DISEASE_DETECTED (tomato__early_blight) | OUT_OF_SCOPE | potato__late_blight (0.246) | ood_energy_below_threshold | **no** |
+| known_disease_field | tomato | DISEASE_DETECTED (tomato__early_blight) | UNCERTAIN | tomato__leaf_mold (0.422) | crop_conflict, ood_energy_below_threshold | **no** |
 | known_disease_field_2 | potato | DISEASE_DETECTED (potato__late_blight) | UNCERTAIN | potato__early_blight (0.748) | below_selective_threshold | **no** |
 | known_disease_lab | tomato | DISEASE_DETECTED (tomato__early_blight) | UNCERTAIN | tomato__early_blight (0.769) | below_selective_threshold | **no** |
 | object | – | NOT_PLANT | NOT_PLANT | – | plant_gate_below_threshold | yes |

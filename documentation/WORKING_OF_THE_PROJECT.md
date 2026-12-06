@@ -35,7 +35,7 @@ The farmer can then ask follow-up questions about the same case.
 
 **What the Crop Doctor page shows, in order:**
 
-1. the decision. For `UNCERTAIN` the model's top class is shown as a **best guess** with a low-confidence note; for `OUT_OF_SCOPE` as the closest known disease, with a note that it may well be wrong. A button switches the photo to the Grad-CAM heat map;
+1. the decision. For `UNCERTAIN` the model's top class is shown as a **best guess** with a low-confidence note; when the photo is unlike the training photos, the note says it may well be wrong; for `OUT_OF_SCOPE` it is shown as the closest known disease with the same note. A button switches the photo to the Grad-CAM heat map;
 2. the AI second opinion, when there is one;
 3. the advice from the extension guides, with numbered sources and a safety note. For an `UNCERTAIN` photo that has a second opinion, this advice starts collapsed, because it is about the model's candidates, which the photo may not show;
 4. **Technical details** (collapsed): the probabilities, plant-check and similarity scores, the measured answer rate and accuracy, how many Gemini statements were kept after checking, what the tool cannot do, and the versions and statuses as JSON;
@@ -73,7 +73,7 @@ The steps run in a fixed order (`smart_system/vision/`). Each step can stop the 
    - the weights' sha256.
 
    If any check fails, the backend will not serve. There is no fallback model.
-4. **Out-of-distribution check** (`ood.py`). The energy score of the classifier's raw outputs measures how much the photo looks like the training data. Below the threshold the result is `OUT_OF_SCOPE`.
+4. **Out-of-distribution check** (`ood.py`). The energy score of the classifier's raw outputs measures how much the photo looks like the training data. Below the threshold the photo is a leaf that looks unlike the training photos (another background, light, distance, or a problem the model has not learned). Since policy `effb0-v3-policy-2026-12-06b` the result is then `UNCERTAIN` with the best guess and the note that it may well be wrong, never a diagnosis; before, it was `OUT_OF_SCOPE`, which told about 1 in 20 field photos of supported crops that their crop was not covered.
 5. **Crop consistency.**
    - If the farmer names a crop the model does not cover (for example rice), the result is `OUT_OF_SCOPE`.
    - If the farmer names a covered crop but the model sees another one, the probabilities are restricted to the stated crop's classes and the result is `UNCERTAIN`.
@@ -88,7 +88,7 @@ All thresholds are stored in `policy.json` (version `effb0-v3-policy-2026-12-06`
 | `INVALID_FILE` | the file is not a readable image |
 | `POOR_QUALITY` | retake the photo: closer, in focus, in daylight |
 | `NOT_PLANT` | photograph a single leaf |
-| `OUT_OF_SCOPE` | this crop or condition is not covered; consult the local KVK or agriculture officer |
+| `OUT_OF_SCOPE` | the crop named is not covered; consult the local KVK or agriculture officer |
 | `UNCERTAIN` | the model's best guesses, shown as guesses, and passages that help tell them apart; no treatment |
 | `HEALTHY` | no disease seen; monitoring advice from the documents |
 | `DISEASE_DETECTED` | the disease, its description and management from the documents |

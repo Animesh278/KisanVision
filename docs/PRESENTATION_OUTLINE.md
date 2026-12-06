@@ -43,7 +43,7 @@ Say "research prototype" on the title slide and the last slide.
     refusals, one follow-up. Show "Technical details" once for the probabilities, measured accuracy and versions.
 11. **End-to-end test, including failures.** 8 of 12 blueprint cases match with effb0-v3, 6 with effb0-v2
     (EVALUATION §9). Fixed in Phase 10: the dark dog and the bright document are NOT_PLANT, the field healthy leaf is
-    HEALTHY. Still failing: a field early-blight leaf is OUT_OF_SCOPE; field potato late blight is UNCERTAIN
+    HEALTHY. Still failing: a field early-blight leaf is UNCERTAIN (unlike the training photos; was OUT_OF_SCOPE before policy 2026-12-06b); field potato late blight is UNCERTAIN
     (top guess early blight); the lab early-blight leaf is now UNCERTAIN (0.769, below the 0.845 threshold); an
     unseen pepper disease ends up UNCERTAIN instead of OUT_OF_SCOPE.
 12. **Limits and next steps.** 14 crops only, no rice / wheat / cotton; field accuracy; pests outside the taxonomy

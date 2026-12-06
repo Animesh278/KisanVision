@@ -35,6 +35,53 @@ def test_out_of_scope_low_energy():
     assert o.decision == Decision.OUT_OF_SCOPE and o.in_dist_score < 2.0
 
 
+# ---- 2026-12-06b: ood_energy_action = UNCERTAIN (the served effb0-v3 policy) keeps low-energy leaves as a best guess
+POLU = Policy(temperature=1.0, tau_gate=0.5, tau_energy=2.0, tau_select=0.6, quality=POL.quality,
+              ood_energy_action="UNCERTAIN")
+
+
+def runu(logits, crop=None):
+    return decide(quality_passed=True, quality_reasons=[], gate_score=0.9, logits=logits, classes=CLASSES,
+                  healthy=HEALTHY, policy=POLU, stated_crop=crop)
+
+
+def test_low_energy_leaf_is_uncertain_with_best_guess():
+    o = runu([0.1, 0.0, 0.0, 0.0])
+    assert o.decision == Decision.UNCERTAIN and o.reasons == ["ood_energy_below_threshold"]
+    assert o.top_k[0][0] == "tomato__early_blight" and len(o.top_k) == 3 and o.in_dist_score < 2.0
+
+
+def test_low_energy_is_never_answered():
+    # confident top-1 (p > tau_select) but low energy: still not HEALTHY / DISEASE_DETECTED
+    o = runu([1.5, -3, -3, -3])
+    assert o.top_k[0][1] > 0.6 and o.in_dist_score < 2.0
+    assert o.decision == Decision.UNCERTAIN
+
+
+def test_low_energy_crop_checks():
+    assert runu([0.1, 0, 0, 0], crop="coffee").decision == Decision.OUT_OF_SCOPE     # crop not covered
+    o = runu([0.1, 0, 0.05, 0], crop="potato")
+    assert o.decision == Decision.UNCERTAIN and o.crop_restricted
+    assert o.reasons == ["crop_conflict", "ood_energy_below_threshold"]
+
+
+def test_high_energy_unchanged_by_action():
+    for logits, crop in (([9, 0, 0, 0], None), ([0, 9, 0, 0], None), ([5, 4.8, 0, 0], None), ([9, 0, 3, 1], "potato")):
+        a, b = run(logits, crop=crop), runu(logits, crop=crop)
+        assert (a.decision, a.reasons, a.top_k) == (b.decision, b.reasons, b.top_k)
+
+
+def test_ood_energy_action_from_json_and_validated():
+    d = {"ood_energy_action": "UNCERTAIN", "thresholds": [
+        {"name": "temperature", "value": 1}, {"name": "tau_gate", "value": 0.9},
+        {"name": "tau_energy", "value": 4}, {"name": "tau_select", "value": 0.8}]}
+    assert Policy.from_json(d).ood_energy_action == "UNCERTAIN"
+    del d["ood_energy_action"]
+    assert Policy.from_json(d).ood_energy_action == "OUT_OF_SCOPE"           # older policies keep refusing
+    with pytest.raises(ValueError):
+        Policy(temperature=1, tau_gate=0.5, tau_energy=2, tau_select=0.6, quality={}, ood_energy_action="HEALTHY")
+
+
 def test_disease_and_healthy():
     assert run([9, 0, 0, 0]).decision == Decision.DISEASE_DETECTED
     assert run([0, 9, 0, 0]).decision == Decision.HEALTHY

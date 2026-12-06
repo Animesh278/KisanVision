@@ -209,6 +209,12 @@ def build() -> str:
           "|---|---|" + "---|" * len(rej["sets"]["test"]["decision_fractions"])]
     for name, s in rej["sets"].items():
         L.append(f"| {name} | {s['n']} | " + " | ".join(f(v) for v in s["decision_fractions"].values()) + " |")
+    _pol = load(REPO / "disease_model" / "models" / "registry" / NEW / "policy.json")
+    if _pol.get("ood_energy_action") == "UNCERTAIN":
+        L += ["", "With this policy (`ood_energy_action` UNCERTAIN) a leaf that passes the plant gate but scores below "
+                  "tau_energy is UNCERTAIN with a labelled best guess, not OUT_OF_SCOPE, so OUT_OF_SCOPE only comes "
+                  "from a stated crop the model does not cover (no crop is stated here). The HEALTHY and "
+                  "DISEASE_DETECTED columns are the same as with OUT_OF_SCOPE: such a leaf is never answered either way."]
     t, ft, ood = rej["sets"]["test"], rej["sets"]["field_test"], rej["sets"]["ood_test"]
     L += ["", "| measure | value |", "|---|---|",
           f"| plant gate FRR, lab test leaves | {f(t.get('gate_frr'), 4)} |",

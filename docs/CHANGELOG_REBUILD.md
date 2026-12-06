@@ -1270,3 +1270,80 @@ Checks in the working repo: pytest 134 passed, 13 deselected; frontend 27 passed
 
 Checks: pytest 137 passed, 13 deselected; frontend 27 passed; build compiled; `generate_evaluation.py --check` up to
 date.
+
+## Frontend redesign (2026-12-06)
+
+User request: follow an agriculture landing-page template (dark green, photo-led, lime accent) with smooth and
+sliding animations, without changing the backend.
+
+- **Theme:** dark forest green with a lime accent (`kv` colours in `tailwind.config.js`); Space Grotesk headings; new
+  `index.css` components (`btn-lime`, `kv-glass`, `kv-input`, ...). The old unused CSS classes and fonts were removed.
+- **Home:**
+  - full-bleed hero photo with a slow zoom, and a headline whose words slide up;
+  - a sliding strip of the real data sources and tools;
+  - photo cards with stats that count up. Crops, classes and field accuracy are read from `/supported`, with the
+    README values as fallback; passages and guides come from the KB manifest;
+  - how it works, what you get, an auto-sliding sample carousel, honest by design, and a closing call to action.
+- **Crop Doctor:** same behaviour and test hooks, restyled.
+  - photo header band; drag-and-drop upload;
+  - a scanning line with the three server stages while it works;
+  - the result slides in and scrolls into view; probability bars and collapsible panels are animated.
+- **Navbar and footer:** the navbar is transparent over the photo and blurred after scrolling, with a sliding active
+  pill; the footer is dark and credits the photos.
+- **Animation:** framer-motion (already a dependency). `MotionConfig reducedMotion="user"` and a CSS
+  `prefers-reduced-motion` rule turn animation off for users who ask for that.
+- **Photos:** six Wikimedia Commons photos in `frontend/public/images` (CC0, CC BY 3.0 and CC BY-SA 4.0; author,
+  licence and source in `src/content/photos.js` and the footer). `hero_botanical.jpg` (unknown source, now unused) was
+  removed.
+- **Tests:** `setupTests.js` gains IntersectionObserver, matchMedia and scrollTo stand-ins for jsdom. The backend was
+  not changed.
+
+Checks:
+- Frontend tests: 27 passed, with no console errors. The build compiled (main.js 167.5 kB gzip).
+- Headless Edge at 1440 px and 390 px: no console errors and no horizontal overflow on either page. One sample ran
+  through the Crop Doctor and gave DISEASE_DETECTED potato late blight. That run went to a backend already running
+  on port 8000 with Gemini on, and used one gemini-3.5-flash-lite call.
+
+## Fewer "out of scope" answers on supported crops (policy effb0-v3-policy-2026-12-06b, 2026-12-06)
+
+Problem (user report): field photos of supported crops were told "The leaf does not match the supported crops and
+diseases closely enough" (OUT_OF_SCOPE, reason ood_energy_below_threshold). tau_energy is chosen for 95 % TPR per
+domain on val (field TPR 0.9515), so about 1 in 20 in-distribution field photos fall below it by design, and web or
+phone photos more often.
+
+Change:
+- `smart_system/vision/decision.py`: new policy field `ood_energy_action` (default OUT_OF_SCOPE, so older policies such
+  as effb0-v2 behave as before). With "UNCERTAIN", a leaf that passes the plant gate but scores below tau_energy gets
+  UNCERTAIN with the best guess (reason ood_energy_below_threshold; with a conflicting stated crop also crop_conflict
+  and the crop-restricted candidates). A stated crop the model does not cover is still OUT_OF_SCOPE. Such a leaf is
+  never answered HEALTHY or DISEASE_DETECTED, so the answered set and its accuracy do not change.
+- `registry/effb0-v3/policy.json`: `ood_energy_action` UNCERTAIN, version `effb0-v3-policy-2026-12-06b`, thresholds
+  unchanged. `select_thresholds.py --ood-energy-action` (default UNCERTAIN) writes the key.
+- API message for ood_energy_below_threshold now says what to do (close, sharp photo of one leaf in daylight); the
+  OUT_OF_SCOPE help text (API, en, hi) now says the crop is not covered.
+- Crop Doctor: for this case the best-guess note is the "may well be wrong" one and the guide advice about the
+  candidates starts collapsed, as with a second opinion. Such cases also get the AI second opinion when Gemini is on.
+
+Measured (`eval_rejection.py --run effb0-v3`, cached logits; `disease_model/reports/effb0-v3/rejection_summary.md`),
+no stated crop, fractions before -> after:
+- field_test (n 227): OUT_OF_SCOPE 0.044 -> 0.000, UNCERTAIN 0.458 -> 0.502; HEALTHY 0.172 and DISEASE_DETECTED 0.242
+  unchanged (answered 0.414, accuracy on answered 0.894).
+- unseen_test (n 2209): OUT_OF_SCOPE 0.121 -> 0.000, UNCERTAIN 0.689 -> 0.810; answered unchanged.
+- gate_pos_test (other plants, n 75): OUT_OF_SCOPE 0.040 -> 0.000, UNCERTAIN 0.013 -> 0.053. Trade-off: a plant the
+  model does not know that passes the plant gate now gets a labelled best guess instead of a refusal.
+- ood_test (n 1465): OUT_OF_SCOPE 0.001 -> 0.000, UNCERTAIN 0.000 -> 0.001.
+
+Re-recorded with KV_GENAI=false on port 8010 (no Gemini calls):
+- `reports/e2e_2026-12-06_effb0-v3.json` (`pytest -m slow tests/e2e`): still 8 of 12 blueprint cases. The only change is
+  known_disease_field: OUT_OF_SCOPE -> UNCERTAIN (crop_conflict, ood_energy_below_threshold). unseen_disease still
+  expects OUT_OF_SCOPE (the blueprint's plan, not adjusted) and is UNCERTAIN as before.
+- Samples: `build_field_samples.py` got `want_reason`; rebuilt into a scratch folder, all 8 images byte-identical, so
+  samples-field.zip and its sha256 are unchanged. `field_out_of_scope` keeps its id and image and is now "Field photo:
+  unusual leaf (apple)", UNCERTAIN, best guess apple__apple_scab 0.693 (its PlantDoc label is apple scab).
+- `frontend/src/__fixtures__/api` (plus `unsupported_crop.json`, crop rice, the OUT_OF_SCOPE recording) and
+  `reports/demo_2026-12-06_effb0-v3.json` (10 cases, HTTP 200; only sample 5 changed decision). DEMO.md table updated.
+- Docs regenerated (`generate_evaluation.py`, `--check` clean); README, ARCHITECTURE, WORKING_OF_THE_PROJECT,
+  PRESENTATION_OUTLINE updated.
+
+Checks: Python 142 passed, 13 slow deselected (5 new decision tests); frontend 29 passed (1 new test, the recorded test opens collapsed
+advice); headless Edge on the unusual-leaf sample at 1440 and 390 px, no console errors.

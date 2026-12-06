@@ -75,8 +75,12 @@ PROFILES = {
          "crops": ["maize", "apple", "grape", "squash"]},
         {"id": "field_healthy", "kind": "plantdoc", "select": "decision", "want": "HEALTHY", "crops": None},
         {"id": "field_uncertain", "kind": "plantdoc", "select": "decision", "want": "UNCERTAIN",
-         "crops": ["tomato", "potato"]},
-        {"id": "field_out_of_scope", "kind": "plantdoc", "select": "decision", "want": "OUT_OF_SCOPE", "crops": None},
+         "want_reason": "below_selective_threshold", "crops": ["tomato", "potato"]},
+        # A leaf unlike the training photos. Policy effb0-v3-policy-2026-12-06b answers it UNCERTAIN (reason
+        # ood_energy_below_threshold) instead of OUT_OF_SCOPE; the id keeps its old name so the released image
+        # (samples-field.zip) and the demo links stay the same, and the selection picks the same photo.
+        {"id": "field_out_of_scope", "kind": "plantdoc", "select": "decision", "want": "UNCERTAIN",
+         "want_reason": "ood_energy_below_threshold", "crops": None},
         {"id": "field_unseen_disease", "kind": "plantdoc_unmapped", "original_label": "Bell_pepper leaf spot",
          "stated_crop": "pepper_bell"},
         {"id": "blurred_leaf", "kind": "blur", "of": "field_tomato_potato_disease", "radius": 8},
@@ -213,7 +217,8 @@ def main():
                 src = plantdoc_path(args.data_root, r.path_rel)
                 data = resized_jpeg(Image.open(src))
                 res = run_api_checks(pipe, data, r.crop)
-                if spec["select"] == "label" or res["decision"] == spec["want"]:
+                if spec["select"] == "label" or (res["decision"] == spec["want"] and (
+                        "want_reason" not in spec or spec["want_reason"] in res["reasons"])):
                     im, stated = Image.open(io.BytesIO(data)), r.crop
                     used.add(r.path_rel)
                     meta = {**PLANTDOC, "file": r.path_rel.split("/", 1)[1], "dataset_label": r.original_label,
@@ -221,7 +226,8 @@ def main():
                             "selection": (f"first PlantDoc test image (sorted by path) labelled {r.canonical_label}"
                                           if spec["select"] == "label" else
                                           f"first PlantDoc test image (sorted by path, crops {spec.get('crops')}) on "
-                                          f"which the pipeline returns {spec['want']}")}
+                                          f"which the pipeline returns {spec['want']}"
+                                          + (f" with reason {spec['want_reason']}" if "want_reason" in spec else ""))}
                     break
             if im is None:
                 print(f"[samples] {spec['id']}: no image found, skipped")
@@ -295,7 +301,11 @@ def main():
         titles = {"DISEASE_DETECTED": "Field photo: disease", "HEALTHY": "Field photo: healthy leaf",
                   "UNCERTAIN": "Field photo: uncertain", "OUT_OF_SCOPE": "Field photo: out of scope",
                   "POOR_QUALITY": "Blurred photo", "NOT_PLANT": "Not a plant"}
-        samples = [{"id": b["id"], "title": f"{titles.get(b['decision_at_build'], b['decision_at_build'])}"
+        def title(b):
+            if "ood_energy_below_threshold" in b["reasons_at_build"]:
+                return "Field photo: unusual leaf"
+            return titles.get(b["decision_at_build"], b["decision_at_build"])
+        samples = [{"id": b["id"], "title": f"{title(b)}"
                                             f" ({(b['stated_crop'] or 'no crop').replace('_', ' ')})",
                     "crop": b["stated_crop"] or "", "filename": f"{args.out.name}/{b['filename']}",
                     "url": f"{args.url_prefix}/{b['filename']}", "decision_at_build": b["decision_at_build"],

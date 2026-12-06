@@ -11,12 +11,13 @@ from __future__ import annotations
 
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Callable
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from ai_api.deps import AppState, log_event
@@ -120,6 +121,22 @@ def create_app(settings: Settings | None = None, pipeline_factory: Callable | No
     app.include_router(crop_doctor.router)
     if settings.kv_samples_dir.is_dir():
         app.mount("/samples", StaticFiles(directory=settings.kv_samples_dir), name="samples")
+
+    frontend_build = Path(__file__).resolve().parents[1] / "frontend" / "build"
+    if (frontend_build / "index.html").is_file():
+        static_dir = frontend_build / "static"
+        if static_dir.is_dir():
+            app.mount("/static", StaticFiles(directory=static_dir), name="frontend-static")
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        async def serve_spa(full_path: str):
+            if full_path.startswith("api/"):
+                raise HTTPException(status_code=404, detail={"error": "not_found", "message": "API route not found."})
+            candidate = (frontend_build / full_path).resolve()
+            if full_path and candidate.is_file() and frontend_build.resolve() in candidate.parents:
+                return FileResponse(candidate)
+            return FileResponse(frontend_build / "index.html")
+
     return app
 
 

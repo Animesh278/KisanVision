@@ -49,11 +49,11 @@
  },
  {
   "id": "field_out_of_scope",
-  "title": "Field photo: out of scope (apple)",
+  "title": "Field photo: unusual leaf (apple)",
   "crop": "apple",
   "filename": "field/field_out_of_scope.jpg",
   "url": "/samples/field/field_out_of_scope.jpg",
-  "decision_at_build": "OUT_OF_SCOPE",
+  "decision_at_build": "UNCERTAIN",
   "source": "PlantDoc (official test split)",
   "licence": "CC-BY-4.0",
   "attribution": "https://github.com/pratikkayal/PlantDoc-Dataset",

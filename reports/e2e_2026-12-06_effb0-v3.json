@@ -71,17 +71,17 @@
    "model_versions": {
     "classifier": "effb0-v3",
     "gate": "plant_gate-v1",
-    "policy": "effb0-v3-policy-2026-12-06",
+    "policy": "effb0-v3-policy-2026-12-06b",
     "preprocessing": "kv-eval-v1",
     "index": "kb-20261206-69f95316"
    },
    "device": "cpu",
-   "genai_key_present": true,
+   "genai_key_present": false,
    "genai_model": null,
    "genai_fallback_models": [],
    "case_store": true,
    "knowledge_base": true,
-   "uptime_s": 15.1
+   "uptime_s": 27.6
   },
   "animal": {
    "stated_crop": null,
@@ -101,7 +101,7 @@
    "model_versions": {
     "classifier": "effb0-v3",
     "gate": "plant_gate-v1",
-    "policy": "effb0-v3-policy-2026-12-06",
+    "policy": "effb0-v3-policy-2026-12-06b",
     "preprocessing": "kv-eval-v1",
     "index": "kb-20261206-69f95316"
    },
@@ -125,7 +125,7 @@
    "model_versions": {
     "classifier": "effb0-v3",
     "gate": "plant_gate-v1",
-    "policy": "effb0-v3-policy-2026-12-06",
+    "policy": "effb0-v3-policy-2026-12-06b",
     "preprocessing": "kv-eval-v1",
     "index": "kb-20261206-69f95316"
    },
@@ -150,7 +150,7 @@
    "model_versions": {
     "classifier": "effb0-v3",
     "gate": "plant_gate-v1",
-    "policy": "effb0-v3-policy-2026-12-06",
+    "policy": "effb0-v3-policy-2026-12-06b",
     "preprocessing": "kv-eval-v1",
     "index": "kb-20261206-69f95316"
    },
@@ -176,7 +176,7 @@
    "model_versions": {
     "classifier": "effb0-v3",
     "gate": "plant_gate-v1",
-    "policy": "effb0-v3-policy-2026-12-06",
+    "policy": "effb0-v3-policy-2026-12-06b",
     "preprocessing": "kv-eval-v1",
     "index": "kb-20261206-69f95316"
    },
@@ -202,7 +202,7 @@
    "model_versions": {
     "classifier": "effb0-v3",
     "gate": "plant_gate-v1",
-    "policy": "effb0-v3-policy-2026-12-06",
+    "policy": "effb0-v3-policy-2026-12-06b",
     "preprocessing": "kv-eval-v1",
     "index": "kb-20261206-69f95316"
    },
@@ -214,19 +214,24 @@
    "expected_decision": "DISEASE_DETECTED",
    "expected_label": "tomato__early_blight",
    "http": 200,
-   "decision": "OUT_OF_SCOPE",
+   "decision": "UNCERTAIN",
    "reasons": [
+    "crop_conflict",
     "ood_energy_below_threshold"
    ],
-   "top1": "potato__late_blight",
-   "top1_probability": 0.245685,
-   "retrieval": "not_run",
-   "evidence": [],
+   "top1": "tomato__leaf_mold",
+   "top1_probability": 0.421845,
+   "retrieval": "ok",
+   "evidence": [
+    "niphm-ipm-tomato-0107",
+    "niphm-ipm-tomato-0118",
+    "uky-ppfs-vg-52-tomato-leaf-mold-0001"
+   ],
    "genai": "skipped",
    "model_versions": {
     "classifier": "effb0-v3",
     "gate": "plant_gate-v1",
-    "policy": "effb0-v3-policy-2026-12-06",
+    "policy": "effb0-v3-policy-2026-12-06b",
     "preprocessing": "kv-eval-v1",
     "index": "kb-20261206-69f95316"
    },
@@ -254,7 +259,7 @@
    "model_versions": {
     "classifier": "effb0-v3",
     "gate": "plant_gate-v1",
-    "policy": "effb0-v3-policy-2026-12-06",
+    "policy": "effb0-v3-policy-2026-12-06b",
     "preprocessing": "kv-eval-v1",
     "index": "kb-20261206-69f95316"
    },
@@ -282,7 +287,7 @@
    "model_versions": {
     "classifier": "effb0-v3",
     "gate": "plant_gate-v1",
-    "policy": "effb0-v3-policy-2026-12-06",
+    "policy": "effb0-v3-policy-2026-12-06b",
     "preprocessing": "kv-eval-v1",
     "index": "kb-20261206-69f95316"
    },
@@ -306,7 +311,7 @@
    "model_versions": {
     "classifier": "effb0-v3",
     "gate": "plant_gate-v1",
-    "policy": "effb0-v3-policy-2026-12-06",
+    "policy": "effb0-v3-policy-2026-12-06b",
     "preprocessing": "kv-eval-v1",
     "index": "kb-20261206-69f95316"
    },
@@ -330,7 +335,7 @@
    "model_versions": {
     "classifier": "effb0-v3",
     "gate": "plant_gate-v1",
-    "policy": "effb0-v3-policy-2026-12-06",
+    "policy": "effb0-v3-policy-2026-12-06b",
     "preprocessing": "kv-eval-v1",
     "index": "kb-20261206-69f95316"
    },
@@ -358,7 +363,7 @@
    "model_versions": {
     "classifier": "effb0-v3",
     "gate": "plant_gate-v1",
-    "policy": "effb0-v3-policy-2026-12-06",
+    "policy": "effb0-v3-policy-2026-12-06b",
     "preprocessing": "kv-eval-v1",
     "index": "kb-20261206-69f95316"
    },
@@ -381,7 +386,7 @@
    "model_versions": {
     "classifier": "effb0-v3",
     "gate": "plant_gate-v1",
-    "policy": "effb0-v3-policy-2026-12-06",
+    "policy": "effb0-v3-policy-2026-12-06b",
     "preprocessing": "kv-eval-v1",
     "index": "kb-20261206-69f95316"
    },

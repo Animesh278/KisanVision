@@ -23,8 +23,8 @@ Every response carries one of seven decisions:
 | `INVALID_FILE` | not a readable image |
 | `POOR_QUALITY` | too small, blurred, too dark or too bright |
 | `NOT_PLANT` | the plant gate does not see a leaf close-up |
-| `OUT_OF_SCOPE` | unlike the training data, or a crop the model does not cover |
-| `UNCERTAIN` | below the selection threshold, or the stated crop conflicts with the image |
+| `OUT_OF_SCOPE` | the farmer named a crop the model does not cover |
+| `UNCERTAIN` | below the selection threshold, the stated crop conflicts with the image, or the leaf is unlike the training photos |
 | `HEALTHY` | classified as a healthy leaf |
 | `DISEASE_DETECTED` | classified as a supported disease |
 

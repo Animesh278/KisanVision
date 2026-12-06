@@ -60,8 +60,8 @@ INSUFFICIENT_TEXT = {
 DECISION_TEXT = {
     Decision.POOR_QUALITY: "The photo could not be assessed reliably.",
     Decision.NOT_PLANT: "This does not look like a photo of a plant leaf, so no diagnosis was made.",
-    Decision.OUT_OF_SCOPE: "The leaf does not match the crops and diseases this model was trained on closely "
-                           "enough, so no diagnosis was made.",
+    Decision.OUT_OF_SCOPE: "This is outside the crops and diseases the model was trained on, so no diagnosis was "
+                           "made.",
     Decision.UNCERTAIN: "The model is not confident enough to name one condition. The most likely candidates are "
                         "listed; compare them with what you see on the plant.",
     Decision.HEALTHY: "The model's most likely class is a healthy leaf.",
@@ -72,7 +72,9 @@ REASON_EXTRA = {
                      "listed.",
     "below_selective_threshold": "The top probability is below the level at which the model's answers met the "
                                  "error target on held-out data.",
-    "ood_energy_below_threshold": "The image is unlike the training images.",
+    "ood_energy_below_threshold": "The photo looks different from the photos the model learned from (background, "
+                                  "lighting, distance, or a problem it has not learned). A close, sharp photo of one "
+                                  "leaf in daylight usually gives a clearer result.",
     "plant_gate_below_threshold": "The plant check scored this image below its threshold.",
 }
 

@@ -32,7 +32,7 @@ Weak classes on field_test (F1 below 0.80, 15 of 26 present): maize__gray_leaf_s
 
 ## Calibration and decision thresholds
 
-All thresholds were chosen on validation / calibration splits by `disease_model/scripts/select_thresholds.py` and are stored in `policy.json` (`effb0-v3-policy-2026-12-06`).
+All thresholds were chosen on validation / calibration splits by `disease_model/scripts/select_thresholds.py` and are stored in `policy.json` (`effb0-v3-policy-2026-12-06b`).
 
 | threshold | value | target | split | achieved |
 |---|---|---|---|---|
@@ -51,7 +51,7 @@ All thresholds were chosen on validation / calibration splits by `disease_model/
 ## Operating point on the locked test sets
 
 - Lab test (n 5431): answered 0.884, accuracy on answered 0.999.
-- Field test (n 227): answered 0.414, accuracy on answered 0.894; UNCERTAIN 0.458, OUT_OF_SCOPE 0.044.
+- Field test (n 227): answered 0.414, accuracy on answered 0.894; UNCERTAIN 0.502, OUT_OF_SCOPE 0.000.
 - Non-plant images (n 1465): NOT_PLANT 0.963, POOR_QUALITY 0.036.
 - Unseen problems on supported crops (n 1490): wrongly answered 0.200 with no crop stated. Rice photos with no crop stated (n 120): wrongly answered 0.200; with the crop stated 0.000.
 
@@ -60,6 +60,6 @@ All thresholds were chosen on validation / calibration splits by `disease_model/
 - Field photos are much harder than lab photos: closed-set accuracy 0.705 on field_test against 0.994 on lab test. The field training data is small (PlantDoc).
 - Calibration: one temperature cannot fit both domains (`docs/EVALUATION.md` §2); probabilities are model probabilities, not verified likelihoods.
 - Unseen problems are not reliably refused. Highest wrong-answer rates on `unseen_test` (no crop stated): Bacterial_leaf_blight 0.425 (mostly maize__northern_leaf_blight); WhiteFly 0.301 (mostly tomato__healthy); Miner 0.287 (mostly tomato__healthy). Pest damage such as whitefly or leaf miner on tomato is often called healthy; it is not in the taxonomy (spider mites is the only pest class).
-- End-to-end photos that do not get the expected decision (4 of 12): known_disease_field → OUT_OF_SCOPE; known_disease_field_2 → UNCERTAIN; known_disease_lab → UNCERTAIN; unseen_disease → UNCERTAIN (`docs/EVALUATION.md` §9).
+- End-to-end photos that do not get the expected decision (4 of 12): known_disease_field → UNCERTAIN; known_disease_field_2 → UNCERTAIN; known_disease_lab → UNCERTAIN; unseen_disease → UNCERTAIN (`docs/EVALUATION.md` §9).
 - The exposure rule only helps dark or over-exposed non-plant photos that the plant gate scores very low; other quality failures are still reported as POOR_QUALITY before the plant check.
 - Grad-CAM shows where the model looked, not where the disease is.

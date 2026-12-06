@@ -90,7 +90,9 @@ flowchart TD
   A --> B{plant gate ≥ tau_gate?}
   B -- no --> NOT_PLANT
   B -- yes --> C{energy score ≥ tau_energy?}
-  C -- no --> OUT_OF_SCOPE
+  C -- "no (policy ood_energy_action)" --> C2{stated crop supported?}
+  C2 -- no --> OUT_OF_SCOPE
+  C2 -- "yes / not stated" --> UNCERTAIN
   C -- yes --> D{stated crop supported?}
   D -- no --> OUT_OF_SCOPE
   D -- "yes, model saw another crop" --> UNCERTAIN

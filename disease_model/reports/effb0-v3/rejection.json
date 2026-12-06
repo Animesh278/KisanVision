@@ -1,9 +1,9 @@
 {
  "run_id": "effb0-v3",
- "policy_version": "effb0-v3-policy-2026-12-06",
+ "policy_version": "effb0-v3-policy-2026-12-06b",
  "gate_id": "plant_gate-v1",
- "created": "2026-12-06 02:49:59",
- "git_commit": "918c510ef8+dirty",
+ "created": "2026-12-06 17:21:38",
+ "git_commit": "b52d1a4048+dirty",
  "quality_size": 512,
  "sets": {
   "test": {
@@ -12,8 +12,8 @@
     "INVALID_FILE": 0,
     "POOR_QUALITY": 67,
     "NOT_PLANT": 26,
-    "OUT_OF_SCOPE": 1,
-    "UNCERTAIN": 537,
+    "OUT_OF_SCOPE": 0,
+    "UNCERTAIN": 538,
     "HEALTHY": 1410,
     "DISEASE_DETECTED": 3390
    },
@@ -22,8 +22,8 @@
     "INVALID_FILE": 0.0,
     "POOR_QUALITY": 0.012336586264039771,
     "NOT_PLANT": 0.00478733198306021,
-    "OUT_OF_SCOPE": 0.00018412815319462345,
-    "UNCERTAIN": 0.0988768182655128,
+    "OUT_OF_SCOPE": 0.0,
+    "UNCERTAIN": 0.09906094641870743,
     "HEALTHY": 0.25962069600441906,
     "DISEASE_DETECTED": 0.6241944393297735
    },
@@ -45,8 +45,8 @@
     "INVALID_FILE": 0,
     "POOR_QUALITY": 18,
     "NOT_PLANT": 1,
-    "OUT_OF_SCOPE": 10,
-    "UNCERTAIN": 104,
+    "OUT_OF_SCOPE": 0,
+    "UNCERTAIN": 114,
     "HEALTHY": 39,
     "DISEASE_DETECTED": 55
    },
@@ -55,8 +55,8 @@
     "INVALID_FILE": 0.0,
     "POOR_QUALITY": 0.07929515418502203,
     "NOT_PLANT": 0.004405286343612335,
-    "OUT_OF_SCOPE": 0.04405286343612335,
-    "UNCERTAIN": 0.4581497797356828,
+    "OUT_OF_SCOPE": 0.0,
+    "UNCERTAIN": 0.5022026431718062,
     "HEALTHY": 0.17180616740088106,
     "DISEASE_DETECTED": 0.2422907488986784
    },
@@ -78,8 +78,8 @@
     "INVALID_FILE": 0,
     "POOR_QUALITY": 53,
     "NOT_PLANT": 1411,
-    "OUT_OF_SCOPE": 1,
-    "UNCERTAIN": 0,
+    "OUT_OF_SCOPE": 0,
+    "UNCERTAIN": 1,
     "HEALTHY": 0,
     "DISEASE_DETECTED": 0
    },
@@ -88,8 +88,8 @@
     "INVALID_FILE": 0.0,
     "POOR_QUALITY": 0.03617747440273038,
     "NOT_PLANT": 0.9631399317406143,
-    "OUT_OF_SCOPE": 0.0006825938566552901,
-    "UNCERTAIN": 0.0,
+    "OUT_OF_SCOPE": 0.0,
+    "UNCERTAIN": 0.0006825938566552901,
     "HEALTHY": 0.0,
     "DISEASE_DETECTED": 0.0
    },
@@ -119,8 +119,8 @@
     "INVALID_FILE": 0,
     "POOR_QUALITY": 0,
     "NOT_PLANT": 71,
-    "OUT_OF_SCOPE": 3,
-    "UNCERTAIN": 1,
+    "OUT_OF_SCOPE": 0,
+    "UNCERTAIN": 4,
     "HEALTHY": 0,
     "DISEASE_DETECTED": 0
    },
@@ -129,8 +129,8 @@
     "INVALID_FILE": 0.0,
     "POOR_QUALITY": 0.0,
     "NOT_PLANT": 0.9466666666666667,
-    "OUT_OF_SCOPE": 0.04,
-    "UNCERTAIN": 0.013333333333333334,
+    "OUT_OF_SCOPE": 0.0,
+    "UNCERTAIN": 0.05333333333333334,
     "HEALTHY": 0.0,
     "DISEASE_DETECTED": 0.0
    },
@@ -142,8 +142,8 @@
     "INVALID_FILE": 0,
     "POOR_QUALITY": 11,
     "NOT_PLANT": 44,
-    "OUT_OF_SCOPE": 267,
-    "UNCERTAIN": 1522,
+    "OUT_OF_SCOPE": 0,
+    "UNCERTAIN": 1789,
     "HEALTHY": 243,
     "DISEASE_DETECTED": 122
    },
@@ -152,8 +152,8 @@
     "INVALID_FILE": 0.0,
     "POOR_QUALITY": 0.004979628791308284,
     "NOT_PLANT": 0.019918515165233137,
-    "OUT_OF_SCOPE": 0.12086917157084653,
-    "UNCERTAIN": 0.6889995473064735,
+    "OUT_OF_SCOPE": 0.0,
+    "UNCERTAIN": 0.80986871887732,
     "HEALTHY": 0.11000452693526483,
     "DISEASE_DETECTED": 0.0552286102308737
    },
@@ -164,16 +164,14 @@
       "DISEASE_DETECTED": 4,
       "HEALTHY": 39,
       "NOT_PLANT": 20,
-      "OUT_OF_SCOPE": 88,
-      "UNCERTAIN": 448
+      "UNCERTAIN": 536
      },
      "answered_no_crop": 0.07178631051752922,
      "decisions_crop_stated": {
       "DISEASE_DETECTED": 4,
       "HEALTHY": 39,
       "NOT_PLANT": 20,
-      "OUT_OF_SCOPE": 88,
-      "UNCERTAIN": 448
+      "UNCERTAIN": 536
      },
      "answered_crop_stated": 0.07178631051752922,
      "by_class": {
@@ -185,15 +183,13 @@
         "DISEASE_DETECTED": 4,
         "HEALTHY": 2,
         "NOT_PLANT": 20,
-        "OUT_OF_SCOPE": 79,
-        "UNCERTAIN": 194
+        "UNCERTAIN": 273
        },
        "decisions_crop_stated": {
         "DISEASE_DETECTED": 4,
         "HEALTHY": 2,
         "NOT_PLANT": 20,
-        "OUT_OF_SCOPE": 79,
-        "UNCERTAIN": 194
+        "UNCERTAIN": 273
        },
        "top1_if_answered_no_crop": {
         "tomato__bacterial_spot": 4,
@@ -208,13 +204,11 @@
        "answered_crop_stated": 0.12333333333333334,
        "decisions_no_crop": {
         "HEALTHY": 37,
-        "OUT_OF_SCOPE": 9,
-        "UNCERTAIN": 254
+        "UNCERTAIN": 263
        },
        "decisions_crop_stated": {
         "HEALTHY": 37,
-        "OUT_OF_SCOPE": 9,
-        "UNCERTAIN": 254
+        "UNCERTAIN": 263
        },
        "top1_if_answered_no_crop": {
         "apple__healthy": 37
@@ -230,16 +224,14 @@
       "DISEASE_DETECTED": 94,
       "HEALTHY": 204,
       "NOT_PLANT": 9,
-      "OUT_OF_SCOPE": 179,
-      "UNCERTAIN": 1004
+      "UNCERTAIN": 1183
      },
      "answered_no_crop": 0.2,
      "decisions_crop_stated": {
       "DISEASE_DETECTED": 90,
       "HEALTHY": 198,
       "NOT_PLANT": 9,
-      "OUT_OF_SCOPE": 179,
-      "UNCERTAIN": 1014
+      "UNCERTAIN": 1193
      },
      "answered_crop_stated": 0.19328859060402684,
      "by_class": {
@@ -249,13 +241,11 @@
        "answered_crop_stated": 0.1610738255033557,
        "decisions_no_crop": {
         "DISEASE_DETECTED": 48,
-        "OUT_OF_SCOPE": 21,
-        "UNCERTAIN": 229
+        "UNCERTAIN": 250
        },
        "decisions_crop_stated": {
         "DISEASE_DETECTED": 48,
-        "OUT_OF_SCOPE": 21,
-        "UNCERTAIN": 229
+        "UNCERTAIN": 250
        },
        "top1_if_answered_no_crop": {
         "apple__cedar_apple_rust": 48
@@ -269,15 +259,13 @@
         "DISEASE_DETECTED": 38,
         "HEALTHY": 2,
         "NOT_PLANT": 5,
-        "OUT_OF_SCOPE": 63,
-        "UNCERTAIN": 192
+        "UNCERTAIN": 255
        },
        "decisions_crop_stated": {
         "DISEASE_DETECTED": 38,
         "HEALTHY": 2,
         "NOT_PLANT": 5,
-        "OUT_OF_SCOPE": 63,
-        "UNCERTAIN": 192
+        "UNCERTAIN": 255
        },
        "top1_if_answered_no_crop": {
         "apple__cedar_apple_rust": 38,
@@ -291,14 +279,12 @@
        "decisions_no_crop": {
         "DISEASE_DETECTED": 3,
         "HEALTHY": 83,
-        "OUT_OF_SCOPE": 13,
-        "UNCERTAIN": 201
+        "UNCERTAIN": 214
        },
        "decisions_crop_stated": {
         "DISEASE_DETECTED": 3,
         "HEALTHY": 80,
-        "OUT_OF_SCOPE": 13,
-        "UNCERTAIN": 204
+        "UNCERTAIN": 217
        },
        "top1_if_answered_no_crop": {
         "tomato__healthy": 80,
@@ -314,14 +300,12 @@
         "DISEASE_DETECTED": 4,
         "HEALTHY": 32,
         "NOT_PLANT": 2,
-        "OUT_OF_SCOPE": 57,
-        "UNCERTAIN": 205
+        "UNCERTAIN": 262
        },
        "decisions_crop_stated": {
         "HEALTHY": 30,
         "NOT_PLANT": 2,
-        "OUT_OF_SCOPE": 57,
-        "UNCERTAIN": 211
+        "UNCERTAIN": 268
        },
        "top1_if_answered_no_crop": {
         "tomato__healthy": 30,
@@ -337,15 +321,13 @@
         "DISEASE_DETECTED": 1,
         "HEALTHY": 87,
         "NOT_PLANT": 2,
-        "OUT_OF_SCOPE": 25,
-        "UNCERTAIN": 177
+        "UNCERTAIN": 202
        },
        "decisions_crop_stated": {
         "DISEASE_DETECTED": 1,
         "HEALTHY": 86,
         "NOT_PLANT": 2,
-        "OUT_OF_SCOPE": 25,
-        "UNCERTAIN": 178
+        "UNCERTAIN": 203
        },
        "top1_if_answered_no_crop": {
         "tomato__healthy": 86,
@@ -437,5 +419,5 @@
   "n_ood_passed_gate": 1,
   "note": "fewer than 5 non-plant images passed the gate; AUROC not computed"
  },
- "seconds": 94.5
+ "seconds": 14.5
 }

@@ -1,9 +1,13 @@
 {
- "policy_version": "effb0-v3-policy-2026-12-06",
+ "policy_version": "effb0-v3-policy-2026-12-06b",
  "run_id": "effb0-v3",
  "gate_id": "plant_gate-v1",
  "created": "2026-12-06 02:48:26",
  "git_commit": "918c510ef8+dirty",
+ "ood_energy_action": "UNCERTAIN",
+ "changes": [
+  "2026-12-06b: ood_energy_action UNCERTAIN (was OUT_OF_SCOPE). Thresholds unchanged. A leaf that passes the plant gate but scores below tau_energy now gets UNCERTAIN with a labelled best guess instead of OUT_OF_SCOPE; it is still never answered HEALTHY or DISEASE_DETECTED."
+ ],
  "thresholds": [
   {
    "name": "temperature",

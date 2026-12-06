@@ -77,6 +77,8 @@ def main():
                     help="calib rows whose selective error must meet the target (each = lab AND field)")
     ap.add_argument("--min-accepted", type=int, default=20)
     ap.add_argument("--gate-frr", type=float, default=0.03)
+    ap.add_argument("--ood-energy-action", choices=["UNCERTAIN", "OUT_OF_SCOPE"], default="UNCERTAIN",
+                    help="what a leaf below tau_energy gets (see smart_system/vision/decision.py)")
     ap.add_argument("--quality-pct", type=float, default=1.0)
     ap.add_argument("--quality-sample", type=int, default=4000)
     ap.add_argument("--no-exposure-gate", action="store_true",
@@ -217,7 +219,8 @@ def main():
         report["exposure_gate"] = ach
 
     pol = {"policy_version": f"{args.run}-policy-{date}", "run_id": args.run, "gate_id": args.gate,
-           "created": time.strftime("%Y-%m-%d %H:%M:%S"), "git_commit": git_commit(), "thresholds": entries,
+           "created": time.strftime("%Y-%m-%d %H:%M:%S"), "git_commit": git_commit(),
+           "ood_energy_action": args.ood_energy_action, "thresholds": entries,
            "report": report}
     (REGISTRY / args.run / "policy.json").write_text(json.dumps(pol, indent=1, default=float), encoding="utf-8")
     out = REPORTS / args.run

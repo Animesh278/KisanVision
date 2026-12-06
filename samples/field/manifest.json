@@ -1,6 +1,6 @@
 {
  "built": "2026-12-06",
- "policy": "effb0-v3-policy-2026-12-06",
+ "policy": "effb0-v3-policy-2026-12-06b",
  "classifier": "effb0-v3",
  "gate": "plant_gate-v1",
  "profile": "samples",
@@ -114,7 +114,7 @@
     "file": "test/Potato leaf early blight/backus-056-potato-blight.jpg",
     "dataset_label": "Potato leaf early blight",
     "canonical_label": "potato__early_blight",
-    "selection": "first PlantDoc test image (sorted by path, crops ['tomato', 'potato']) on which the pipeline returns UNCERTAIN"
+    "selection": "first PlantDoc test image (sorted by path, crops ['tomato', 'potato']) on which the pipeline returns UNCERTAIN with reason below_selective_threshold"
    },
    "decision_at_build": "UNCERTAIN",
    "reasons_at_build": [
@@ -148,24 +148,25 @@
     "file": "test/Apple Scab Leaf/1b321015-6e33-4f18-aade-888f4383fe92.jpeg.jpg",
     "dataset_label": "Apple Scab Leaf",
     "canonical_label": "apple__apple_scab",
-    "selection": "first PlantDoc test image (sorted by path, crops None) on which the pipeline returns OUT_OF_SCOPE"
+    "selection": "first PlantDoc test image (sorted by path, crops None) on which the pipeline returns UNCERTAIN with reason ood_energy_below_threshold"
    },
-   "decision_at_build": "OUT_OF_SCOPE",
+   "decision_at_build": "UNCERTAIN",
    "reasons_at_build": [
+    "crop_conflict",
     "ood_energy_below_threshold"
    ],
    "top_k_at_build": [
     {
-     "label": "tomato__early_blight",
-     "probability": 0.185
-    },
-    {
      "label": "apple__apple_scab",
-     "probability": 0.1702
+     "probability": 0.6934
     },
     {
-     "label": "strawberry__leaf_scorch",
-     "probability": 0.1157
+     "label": "apple__cedar_apple_rust",
+     "probability": 0.2245
+    },
+    {
+     "label": "apple__black_rot",
+     "probability": 0.0545
     }
    ]
   },

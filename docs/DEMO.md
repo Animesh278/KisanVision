@@ -34,24 +34,24 @@ The pre-rebuild demo script was deleted on 2026-12-06 (in git history, commit f2
 
 All rows below were recorded against the live backend on 2026-12-06 (Phase 10) with
 `execution/probe_api_cases.py --samples --case ... --question "How do I manage this in my field?"`
-(`reports/demo_2026-12-06_effb0-v3.json`; versions `effb0-v3`, `plant_gate-v1`, `effb0-v3-policy-2026-12-06`,
+(`reports/demo_2026-12-06_effb0-v3.json`; versions `effb0-v3`, `plant_gate-v1`, `effb0-v3-policy-2026-12-06b`,
 `kv-eval-v1`, `kb-20261206-69f95316`). Gemini was switched off for this recording (`KV_GENAI=false`, to spend no
 quota), so every case shows GenAI "skipped" with the reason. The Phase 9 recording with effb0-v2 was deleted
 on 2026-12-06 (in git history). The samples were rebuilt for effb0-v3 with the same selection rule, so five of the
 eight images differ from Phase 9 (`samples/field/SOURCES.md`). Two of them were replaced again on 2026-12-06
-(watermarked or credit-line photos excluded) and the rows were recorded again the same day. Latency is the server's own measurement, on CPU, with
+(watermarked or credit-line photos excluded) and the rows were recorded again the same day. They were recorded once more on 2026-12-06 for policy 2026-12-06b, which turned sample 5 from OUT_OF_SCOPE into UNCERTAIN; the other decisions did not change. Latency is the server's own measurement, on CPU, with
 Grad-CAM.
 
 | # | in the UI | recorded decision | top-1 (model probability) | evidence passages | server ms |
 |---|---|---|---|---|---|
-| 1 | sample "Field photo: disease (potato)" | DISEASE_DETECTED | potato__late_blight (0.937) | 3 | 102.5 |
-| 2 | sample "Field photo: healthy leaf (apple)" | HEALTHY | apple__healthy (0.886) | 3 | 112.6 |
-| 3 | sample "Field photo: uncertain (potato)" | UNCERTAIN, below_selective_threshold | potato__late_blight (0.798) | 3 | 118.2 |
-| 4 | sample "Field photo: uncertain (pepper bell)" (PlantDoc label: a pepper disease) | UNCERTAIN, crop_conflict | pepper_bell__healthy (0.731, restricted to pepper) | 3 | 108.6 |
-| 5 | sample "Field photo: out of scope (apple)" | OUT_OF_SCOPE, ood_energy_below_threshold | – | 0 | 118.1 |
-| 6 | sample "Blurred photo (potato)" | POOR_QUALITY, blurry | – | 0 | 3.9 |
-| 7 | sample "Not a plant" (person, COCO) | NOT_PLANT, plant_gate_below_threshold | – | 0 | 75.3 |
-| 8 | upload `tests/fixtures/images/healthy_leaf_lab.jpg`, crop **rice** | OUT_OF_SCOPE, stated_crop_not_supported:rice | – | 0 | 162.0 |
+| 1 | sample "Field photo: disease (potato)" | DISEASE_DETECTED | potato__late_blight (0.937) | 3 | 188.6 |
+| 2 | sample "Field photo: healthy leaf (apple)" | HEALTHY | apple__healthy (0.886) | 3 | 248.3 |
+| 3 | sample "Field photo: uncertain (potato)" | UNCERTAIN, below_selective_threshold | potato__late_blight (0.798) | 3 | 233.0 |
+| 4 | sample "Field photo: uncertain (pepper bell)" (PlantDoc label: a pepper disease) | UNCERTAIN, crop_conflict | pepper_bell__healthy (0.731, restricted to pepper) | 3 | 200.5 |
+| 5 | sample "Field photo: unusual leaf (apple)" (PlantDoc label: apple scab) | UNCERTAIN, crop_conflict + ood_energy_below_threshold | apple__apple_scab (0.693, restricted to apple) | 3 | 203.9 |
+| 6 | sample "Blurred photo (potato)" | POOR_QUALITY, blurry | – | 0 | 6.5 |
+| 7 | sample "Not a plant" (person, COCO) | NOT_PLANT, plant_gate_below_threshold | – | 0 | 132.4 |
+| 8 | upload `tests/fixtures/images/healthy_leaf_lab.jpg`, crop **rice** | OUT_OF_SCOPE, stated_crop_not_supported:rice | – | 0 | 197.4 |
 
 Not in the table: sample "Field photo: disease (apple)" (DISEASE_DETECTED, apple__apple_scab 0.923) and a lab photo of
 tomato early blight with symptoms typed in. That one is now UNCERTAIN (tomato__early_blight 0.769, below the 0.845
@@ -78,8 +78,11 @@ What to point at, case by case:
    unavailable. In (4) the farmer said "pepper"; the model is restricted to pepper classes and
    its best pepper class is "healthy" at 0.731, but the system still refuses to diagnose because the full model
    preferred another crop. Point out that a high probability alone does not produce an answer.
-4. **Refusals (5–8).** No diagnosis and no evidence lookup: the page says what to do instead (retake the photo,
-   photograph one leaf, the crop is not covered). For the OUT_OF_SCOPE cases (5, 8) the model's closest class is shown
+4. **Unusual leaf (5).** The leaf is a supported crop, but the photo is unlike the training photos. The page shows the
+   best guess (apple scab, the photo's real label) with a "may well be wrong" note and a tip to retake one leaf in
+   daylight; the guide advice about the candidates starts collapsed. It is never answered as a diagnosis.
+   **Refusals (6–8).** No diagnosis and no evidence lookup: the page says what to do instead (retake the photo,
+   photograph one leaf, the crop is not covered). For the OUT_OF_SCOPE case (8) the model's closest class is shown
    as a hint with a "may well be wrong" note. With Gemini, (5), (7) and (8) also get the AI second opinion (for (8)
    Gemini sees the photo, a tomato leaf, whatever crop was typed); the blurred photo (6) gets no Gemini call. For (8) the leaf is a real tomato leaf; the farmer's stated
    crop decides, and rice is not covered.
